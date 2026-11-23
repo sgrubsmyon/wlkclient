@@ -220,8 +220,16 @@ export class WarenkorbStore {
 				}));
 		}
 		this.positionen = [...this.positionen, ...rows];
-		if (this.rechnungRabatt) await this.applyRechnungRabatt(this.rechnungRabatt, false);
+		this.resetZahlung();
 		await this.refresh();
+	}
+
+	/** Back to cashiering: no payment step and no receipt-level discount. */
+	private resetZahlung() {
+		if (!this.staged && !this.rechnungRabatt) return;
+		this.positionen = this.positionen.filter((row) => row.kind !== 'rechnung_rabatt');
+		this.rechnungRabatt = null;
+		this.staged = false;
 	}
 
 	async remove(ref: string) {
@@ -231,7 +239,7 @@ export class WarenkorbStore {
 		this.positionen = this.positionen.filter((row) => row.ref !== ref && row.parent_ref !== ref);
 		this.selected = this.selected.filter((item) => item !== ref);
 		if (source.kind === 'gutschein') this.gutschein = null;
-		if (this.rechnungRabatt) await this.applyRechnungRabatt(this.rechnungRabatt, false);
+		this.resetZahlung();
 		await this.refresh();
 	}
 

@@ -203,6 +203,12 @@ Changing the theme updates `pref_theme` in the user table and a `theme` cookie, 
 						- Selection is used for setting Rabatt
 						- When selected, Artikel has "Selection blue" as background colour, font colour must be changed to "Dark mode text colour" or white to remain readable
 						- Only "normal" Artikel rows can be selected, not Pfand/Rabatt
+		- Solange "Zur Zahlung" nicht geklickt wurde, ist div 2 nicht sichtbar. Stattdessen steht unter der Warenkorb-Liste eine Zeile (flex row, justify-content: space-between) mit:
+			- fett "Zwischensumme: <Zwischensumme> €"
+			- "Artikel: <Anzahl der Positionen im Warenkorb>"
+			- Button "Zur Zahlung" (Selection blue, lucide "credit-card-reader")
+			- Klick auf den Button blendet die Zeile aus und zeigt div 2, das von unten hereingleitet; div 2 enthält den "Zur Zahlung"-Button nicht mehr
+			- Wird der Warenkorb bearbeitet (Artikel hinzugefügt oder entfernt) oder die Buchung abgeschlossen, geht es zurück in diesen Zustand (ohne "Rabatt auf Rechnung")
 		- div 2 content (flex row): two divs, each taking 50% of available width
 			- a div (flex column) with info on the payment amounts
 				- this div has a rounded corner 1px solid border (in text colour of theme) around it to set it visually apart
@@ -212,15 +218,11 @@ Changing the theme updates `pref_theme` in the user table and a `theme` cookie, 
 					- "inkl. 7% MwSt:", current total sum of 7% VAT amounts, "€"
 					- "inkl. 19% MwSt:", current total sum of 19% VAT amounts, "€"
 					- "Rabatte:", current total sum of discounts, "€"
-			- a div (flex column) with buttons for payment process, containing 5 elements:
-				- 1. a button with background colour "Selection blue" containing lucide icon "credit-card-reader" and text "Zur Zahlung"
-					- clicking this button "stages" the sale in a pre-commit stage
-					- "Rabatt" now becomes "Rabatt auf Rechnung"
-					- Total amount to be paid ("ZU ZAHLEN:") and "KUNDE GIBT:" (see below) are now enabled
-				- 2. a div (flex row) with:
+			- a div (flex column) with buttons for payment process, containing 4 elements:
+				- 1. a div (flex row) with:
 					- label with text "ZU ZAHLEN:"
 					- uneditable large font input text box with the grand total to be paid by customer (only filled after "Zur Zahlung" has been clicked, otherwise empty)
-				- 3. a div (flex row) with three buttons:
+				- 2. a div (flex row) with three buttons:
 					- two pill buttons of type radio button with text "Bar" and "Karte"
 						- only one can of them must be active, default is "Bar"
 						- active button has "primary colour" as background colour
@@ -234,12 +236,12 @@ Changing the theme updates `pref_theme` in the user table and a `theme` cookie, 
 							- When the voucher was initially bought
 						- When entered amount to be redeemed is larger that what is avilable on the voucher, then an error message is displayed and the modal refuses to close
 						- When modal closes successfully, the special Artikel "GUTSCHEINEINLOES" is added to the cart and voucher is redeemed accordingly when transaction is finished ("Buchung abschließen" is clicked)
-				- 4. a div (flex row), only enabled when payment method is "Bar", with:
+				- 3. a div (flex row), only enabled when payment method is "Bar", with:
 					- "KUNDE GIBT:"
 					- input text box for entering amount of cash presented by customer
 					- "Rückgeld:"
 					- uneditable input text box showing the amount of return money paid back to the customer
-				- 5. a button with background colour "Weltladen green" with:
+				- 4. a button with background colour "Weltladen green" with:
 					- lucide icon "check"
 					- text "Buchung abschließen"
 					- clicking the button creates new entries in the `verkauf*` and `tse_transaction` tables, finishes the TSE transaction and redeems voucher(s) if need be

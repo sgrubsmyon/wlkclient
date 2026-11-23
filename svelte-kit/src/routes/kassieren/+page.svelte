@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
+	import { fly } from 'svelte/transition';
 	import {
 		BanknoteArrowDown,
 		BanknoteArrowUp,
@@ -643,105 +644,106 @@
 				</div>
 			</section>
 
-			<section class="summen">
-				<div class="zahlen">
-					<div class="summe">
-						<strong>Zwischensumme:</strong>
-						<strong>{euro(store.summen?.zwischensumme)}</strong>
-					</div>
-					{#each mwstZeilen as zeile (zeile.mwst_satz)}
-						<div class="mwst-zeile {vatSeverity(zeile.mwst_satz)}">
-							<span>inkl. {Math.round(zeile.mwst_satz * 100)}% MwSt:</span>
-							<span>{euro(zeile.mwst_betrag)}</span>
-						</div>
-					{/each}
-					<div class="rabatte">
-						<span>Rabatte:</span><span>{euro(store.summen?.rabatte)}</span>
-					</div>
-				</div>
-				<div class="zahlung">
-					<button
-						type="button"
-						class="zur-zahlung"
-						disabled={store.isEmpty || store.staged}
-						onclick={zurZahlung}
-					>
+			{#if !store.staged}
+				<div class="kassieren-status">
+					<strong>Zwischensumme: {euro(store.summen?.zwischensumme)}</strong>
+					<span>Artikel: {store.sources.length}</span>
+					<button type="button" class="zur-zahlung" disabled={store.isEmpty} onclick={zurZahlung}>
 						<CreditCard size={20} /> Zur Zahlung
 					</button>
-
-					<div class="zeile">
-						<label for="zu-zahlen">ZU ZAHLEN:</label>
-						<input
-							id="zu-zahlen"
-							class="gross"
-							readonly
-							value={store.staged ? `${euro(store.summen?.zu_zahlen)}` : ''}
-						/>
-					</div>
-
-					<div class="zeile">
-						<PillGroup
-							options={zahlungsarten}
-							value={zahlungsart}
-							disabled={!store.staged}
-							onchange={(value) => setZahlungsart(value)}
-						/>
-						<button
-							type="button"
-							class="gutschein"
-							disabled={!store.staged}
-							onclick={() => {
-								gutscheinModal = true;
-								gutscheinSuche = null;
-								gutscheinFehler = null;
-							}}
-						>
-							<Gift size={18} /> Gutschein
-						</button>
-					</div>
-
-					{#if !ecZahlung}
-						<div class="zeile cash">
-							<label for="kunde-gibt">KUNDE GIBT:</label>
-							<div class="kunde-gibt">
-								<TextInput
-									id="kunde-gibt"
-									bind:value={kundeGibt}
-									placeholder="Betrag"
-									inputmode="decimal"
-									disabled={!store.staged}
-									onchange={() => void refreshTotals()}
-									onenter={() => void refreshTotals()}
-								/>
-								<button
-									type="button"
-									class="passt"
-									disabled={!store.staged || store.summen?.zu_zahlen == null}
-									onclick={passendZahlen}
-								>
-									Passt
-								</button>
+				</div>
+			{:else}
+				<section class="summen" transition:fly={{ y: 120, duration: 250 }}>
+					<div class="zahlen">
+						<div class="summe">
+							<strong>Zwischensumme:</strong>
+							<strong>{euro(store.summen?.zwischensumme)}</strong>
+						</div>
+						{#each mwstZeilen as zeile (zeile.mwst_satz)}
+							<div class="mwst-zeile {vatSeverity(zeile.mwst_satz)}">
+								<span>inkl. {Math.round(zeile.mwst_satz * 100)}% MwSt:</span>
+								<span>{euro(zeile.mwst_betrag)}</span>
 							</div>
-							<label for="rueckgeld">RÜCKGELD:</label>
+						{/each}
+						<div class="rabatte">
+							<span>Rabatte:</span><span>{euro(store.summen?.rabatte)}</span>
+						</div>
+					</div>
+					<div class="zahlung">
+						<div class="zeile">
+							<label for="zu-zahlen">ZU ZAHLEN:</label>
 							<input
-								id="rueckgeld"
-								readonly
+								id="zu-zahlen"
 								class="gross"
-								value={store.summen?.rueckgeld != null ? `${euro(store.summen.rueckgeld)}` : ''}
+								readonly
+								value={store.staged ? `${euro(store.summen?.zu_zahlen)}` : ''}
 							/>
 						</div>
-					{/if}
 
-					<button
-						type="button"
-						class="abschluss"
-						disabled={!abschlussMoeglich}
-						onclick={buchungAbschliessen}
-					>
-						<Check size={20} /> Buchung abschließen
-					</button>
-				</div>
-			</section>
+						<div class="zeile">
+							<PillGroup
+								options={zahlungsarten}
+								value={zahlungsart}
+								disabled={!store.staged}
+								onchange={(value) => setZahlungsart(value)}
+							/>
+							<button
+								type="button"
+								class="gutschein"
+								disabled={!store.staged}
+								onclick={() => {
+									gutscheinModal = true;
+									gutscheinSuche = null;
+									gutscheinFehler = null;
+								}}
+							>
+								<Gift size={18} /> Gutschein
+							</button>
+						</div>
+
+						{#if !ecZahlung}
+							<div class="zeile cash">
+								<label for="kunde-gibt">KUNDE GIBT:</label>
+								<div class="kunde-gibt">
+									<TextInput
+										id="kunde-gibt"
+										bind:value={kundeGibt}
+										placeholder="Betrag"
+										inputmode="decimal"
+										disabled={!store.staged}
+										onchange={() => void refreshTotals()}
+										onenter={() => void refreshTotals()}
+									/>
+									<button
+										type="button"
+										class="passt"
+										disabled={!store.staged || store.summen?.zu_zahlen == null}
+										onclick={passendZahlen}
+									>
+										Passt
+									</button>
+								</div>
+								<label for="rueckgeld">RÜCKGELD:</label>
+								<input
+									id="rueckgeld"
+									readonly
+									class="gross"
+									value={store.summen?.rueckgeld != null ? `${euro(store.summen.rueckgeld)}` : ''}
+								/>
+							</div>
+						{/if}
+
+						<button
+							type="button"
+							class="abschluss"
+							disabled={!abschlussMoeglich}
+							onclick={buchungAbschliessen}
+						>
+							<Check size={20} /> Buchung abschließen
+						</button>
+					</div>
+				</section>
+			{/if}
 		</div>
 	</div>
 </main>
@@ -1095,6 +1097,19 @@
 		gap: 1rem;
 		min-height: 250px;
 		flex-shrink: 0;
+	}
+
+	.kassieren-status {
+		display: flex;
+		flex-wrap: wrap;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding: 0.6rem 0.75rem;
+		border: 1px solid var(--border);
+		border-radius: 0.5rem;
+		background-color: var(--surface);
 	}
 
 	.zahlen,
