@@ -42,8 +42,8 @@
 	},
 	"shortcuts": {
 		"barcode": ["ctrl+b", "f3"],
-		"artikelname": ["ctrl+n", "f4"],
-		"artikelnummer": ["ctrl+m", "f5"],
+		"artikelname": ["ctrl+m", "f4"],
+		"artikelnummer": ["ctrl+u", "f5"],
 		"zwischensumme": ["ctrl+z"],
 		"leergut": ["ctrl+l"],
 		"rueckgabe": ["ctrl+r"]
