@@ -158,6 +158,7 @@ Contract sketch (agree and document in the server OpenAPI docs):
 - [x] "Buchung abschließen" (Weltladen green): map cart rows to `VerkaufCreate` (`verkauf_details` with `artikel_id`, `stueckzahl`, `ges_preis`, `rabatt_absolut`, `rabatt_id`) plus `rechnung_rabatt_relativ`, `gutschein_einloesung_nr/betrag`, `anzahlung_*`, `tse_transaction_id` and `POST /verkauf/`
 - [x] Handle response: `change` (cash return), `ec_warning`, API errors; on success clear cart, reset payment state, refocus barcode
 - [x] Tests for the cart → sale payload mapping (mocked API)
+- [x] Receipt printing: `GET /verkauf/{nr}/escpos` bytes are forwarded to the local print agent (`print-agent/`), which supports CUPS raw passthrough (`lp -o raw`) and direct device writes, switchable via `mode` in `config.json` or `--mode`; a failed print shows a warning but never blocks the booked sale
 
 ## M8 – Profil, password change, theme persistence, Benutzer management
 

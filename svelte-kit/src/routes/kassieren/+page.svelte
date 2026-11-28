@@ -27,6 +27,7 @@
 	import Thumbnail from '#lib/Thumbnail.svelte';
 	import { api } from '#lib/api.js';
 	import { euro, parseDecimal, vatSeverity } from '#lib/format.js';
+	import { printReceipt } from '#lib/print.js';
 	import { thumbnailSize } from '#lib/theme.js';
 	import config from '#lib/config.json';
 	import { WarenkorbStore } from '#lib/warenkorb.svelte.js';
@@ -56,6 +57,7 @@
 	let modus = $state<'normal' | 'leergut' | 'rueckgabe'>('normal');
 	let error = $state<string | null>(null);
 	let info = $state<string | null>(null);
+	let warn = $state<string | null>(null);
 	let infoTimer: ReturnType<typeof setTimeout> | undefined;
 	let barcodeFeld: Suchfeld | undefined = $state();
 	let nameFeld: Suchfeld | undefined = $state();
@@ -354,6 +356,7 @@
 	async function buchungAbschliessen() {
 		error = null;
 		info = null;
+		warn = null;
 		try {
 			const verkauf = await store.abschliessen({
 				ecZahlung,
@@ -372,6 +375,9 @@
 			gutscheinModal = false;
 			gutscheinSuche = null;
 			barcodeFeld?.focus();
+			printReceipt(verkauf.rechnungs_nr).catch((caught) => {
+				warn = caught instanceof Error ? caught.message : String(caught);
+			});
 		} catch (caught) {
 			error = caught instanceof Error ? caught.message : String(caught);
 		}
@@ -402,6 +408,9 @@
 	{/if}
 	{#if info}
 		<Alert severity="success">{info}</Alert>
+	{/if}
+	{#if warn}
+		<Alert severity="warn">{warn}</Alert>
 	{/if}
 
 	<div class="layout">
