@@ -88,7 +88,7 @@
 
 	function onShortcut(event: KeyboardEvent) {
 		// Modals own the keyboard while they are open.
-		if (preisModal || anzahlungModal || gutscheinModal) return;
+		if (preisModal || anzahlungModal || gutscheinModal || quittungFrageNr != null) return;
 		for (const [aktion, kuerzel] of Object.entries(config.shortcuts)) {
 			if (!kuerzel.some((shortcut) => matchesShortcut(event, shortcut))) continue;
 			event.preventDefault();
@@ -113,6 +113,7 @@
 	let ecZahlung = $state(false);
 	let kundeGibt = $state('');
 	let gutscheinModal = $state(false);
+	let quittungFrageNr = $state<number | null>(null);
 	let gutscheinNr = $state('');
 	let gutscheinBetrag = $state('');
 	let gutscheinSuche = $state<Gutschein | null>(null);
@@ -408,13 +409,26 @@
 			ecZahlung = false;
 			gutscheinModal = false;
 			gutscheinSuche = null;
-			barcodeFeld?.focus();
-			printReceipt(verkauf.rechnungs_nr).catch((caught) => {
-				warn = caught instanceof Error ? caught.message : String(caught);
-			});
+			quittungFrageNr = verkauf.rechnungs_nr;
 		} catch (caught) {
 			error = caught instanceof Error ? caught.message : String(caught);
 		}
+	}
+
+	function quittungJa() {
+		const rechnungsNr = quittungFrageNr;
+		quittungFrageNr = null;
+		if (rechnungsNr != null) {
+			printReceipt(rechnungsNr).catch((caught) => {
+				warn = caught instanceof Error ? caught.message : String(caught);
+			});
+		}
+		barcodeFeld?.focus();
+	}
+
+	function quittungNein() {
+		quittungFrageNr = null;
+		barcodeFeld?.focus();
 	}
 
 	function closePreisModal() {
@@ -793,6 +807,14 @@
 		</div>
 	</div>
 </main>
+
+<Modal open={quittungFrageNr != null} title="Quittung drucken?" onclose={quittungNein}>
+	<p>Bitte fragen: Braucht Kundin/Kunde eine Quittung auf Papier?</p>
+	<div class="modal-actions">
+		<button type="button" class="secondary" onclick={quittungNein}>Nein</button>
+		<button type="button" class="primary" onclick={quittungJa}>Ja</button>
+	</div>
+</Modal>
 
 <Modal open={anzahlungModal === 'neu'} title="Neue Anzahlung" onclose={closeAnzahlungModal}>
 	<div class="preis-zeile">

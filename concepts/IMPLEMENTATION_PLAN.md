@@ -245,7 +245,7 @@ Changing the theme updates `pref_theme` in the user table and a `theme` cookie, 
 					- lucide icon "check"
 					- text "Buchung abschließen"
 					- clicking the button creates new entries in the `verkauf*` and `tse_transaction` tables, finishes the TSE transaction and redeems voucher(s) if need be
-					- after a successful booking the receipt is printed: the client loads `GET /verkauf/{nr}/escpos` and posts the bytes to the local print agent (`print-agent/`), which uses CUPS raw passthrough or a direct device write (switchable in its config). A failed print must not undo or block the booking; it is shown as a warning.
+					- after a successful booking a modal asks "Bitte fragen: Braucht Kundin/Kunde eine Quittung auf Papier?" with "Ja"/"Nein". Only "Ja" prints: the client loads `GET /verkauf/{nr}/escpos` and posts the bytes to the local print agent (`print-agent/`), which uses CUPS raw passthrough or a direct device write (switchable in its config). "Nein" (and closing the modal) skips printing. The sale is already stored and the form reset in both cases; a failed print must not undo or block the booking, it is shown as a warning.
 
 
 ### Bestellen
