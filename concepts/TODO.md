@@ -159,6 +159,7 @@ Contract sketch (agree and document in the server OpenAPI docs):
 - [x] Handle response: `change` (cash return), `ec_warning`, API errors; on success clear cart, reset payment state, refocus barcode
 - [x] Tests for the cart → sale payload mapping (mocked API)
 - [x] Receipt printing: after booking, a modal asks "Braucht Kundin/Kunde eine Quittung auf Papier?"; only "Ja" forwards the `GET /verkauf/{nr}/escpos` bytes to the local print agent (`print-agent/`, CUPS raw passthrough or direct device write, switchable via `mode` in `config.json` or `--mode`), "Nein"/closing skips the print. The sale and form reset are unaffected; a failed print shows a warning but never blocks the booked sale
+- [ ] Paperless follow-up: "Nein" at the paper prompt means "digital am QR-Display", not "kein Beleg" (BMF FAQ Belegpflicht: the electronic receipt must always be created and offered). Once `/aktuelle-quittung` exists, update the modal wording accordingly; the QR page must always show the last completed sale, only publish a QR when the PDF is downloadable, and fall back to paper/local PDF on upload failure
 
 ## M8 – Profil, password change, theme persistence, Benutzer management
 
