@@ -89,8 +89,8 @@
 	function onShortcut(event: KeyboardEvent) {
 		// Modals own the keyboard while they are open.
 		if (preisModal || anzahlungModal || gutscheinModal) return;
-		for (const [aktion, shortcut] of Object.entries(config.shortcuts)) {
-			if (!matchesShortcut(event, shortcut)) continue;
+		for (const [aktion, kuerzel] of Object.entries(config.shortcuts)) {
+			if (!kuerzel.some((shortcut) => matchesShortcut(event, shortcut))) continue;
 			event.preventDefault();
 			shortcuts[aktion]?.();
 			return;
