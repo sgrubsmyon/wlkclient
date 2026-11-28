@@ -9,6 +9,7 @@
 		Grid3x3,
 		LogOut,
 		Moon,
+		ScrollText,
 		Sun,
 		TableOfContents,
 		Users
@@ -27,6 +28,7 @@
 		'theme',
 		{ href: '/kassieren', label: 'Kassieren', icon: Euro },
 		{ href: '/verkaeufe', label: 'Verkäufe', icon: TableOfContents },
+		{ href: '/kassenstand', label: 'Kassenstand', icon: ScrollText },
 		{ href: '/abrechnungen', label: 'Abrechnungen', icon: Grid3x3 },
 		{ href: '/tse/status', label: 'TSE', icon: CardSim }
 	];
