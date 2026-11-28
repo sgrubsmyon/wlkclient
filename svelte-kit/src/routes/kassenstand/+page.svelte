@@ -13,6 +13,8 @@
 		entnahme: boolean;
 		rechnungs_nr: number | null;
 		kommentar: string | null;
+		user_id: number | null;
+		username: string | null;
 	};
 
 	let betrag = $state('');
@@ -41,13 +43,15 @@
 	}
 
 	function datum(value: string) {
-		return new Date(value).toLocaleString('de-DE', {
+		const date = new Date(value);
+		const wochentag = date.toLocaleDateString('de-DE', { weekday: 'short' }).slice(0, 2);
+		return `${wochentag} ${date.toLocaleString('de-DE', {
 			day: '2-digit',
 			month: '2-digit',
 			year: '2-digit',
 			hour: '2-digit',
 			minute: '2-digit'
-		});
+		})}`;
 	}
 
 	async function initTable() {
@@ -186,6 +190,7 @@
 					<th>Entnahme</th>
 					<th>Rechnung</th>
 					<th>Kommentar</th>
+					<th>User</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -200,6 +205,7 @@
 						<td>{eintrag.entnahme ? 'Ja' : 'Nein'}</td>
 						<td>{eintrag.rechnungs_nr ?? ''}</td>
 						<td>{eintrag.kommentar ?? ''}</td>
+						<td>{eintrag.username ?? ''}</td>
 					</tr>
 				{/each}
 			</tbody>
