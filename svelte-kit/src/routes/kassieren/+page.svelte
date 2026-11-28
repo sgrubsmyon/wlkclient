@@ -61,7 +61,41 @@
 	let infoTimer: ReturnType<typeof setTimeout> | undefined;
 	let barcodeFeld: Suchfeld | undefined = $state();
 	let nameFeld: Suchfeld | undefined = $state();
+	let nummerFeld: Suchfeld | undefined = $state();
 	let positionenEl = $state<HTMLDivElement>();
+
+	// Same shortcuts as the Java POS, configurable in config.json.
+	const shortcuts: Record<string, () => void> = {
+		barcode: () => barcodeFeld?.focus(),
+		artikelname: () => nameFeld?.focus(),
+		artikelnummer: () => nummerFeld?.focus(),
+		zwischensumme: () => void zurZahlung(),
+		leergut: () => (modus = 'leergut'),
+		rueckgabe: () => (modus = 'rueckgabe')
+	};
+
+	function matchesShortcut(event: KeyboardEvent, shortcut: string) {
+		const parts = shortcut.toLowerCase().split('+');
+		const key = parts.pop();
+		return (
+			event.ctrlKey === parts.includes('ctrl') &&
+			!event.altKey &&
+			!event.shiftKey &&
+			!event.metaKey &&
+			event.key.toLowerCase() === key
+		);
+	}
+
+	function onShortcut(event: KeyboardEvent) {
+		// Modals own the keyboard while they are open.
+		if (preisModal || anzahlungModal || gutscheinModal) return;
+		for (const [aktion, shortcut] of Object.entries(config.shortcuts)) {
+			if (!matchesShortcut(event, shortcut)) continue;
+			event.preventDefault();
+			shortcuts[aktion]?.();
+			return;
+		}
+	}
 
 	// New cart lines appear at the bottom, so keep the newest one in view.
 	let letzteAnzahl = 0;
@@ -402,6 +436,8 @@
 	}
 </script>
 
+<svelte:window onkeydown={onShortcut} />
+
 <main>
 	{#if error}
 		<Alert severity="error">{error}</Alert>
@@ -446,6 +482,7 @@
 					<Hash size={20} />
 					<span class="label">Art.-Nr.</span>
 					<Suchfeld
+						bind:this={nummerFeld}
 						placeholder="Artikelnummer"
 						trigger="input"
 						minChars={3}

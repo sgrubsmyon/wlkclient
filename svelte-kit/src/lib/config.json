@@ -40,6 +40,14 @@
 			"--sidebar-fg": "#cccccc"
 		}
 	},
+	"shortcuts": {
+		"barcode": "ctrl+b",
+		"artikelname": "ctrl+n",
+		"artikelnummer": "ctrl+m",
+		"zwischensumme": "ctrl+z",
+		"leergut": "ctrl+l",
+		"rueckgabe": "ctrl+r"
+	},
 	"printAgentUrl": "http://127.0.0.1:9191",
 	"hinweisDauerMs": 30000,
 	"abrechnungenProSeite": 7
