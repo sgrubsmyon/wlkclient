@@ -17,6 +17,7 @@
 
 	let betrag = $state('');
 	let begruendung = $state('');
+	let entnahme = $state(false);
 	let von = $state('');
 	let bis = $state('');
 	let nurManuell = $state(false);
@@ -108,11 +109,13 @@
 				body: JSON.stringify({
 					neuer_kassenstand: wert,
 					manuell: true,
+					entnahme,
 					kommentar: begruendung.trim()
 				})
 			});
 			betrag = '';
 			begruendung = '';
+			entnahme = false;
 			meldung = 'Kassenstand gesetzt.';
 			await load();
 		} catch (caught) {
@@ -151,6 +154,10 @@
 		<label>
 			<span>Begründung</span>
 			<input type="text" maxlength="70" bind:value={begruendung} />
+		</label>
+		<label class="entnahme">
+			<input type="checkbox" bind:checked={entnahme} />
+			Entnahme
 		</label>
 		<button type="submit" class="primary" disabled={!bereit || busy}>Abschicken</button>
 	</form>
@@ -275,6 +282,12 @@
 		align-items: center;
 		gap: 0.75rem;
 		margin-bottom: 1rem;
+	}
+
+	.setzen .entnahme {
+		flex-direction: row;
+		align-items: center;
+		gap: 0.35rem;
 	}
 
 	.filter label {
