@@ -810,6 +810,7 @@
 
 <Modal open={quittungFrageNr != null} title="Quittung drucken?" onclose={quittungNein}>
 	<p>Bitte fragen: Braucht Kundin/Kunde eine Quittung auf Papier?</p>
+	<p class="hint">Bei „Nein“ steht der digitale Beleg am QR-Display bereit.</p>
 	<div class="modal-actions">
 		<button type="button" class="secondary" onclick={quittungNein}>Nein</button>
 		<button type="button" class="primary" onclick={quittungJa}>Ja</button>
