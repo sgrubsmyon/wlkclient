@@ -181,6 +181,12 @@
 			padding-bottom: 70px;
 			padding-left: 0;
 		}
+
+		/* Let pages flow at their natural height instead of shrinking into the
+		   viewport, so the bottom padding stays below the content. */
+		.with-sidebar > * {
+			flex: none;
+		}
 	}
 
 	/* Pages with an internal scroll area must not grow beyond the viewport. */
