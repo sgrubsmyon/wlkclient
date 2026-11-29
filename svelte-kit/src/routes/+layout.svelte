@@ -184,7 +184,7 @@
 
 		/* Let pages flow at their natural height instead of shrinking into the
 		   viewport, so the bottom padding stays below the content. */
-		.with-sidebar > * {
+		.with-sidebar > :global(*) {
 			flex: none;
 		}
 	}
