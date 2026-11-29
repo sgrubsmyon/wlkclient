@@ -549,7 +549,6 @@
 	.tabelle {
 		flex: 1 1 50%;
 		min-width: 0;
-		overflow-x: auto;
 	}
 
 	.details {
@@ -732,6 +731,11 @@
 	.modal-actions .secondary {
 		background-color: var(--border);
 		color: var(--text);
+	}
+
+	/* Only the table scrolls sideways, the filter above stays put. */
+	:global(.dt-container .dt-layout-full) {
+		overflow-x: auto;
 	}
 
 	/* DataTables follows the theme colours. */

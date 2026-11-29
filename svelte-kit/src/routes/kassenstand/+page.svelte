@@ -309,6 +309,11 @@
 		margin: 0;
 	}
 
+	/* Only the table scrolls sideways, the filters above stay put. */
+	:global(.dt-container .dt-layout-full) {
+		overflow-x: auto;
+	}
+
 	/* DataTables follows the theme colours. */
 	:global(.dt-container) {
 		color: var(--text);
