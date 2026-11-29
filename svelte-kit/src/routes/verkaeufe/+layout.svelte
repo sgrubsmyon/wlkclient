@@ -51,9 +51,12 @@
 		gap: 0.25rem;
 		margin-bottom: 1rem;
 		border-bottom: 1px solid var(--border);
+		overflow-x: auto;
 	}
 
 	a {
+		flex-shrink: 0;
+		white-space: nowrap;
 		padding: 0.5rem 1rem;
 		border: 1px solid transparent;
 		border-bottom: none;
