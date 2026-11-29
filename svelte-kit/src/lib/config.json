@@ -37,7 +37,8 @@
 			"--sidebar-bg": "#252220",
 			"--sidebar-text": "#98918a",
 			"--sidebar-button": "#4a4540",
-			"--sidebar-fg": "#cccccc"
+			"--sidebar-fg": "#cccccc",
+			"--dt-paging-button_color-disabled": "rgba(255, 255, 255, 0.5)"
 		}
 	},
 	"shortcuts": {
