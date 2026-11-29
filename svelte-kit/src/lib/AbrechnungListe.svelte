@@ -266,7 +266,12 @@
 		push('Bar-Tageseinnahmen', (proto) =>
 			proto.tageseinnahmen == null ? '' : euro(proto.tageseinnahmen)
 		);
-		push('Kommentar', (proto) => proto.kommentar);
+		defs.push({
+			label: 'Kommentar',
+			cls: basis ? `${basis} kommentar-zeile` : 'kommentar-zeile',
+			zelle,
+			wert: (spalte) => protokoll(spalte)?.kommentar ?? ''
+		});
 	}
 
 	const zeilenDefs = $derived.by(() => {
@@ -643,6 +648,14 @@
 
 	td {
 		text-align: right;
+	}
+
+	/* Long comments wrap instead of widening their column. */
+	tr.kommentar-zeile td {
+		white-space: normal;
+		overflow-wrap: anywhere;
+		min-width: 10rem;
+		text-align: left;
 	}
 
 	.offen {
