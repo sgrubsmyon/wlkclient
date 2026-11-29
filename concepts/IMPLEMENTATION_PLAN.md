@@ -246,7 +246,7 @@ Changing the theme updates `pref_theme` in the user table and a `theme` cookie, 
 					- text "Buchung abschließen"
 					- clicking the button creates new entries in the `verkauf*` and `tse_transaction` tables, finishes the TSE transaction and redeems voucher(s) if need be
 					- after a successful booking a modal asks "Bitte fragen: Braucht Kundin/Kunde eine Quittung auf Papier?" with "Ja"/"Nein". Only "Ja" prints: the client loads `GET /verkauf/{nr}/escpos` and posts the bytes to the local print agent (`print-agent/`), which uses CUPS raw passthrough or a direct device write (switchable in its config). "Nein" (and closing the modal) skips printing. The sale is already stored and the form reset in both cases; a failed print must not undo or block the booking, it is shown as a warning.
-					- **"Nein" means "digital am QR-Display", not "kein Beleg".** Per the BMF FAQ on Belegpflicht (question 5/6), the electronic receipt must always be created and offered; paper is only an additional medium. The QR display (`/aktuelle-quittung`, implemented in `wlkserver`) therefore always shows the last completed sale, also when paper was printed. A QR code may only be shown once the PDF is actually downloadable; on upload/print failure the customer must still be offered a receipt (paper or local PDF). The modal says "Bei „Nein“ steht der digitale Beleg am QR-Display bereit", so it does not imply that "Nein" means no receipt. Automatic paper/local fallback on upload failure is still open.
+					- **"Nein" means "digital am QR-Display", not "kein Beleg".** Per the BMF FAQ on Belegpflicht (question 5/6), the electronic receipt must always be created and offered; paper is only an additional medium. The QR display (`/aktuelle-quittung`, implemented in `wlkserver`) therefore always shows the last completed sale, also when paper was printed. A QR code may only be shown once the PDF is actually downloadable; on upload/print failure the customer must still be offered a receipt (paper or local PDF). The modal says "Bei „Nein“ steht der digitale Beleg am QR-Display bereit", so it does not imply that "Nein" means no receipt. On upload failure the QR page's "Stattdessen Beleg drucken" button queues a print, and the Verkäufe tables have a direct reprint button.
 
 
 ### Bestellen
@@ -279,6 +279,7 @@ Changing the theme updates `pref_theme` in the user table and a `theme` cookie, 
 					- `kunde_gibt` (Überschrift "Kunde gibt")
 					- `storno_von` (Überschrift "Storniert Nr.")
 					- `username` zu der verbuchten `user_id` (Überschrift "User")
+					- Beleg-Spalte mit zwei Buttons: Drucker-Icon (Beleg erneut über den lokalen Print-Agent drucken) und QR-Icon (`POST /verkauf/{nr}/online-quittung`: QR-Anzeige auf diesen Beleg setzen; bei fehlendem/abgelaufenem Token wird ein neues PDF erzeugt)
 					- Button mit svelte icon "trash" zum Stornieren des Verkaufs (Tooltip/title: "Stornieren", Überschrift der Spalte: "Storno")
 						- Klick auf Button öffnet Modal mit Frage "Verkauf Nr. `rechnungs_nr` über `<Eintrag aus Spalte "Summe">` wirklich stornieren?", Ja/Nein
 						- Bei Klick auf Ja wird rechnung storniert, d.h. neue Zeile mit `storno_von = rechnungs_nr` wird in `verkauf` eingefügt

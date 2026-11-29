@@ -160,7 +160,7 @@ Contract sketch (agree and document in the server OpenAPI docs):
 - [x] Tests for the cart → sale payload mapping (mocked API)
 - [x] Receipt printing: after booking, a modal asks "Braucht Kundin/Kunde eine Quittung auf Papier?"; only "Ja" forwards the `GET /verkauf/{nr}/escpos` bytes to the local print agent (`print-agent/`, CUPS raw passthrough or direct device write, switchable via `mode` in `config.json` or `--mode`), "Nein"/closing skips the print. The sale and form reset are unaffected; a failed print shows a warning but never blocks the booked sale
 - [x] Paperless follow-up (2026-11-29): the modal now says "Bei „Nein“ steht der digitale Beleg am QR-Display bereit"; `/aktuelle-quittung` is implemented in `wlkserver` (latest sale only, QR only after the PDF upload succeeded, polling every 3 s, LAN-only via nginx)
-- [ ] Fallback when the receipt upload fails: the QR page says "Beleg derzeit nicht verfügbar", but the client still needs a way to offer/print a paper receipt or the local PDF without booking again
+- [x] Fallback when the receipt upload fails: the QR page says "Online-Beleg derzeit nicht verfügbar" and its "Stattdessen Beleg drucken" button queues a print; the layout poller claims it and prints through the local agent. The Verkäufe tables also have a direct reprint button
 
 ## M8 – Profil, password change, theme persistence, Benutzer management
 
@@ -186,6 +186,8 @@ Client:
 - [x] `/verkaeufe/alt`: all other sales, read-only
 - [x] Sale details view (`GET /verkauf/{nr}`) reusing the cart row component plus the totals block
 - [x] Storno action for today's sales only (`POST /verkauf/{nr}/storno`) with confirmation modal and error handling
+- [x] Beleg action column in both tables: reprint via the local print agent, and "QR-Anzeige auf diesen Beleg setzen" (`POST /verkauf/{nr}/online-quittung`, regenerates expired tokens)
+- [x] Global print-request poller in the layout: the phone's "Stattdessen Beleg drucken" queue is claimed and printed through the local agent, then acknowledged
 - [x] Route index redirect to `/verkaeufe/heute`, tabs and sidebar entry
 
 ## M10 – Abrechnungen

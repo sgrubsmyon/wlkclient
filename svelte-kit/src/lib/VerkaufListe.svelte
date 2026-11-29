@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import { SvelteDate } from 'svelte/reactivity';
-	import { Calendar, Trash2 } from '@lucide/svelte';
+	import { Calendar, Printer, QrCode, Trash2 } from '@lucide/svelte';
 	import 'datatables.net-dt/css/dataTables.dataTables.css';
 	import Alert from '#lib/Alert.svelte';
 	import KassierArtikel from '#lib/KassierArtikel.svelte';
 	import Modal from '#lib/Modal.svelte';
 	import { api } from '#lib/api.js';
 	import { euro, vatSeverity } from '#lib/format.js';
+	import { printReceipt } from '#lib/print.js';
 	import type {
 		Position,
 		PositionKind,
@@ -23,8 +24,11 @@
 	let details = $state<VerkaufDetails | null>(null);
 	let loading = $state(true);
 	let error = $state<string | null>(null);
+	let hinweis = $state<string | null>(null);
 	let storno = $state<VerkaufUebersicht | null>(null);
 	let stornoBusy = $state(false);
+	let printingNr = $state<number | null>(null);
+	let onlineNr = $state<number | null>(null);
 
 	let vonText = $state('');
 	let bisText = $state('');
@@ -135,8 +139,8 @@
 		const { default: DataTable } = await import('datatables.net-dt');
 		dataTable?.destroy();
 		const columns = nurHeute
-			? [{ orderable: false, searchable: false, targets: [9] }]
-			: [{ orderable: false, searchable: false, targets: [] }];
+			? [{ orderable: false, searchable: false, targets: [9, 10] }]
+			: [{ orderable: false, searchable: false, targets: [9] }];
 		const smallScreen = window.matchMedia('(max-width: 1100px)').matches;
 		dataTable = new DataTable(tableEl, {
 			order: [],
@@ -276,11 +280,48 @@
 		}
 	}
 
+	async function belegDrucken(verkauf: VerkaufUebersicht) {
+		error = null;
+		hinweis = null;
+		printingNr = verkauf.rechnungs_nr;
+		try {
+			await printReceipt(verkauf.rechnungs_nr);
+			hinweis = `Beleg Nr. ${verkauf.rechnungs_nr} wird gedruckt.`;
+		} catch (caught) {
+			error = caught instanceof Error ? caught.message : String(caught);
+		} finally {
+			printingNr = null;
+		}
+	}
+
+	async function onlineQuittung(verkauf: VerkaufUebersicht) {
+		error = null;
+		hinweis = null;
+		onlineNr = verkauf.rechnungs_nr;
+		try {
+			const result = await api<{ token: string; status: string }>(
+				`verkauf/${verkauf.rechnungs_nr}/online-quittung`,
+				{ method: 'POST' }
+			);
+			hinweis =
+				result.status === 'ready'
+					? `QR-Anzeige zeigt jetzt Rechnung Nr. ${verkauf.rechnungs_nr}.`
+					: `Beleg Nr. ${verkauf.rechnungs_nr} wird für die Online-Quittung neu erzeugt.`;
+		} catch (caught) {
+			error = caught instanceof Error ? caught.message : String(caught);
+		} finally {
+			onlineNr = null;
+		}
+	}
+
 	onMount(load);
 </script>
 
 {#if error}
 	<Alert severity="error">{error}</Alert>
+{/if}
+{#if hinweis}
+	<Alert severity="success">{hinweis}</Alert>
 {/if}
 
 <div class="inhalt">
@@ -350,6 +391,7 @@
 						<th>Kunde gibt</th>
 						<th>Storniert Nr.</th>
 						<th>User</th>
+						<th>Beleg</th>
 						{#if nurHeute}<th>Storno</th>{/if}
 					</tr>
 				</thead>
@@ -374,6 +416,34 @@
 							</td>
 							<td>{verkauf.storno_von ?? ''}</td>
 							<td>{verkauf.username ?? ''}</td>
+							<td>
+								<div class="beleg-aktionen">
+									<button
+										type="button"
+										class="aktion"
+										title="Beleg drucken"
+										disabled={printingNr === verkauf.rechnungs_nr}
+										onclick={(event) => {
+											event.stopPropagation();
+											belegDrucken(verkauf);
+										}}
+									>
+										<Printer size={16} />
+									</button>
+									<button
+										type="button"
+										class="aktion"
+										title="QR-Anzeige auf diesen Beleg setzen"
+										disabled={onlineNr === verkauf.rechnungs_nr}
+										onclick={(event) => {
+											event.stopPropagation();
+											onlineQuittung(verkauf);
+										}}
+									>
+										<QrCode size={16} />
+									</button>
+								</div>
+							</td>
 							{#if nurHeute}
 								<td>
 									{#if verkauf.storno_von == null}
@@ -597,6 +667,31 @@
 		margin: 0 0 0.5rem;
 		color: var(--alert-error);
 		font-size: 0.9rem;
+	}
+
+	.beleg-aktionen {
+		display: flex;
+		gap: 0.25rem;
+	}
+
+	.aktion {
+		display: grid;
+		place-items: center;
+		padding: 0.25rem;
+		border: 1px solid var(--border);
+		border-radius: 0.25rem;
+		background-color: var(--surface);
+		color: var(--text);
+		cursor: pointer;
+	}
+
+	.aktion:hover:not(:disabled) {
+		background-color: var(--border);
+	}
+
+	.aktion:disabled {
+		opacity: 0.5;
+		cursor: default;
 	}
 
 	.storno {

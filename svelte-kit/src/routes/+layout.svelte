@@ -3,6 +3,8 @@
 	import Sidebar from '#lib/Sidebar.svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { api } from '#lib/api.js';
+	import { printReceipt } from '#lib/print.js';
 	import { themeCss } from '#lib/theme.js';
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
@@ -21,6 +23,37 @@
 	function lcsName(state: number | null) {
 		return state === null ? 'unbekannt' : (LCS_NAMES[state] ?? `unbekannt (${state})`);
 	}
+
+	// The phone's "Stattdessen Beleg drucken" button queues a request; this POS
+	// client claims it and prints through its local agent.
+	$effect(() => {
+		if (!data.user) return;
+		let busy = false;
+		async function poll() {
+			if (busy) return;
+			busy = true;
+			try {
+				const request = await api<{ rechnungs_nr: number } | null>('print-requests/next');
+				if (request) {
+					try {
+						await printReceipt(request.rechnungs_nr);
+						await api(`print-requests/${request.rechnungs_nr}/done`, { method: 'POST' });
+					} catch {
+						await api(`print-requests/${request.rechnungs_nr}/failed`, {
+							method: 'POST'
+						}).catch(() => {});
+					}
+				}
+			} catch {
+				// offline or session expired; the next poll retries
+			} finally {
+				busy = false;
+			}
+		}
+		void poll();
+		const timer = setInterval(poll, 5000);
+		return () => clearInterval(timer);
+	});
 </script>
 
 <svelte:head>
