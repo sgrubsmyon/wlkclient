@@ -180,6 +180,7 @@
 			inset: auto 0 0 0;
 			box-sizing: border-box;
 			width: 100%;
+			max-width: none;
 			height: 60px;
 			flex-direction: row;
 			align-items: center;
