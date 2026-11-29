@@ -4,8 +4,8 @@ import config from '#lib/config.json';
  * Send one receipt to the local print agent. The bytes come from the API, so
  * the agent stays a dumb pipe and all receipt layout remains on the server.
  */
-export async function printReceipt(rechnungsNr: number): Promise<void> {
-	const receipt = await fetch(`/api/verkauf/${rechnungsNr}/escpos`, {
+export async function printReceipt(belegNr: number): Promise<void> {
+	const receipt = await fetch(`/api/verkauf/${belegNr}/escpos`, {
 		headers: { accept: 'application/octet-stream' }
 	});
 	if (!receipt.ok) throw new Error(`Bon konnte nicht geladen werden (${receipt.status}).`);

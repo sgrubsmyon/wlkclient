@@ -26,7 +26,7 @@ listed in the plan with "Details to be specified" and need the page design in th
 | M6 | Kassieren: Anzahlung (deposit) |
 | M7 | Kassieren: payment and sale completion (TSE, voucher, cash change) |
 | M8 | Profil, password change, theme persistence, Benutzer management |
-| M9 | Rechnungen (today / old, Storno) |
+| M9 | Belege (today / old, Storno) |
 | M10 | Abrechnungen (day/month/year, Zählprotokoll) |
 | M11 | Kassenstand |
 | M12 | Master data: Artikel, Produktgruppen, Lieferanten, MwSt, Rabattaktionen |
@@ -72,7 +72,7 @@ Motivation: building cart rows (Pfand expansion, discounts, variable prices) is 
 
 Contract sketch (agree and document in the server OpenAPI docs):
 
-- A cart row (`WarenkorbPosition`) carries: `ref` (client-generated or returned, used to attach children), `parent_ref` (for Pfand/Rabatt rows), `kind` (`artikel`, `pfand`, `rabatt`, `preisanpassung`, `leergut`, `rueckgabe`, `rechnung_rabatt`, `gutschein`, `anzahlung`), `artikel_id`, `artikel_name`, `kurzname`, `lieferant_kurzname`, `artikel_nr`, `stueckzahl`, `einzelpreis`, `ges_preis`, `mwst_satz`, `variabler_preis`, `rabatt_id` (nullable)
+- A cart row (`WarenkorbPosition`) carries: `ref` (client-generated or returned, used to attach children), `parent_ref` (for Pfand/Rabatt rows), `kind` (`artikel`, `pfand`, `rabatt`, `preisanpassung`, `leergut`, `rueckgabe`, `beleg_rabatt`, `gutschein`, `anzahlung`), `artikel_id`, `artikel_name`, `kurzname`, `lieferant_kurzname`, `artikel_nr`, `stueckzahl`, `einzelpreis`, `ges_preis`, `mwst_satz`, `variabler_preis`, `rabatt_id` (nullable)
 - Price/tax/rounding rules are shared with `build_sale_details` (single source of truth, no duplicated logic)
 
 - [x] Design and document the `WarenkorbPosition` schema and the endpoint request bodies (Python schemas + docstrings)
@@ -81,7 +81,7 @@ Contract sketch (agree and document in the server OpenAPI docs):
 - [x] `POST /warenkorb/leergut`: body `{artikel_id, stueckzahl?}`; returns only the corresponding Pfand row with negative price (returning empty bottles)
 - [x] `POST /warenkorb/rabatt`: body `{positionen: [...], rabatt: {art: "relativ"|"absolut", wert: ...}}`; returns one negative Rabatt child row per article row with the same `stueckzahl` and the article's VAT rate; rounding half-up per row
 - [x] `POST /warenkorb/summen`: body = list of cart rows; returns `zwischensumme`, VAT sums for 0/7/19 % (`inkl. … MwSt`), `rabatte` total and `zu_zahlen` (incl. receipt-level discount and voucher redemption, excl. deposit handling)
-- [x] Receipt-level discount (`rechnung_rabatt`) rows per VAT rate, excluding articles that already carry an individual Rabatt; expose a preview endpoint call for the "Zur Zahlung" stage
+- [x] Receipt-level discount (`beleg_rabatt`) rows per VAT rate, excluding articles that already carry an individual Rabatt; expose a preview endpoint call for the "Zur Zahlung" stage
 - [x] Record decision: `POST /warenkorb/rueckgabe` is not implemented; the client negates the row itself (suggested by the plan, trivially derivable). Document in `IMPLEMENTATION_PLAN.md`
 - [x] Confirm how quantity changes are re-synchronised: re-call `hinzufuegen` with the new `stueckzahl` for the parent row and replace its children in the client; no stateful cart on the server
 - [x] Verify `GET /artikel` supports the needed searches: `artikel_name`/`kurzname` contains (≥3 chars), `artikel_nr` contains, barcode wildcard via the existing `q` contains search (matches name/nr/barcode) and `limit`
@@ -111,7 +111,7 @@ Contract sketch (agree and document in the server OpenAPI docs):
 - [x] Cart list container: fills available height, vertical overflow auto
 - [x] `KassierArtikel` row: 100×100 image, name in large bold, VAT badge with per-rate colour (0 % success, 7 % info, 19 % error), price `vk_preis × Stückzahl`, supplier short name (small bold), `artikel_nr` (small italic), `-`/`+` buttons, editable quantity input, red trash button, `ges_preis` in large bold
 - [x] Child rows (Pfand, "Rabatt auf Artikel"): no image, indented, correct colour per kind (Pfand blue, Rabatt error red, Leergut/Rückgabe success green)
-- [x] Receipt-level row ("Rabatt auf Rechnung") at the end: no image, not indented
+- [x] Receipt-level row ("Rabatt auf Beleg") at the end: no image, not indented
 - [x] Quantity `-`/`+` and manual input (integer, ≥1) update the parent row and re-synchronise Pfand/Rabatt child rows via M1
 - [x] Remove row button deletes the row and all its children; "Alles löschen" empties the cart
 - [x] Selection toggle on row click, ignoring clicks on quantity controls, price input and buttons; selected rows use "Selection blue" background with readable text
@@ -136,7 +136,7 @@ Contract sketch (agree and document in the server OpenAPI docs):
 - [x] Discount actions call `POST /warenkorb/rabatt` and insert/replace the Rabatt child rows below each selected article (same `stueckzahl` as the article)
 - [x] "Abweichender Preis" sets the row's `ges_preis` (via the API) and hides the regular price display accordingly
 - [x] Recompute child rows when the parent quantity changes; never discount an article twice
-- [x] "Zur Zahlung" enables the receipt-level discounts (5–25 %, "individuell %", "Mitarbeiter"); they create "Rabatt auf Rechnung" rows at the end of the cart and skip already discounted articles
+- [x] "Zur Zahlung" enables the receipt-level discounts (5–25 %, "individuell %", "Mitarbeiter"); they create "Rabatt auf Beleg" rows at the end of the cart and skip already discounted articles
 - [x] Display the discount total in the totals panel
 - [x] Tests for rounding, double-discount prevention and receipt-discount exclusion
 
@@ -155,7 +155,7 @@ Contract sketch (agree and document in the server OpenAPI docs):
 - [x] Payment method pills "Bar" / "Karte" (default "Bar", primary colour when active)
 - [x] "Gutschein" button (FATAL colour) opens a modal: enter Gutschein-Nr. and amount, look up via `GET /gutschein/?gutschein_nr=`, show remaining/initial amount and purchase date, block amounts above the balance, add a `GUTSCHEINEINLOES` row on success
 - [x] Cash area (only for "Bar"): "KUNDE GIBT" input and read-only "Rückgeld" computed by the API
-- [x] "Buchung abschließen" (Weltladen green): map cart rows to `VerkaufCreate` (`verkauf_details` with `artikel_id`, `stueckzahl`, `ges_preis`, `rabatt_absolut`, `rabatt_id`) plus `rechnung_rabatt_relativ`, `gutschein_einloesung_nr/betrag`, `anzahlung_*`, `tse_transaction_id` and `POST /verkauf/`
+- [x] "Buchung abschließen" (Weltladen green): map cart rows to `VerkaufCreate` (`verkauf_details` with `artikel_id`, `stueckzahl`, `ges_preis`, `rabatt_absolut`, `rabatt_id`) plus `beleg_rabatt_relativ`, `gutschein_einloesung_nr/betrag`, `anzahlung_*`, `tse_transaction_id` and `POST /verkauf/`
 - [x] Handle response: `change` (cash return), `ec_warning`, API errors; on success clear cart, reset payment state, refocus barcode
 - [x] Tests for the cart → sale payload mapping (mocked API)
 - [x] Receipt printing: after booking, a modal asks "Braucht Kundin/Kunde eine Quittung auf Papier?"; only "Ja" forwards the `GET /verkauf/{nr}/escpos` bytes to the local print agent (`print-agent/`, CUPS raw passthrough or direct device write, switchable via `mode` in `config.json` or `--mode`), "Nein"/closing skips the print. The sale and form reset are unaffected; a failed print shows a warning but never blocks the booked sale

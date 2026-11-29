@@ -218,7 +218,7 @@
 	async function prozentRabatt(wert: number) {
 		await run(async () => {
 			const spec = { art: 'relativ' as const, wert };
-			if (store.staged) await store.applyRechnungRabatt(spec);
+			if (store.staged) await store.applyBelegRabatt(spec);
 			else await store.applyRabatt(spec);
 		});
 	}
@@ -278,17 +278,17 @@
 		anzahlungLaden = true;
 		error = null;
 		try {
-			const offen = await api<{ anzahlung_in_rech_nr: number; datum: string }[]>('anzahlung/offen');
+			const offen = await api<{ anzahlung_in_beleg_nr: number; datum: string }[]>('anzahlung/offen');
 			offeneAnzahlungen = await Promise.all(
 				offen.map(async (eintrag) => {
 					const verkauf = await api<{ verkauf_details?: { ges_preis: number }[] }>(
-						`verkauf/${eintrag.anzahlung_in_rech_nr}`
+						`verkauf/${eintrag.anzahlung_in_beleg_nr}`
 					);
 					const betrag = (verkauf.verkauf_details ?? []).reduce(
 						(summe, detail) => summe + detail.ges_preis,
 						0
 					);
-					return { nr: eintrag.anzahlung_in_rech_nr, datum: eintrag.datum, betrag };
+					return { nr: eintrag.anzahlung_in_beleg_nr, datum: eintrag.datum, betrag };
 				})
 			);
 		} catch (caught) {
@@ -399,7 +399,7 @@
 				anzahlungBetrag: store.anzahlungBetrag,
 				anzahlungAufloesenNr: store.anzahlungAufloesenNr
 			});
-			let meldung = `Buchung abgeschlossen. Rechnung Nr. ${verkauf.rechnungs_nr}.`;
+			let meldung = `Buchung abgeschlossen. Beleg Nr. ${verkauf.beleg_nr}.`;
 			if (verkauf.change != null) {
 				meldung += ` Rückgeld: ${euro(verkauf.change)}.`;
 			}
@@ -409,17 +409,17 @@
 			ecZahlung = false;
 			gutscheinModal = false;
 			gutscheinSuche = null;
-			quittungFrageNr = verkauf.rechnungs_nr;
+			quittungFrageNr = verkauf.beleg_nr;
 		} catch (caught) {
 			error = caught instanceof Error ? caught.message : String(caught);
 		}
 	}
 
 	function quittungJa() {
-		const rechnungsNr = quittungFrageNr;
+		const belegNr = quittungFrageNr;
 		quittungFrageNr = null;
-		if (rechnungsNr != null) {
-			printReceipt(rechnungsNr).catch((caught) => {
+		if (belegNr != null) {
+			printReceipt(belegNr).catch((caught) => {
 				warn = caught instanceof Error ? caught.message : String(caught);
 			});
 		}
@@ -574,7 +574,7 @@
 						onclick={() => (offen = { ...offen, rabatt: !offen.rabatt })}
 					>
 						<CirclePercent size={20} />
-						{store.staged ? 'Rabatt auf Rechnung' : 'Rabatt auf ausgewählte Artikel'}
+						{store.staged ? 'Rabatt auf Beleg' : 'Rabatt auf ausgewählte Artikel'}
 						{#if offen.rabatt}<ChevronDown size={18} />{:else}<ChevronRight size={18} />{/if}
 					</button>
 				</h3>
@@ -666,7 +666,7 @@
 							<span>
 								{store.anzahlungBetrag != null
 									? `Neue Anzahlung über ${euro(store.anzahlungBetrag)}`
-									: `Anzahlung aus Rechnung Nr. ${store.anzahlungAufloesenNr}`}
+									: `Anzahlung aus Beleg Nr. ${store.anzahlungAufloesenNr}`}
 							</span>
 							<button type="button" onclick={() => run(() => store.previewAnzahlung(null, null))}>
 								Abbrechen
@@ -847,7 +847,7 @@
 			{#each offeneAnzahlungen as eintrag (eintrag.nr)}
 				<li>
 					<button type="button" onclick={() => anzahlungAufloesen(eintrag.nr)}>
-						<span>Rechnung Nr. {eintrag.nr}</span>
+						<span>Beleg Nr. {eintrag.nr}</span>
 						<span>{new Date(eintrag.datum).toLocaleDateString('de-DE')}</span>
 						<span>{euro(eintrag.betrag)}</span>
 					</button>

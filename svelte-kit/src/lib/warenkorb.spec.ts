@@ -174,7 +174,7 @@ describe('WarenkorbStore', () => {
 		await store.add(artikel, 'normal');
 		store.addGutschein(5, 3, 10);
 		store.staged = true;
-		responses['verkauf/'] = { rechnungs_nr: 42, change: 16, ec_warning: null };
+		responses['verkauf/'] = { beleg_nr: 42, change: 16, ec_warning: null };
 
 		const verkauf = await store.abschliessen({
 			ecZahlung: false,
@@ -191,7 +191,7 @@ describe('WarenkorbStore', () => {
 			gutschein_einloesung_betrag: 3,
 			verkauf_details: [{ artikel_id: 1, stueckzahl: 1 }]
 		});
-		expect(verkauf.rechnungs_nr).toBe(42);
+		expect(verkauf.beleg_nr).toBe(42);
 		expect(store.positionen).toHaveLength(0);
 		expect(store.gutschein).toBeNull();
 	});

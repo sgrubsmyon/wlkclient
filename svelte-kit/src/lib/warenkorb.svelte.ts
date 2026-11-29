@@ -26,7 +26,7 @@ export class WarenkorbStore {
 	positionen = $state<Position[]>([]);
 	selected = $state<string[]>([]);
 	summen = $state<Summen | null>(null);
-	rechnungRabatt = $state<RabattSpec | null>(null);
+	belegRabatt = $state<RabattSpec | null>(null);
 	gutschein = $state<{ nr: number; betrag: number; restbetrag: number } | null>(null);
 	anzahlungBetrag = $state<number | null>(null);
 	anzahlungAufloesenNr = $state<number | null>(null);
@@ -36,7 +36,7 @@ export class WarenkorbStore {
 	busy = $state(false);
 
 	get sources() {
-		return this.positionen.filter((row) => !row.parent_ref && row.kind !== 'rechnung_rabatt');
+		return this.positionen.filter((row) => !row.parent_ref && row.kind !== 'beleg_rabatt');
 	}
 
 	/** Rows to render: the deposit preview while one is configured. */
@@ -61,7 +61,7 @@ export class WarenkorbStore {
 	}
 
 	get hasDiscounts() {
-		return this.positionen.some((row) => row.kind === 'rabatt' || row.kind === 'rechnung_rabatt');
+		return this.positionen.some((row) => row.kind === 'rabatt' || row.kind === 'beleg_rabatt');
 	}
 
 	get hasUndiscountedArticle() {
@@ -95,7 +95,7 @@ export class WarenkorbStore {
 					datum: today(),
 					positionen: this.positionen,
 					selected: this.selected,
-					rechnungRabatt: this.rechnungRabatt,
+					belegRabatt: this.belegRabatt,
 					gutschein: this.gutschein,
 					anzahlungBetrag: this.anzahlungBetrag,
 					anzahlungAufloesenNr: this.anzahlungAufloesenNr,
@@ -140,7 +140,7 @@ export class WarenkorbStore {
 			this.selected = Array.isArray(data.selected)
 				? data.selected.filter((ref: string) => refs.includes(ref))
 				: [];
-			this.rechnungRabatt = data.rechnungRabatt ?? null;
+			this.belegRabatt = data.belegRabatt ?? null;
 			this.gutschein = data.gutschein ?? null;
 			this.anzahlungBetrag = data.anzahlungBetrag ?? null;
 			this.anzahlungAufloesenNr = data.anzahlungAufloesenNr ?? null;
@@ -226,9 +226,9 @@ export class WarenkorbStore {
 
 	/** Back to cashiering: no payment step and no receipt-level discount. */
 	private resetZahlung() {
-		if (!this.staged && !this.rechnungRabatt) return;
-		this.positionen = this.positionen.filter((row) => row.kind !== 'rechnung_rabatt');
-		this.rechnungRabatt = null;
+		if (!this.staged && !this.belegRabatt) return;
+		this.positionen = this.positionen.filter((row) => row.kind !== 'beleg_rabatt');
+		this.belegRabatt = null;
 		this.staged = false;
 	}
 
@@ -248,7 +248,7 @@ export class WarenkorbStore {
 		this.positionen = [];
 		this.selected = [];
 		this.summen = null;
-		this.rechnungRabatt = null;
+		this.belegRabatt = null;
 		this.staged = false;
 		this.gutschein = null;
 		this.anzahlungBetrag = null;
@@ -313,7 +313,7 @@ export class WarenkorbStore {
 			rows[0].rabatt_spec = source.rabatt_spec;
 		}
 		this.replaceTree(ref, rows);
-		if (this.rechnungRabatt) await this.applyRechnungRabatt(this.rechnungRabatt, false);
+		if (this.belegRabatt) await this.applyBelegRabatt(this.belegRabatt, false);
 		await this.refresh();
 	}
 
@@ -345,9 +345,9 @@ export class WarenkorbStore {
 			const rows = await this.discountRows(target, spec);
 			this.replaceTree(target.ref, rows);
 		}
-		if (this.rechnungRabatt) {
-			if (this.staged) await this.applyRechnungRabatt(this.rechnungRabatt, false);
-			else this.rechnungRabatt = null;
+		if (this.belegRabatt) {
+			if (this.staged) await this.applyBelegRabatt(this.belegRabatt, false);
+			else this.belegRabatt = null;
 		}
 		await this.refresh();
 	}
@@ -359,13 +359,13 @@ export class WarenkorbStore {
 		const rows = await this.reloadSource(source, source.stueckzahl, preis);
 		rows[0] = { ...rows[0], preis_override: true };
 		this.replaceTree(ref, rows);
-		if (this.rechnungRabatt) await this.applyRechnungRabatt(this.rechnungRabatt, false);
+		if (this.belegRabatt) await this.applyBelegRabatt(this.belegRabatt, false);
 		await this.refresh();
 	}
 
-	/** Receipt-level discount ("Rabatt auf Rechnung"): one row per VAT rate. */
-	async applyRechnungRabatt(spec: RabattSpec, refresh = true) {
-		this.positionen = this.positionen.filter((row) => row.kind !== 'rechnung_rabatt');
+	/** Receipt-level discount ("Rabatt auf Beleg"): one row per VAT rate. */
+	async applyBelegRabatt(spec: RabattSpec, refresh = true) {
+		this.positionen = this.positionen.filter((row) => row.kind !== 'beleg_rabatt');
 		const rows = await api<Position[]>('warenkorb/rabatt', {
 			method: 'POST',
 			body: JSON.stringify({
@@ -378,10 +378,10 @@ export class WarenkorbStore {
 					rabatt_absolut: row.rabatt_absolut
 				})),
 				rabatt: spec,
-				rechnung: true
+				beleg: true
 			})
 		});
-		this.rechnungRabatt = spec;
+		this.belegRabatt = spec;
 		this.positionen = [...this.positionen, ...rows];
 		if (refresh) await this.refresh();
 	}
@@ -408,7 +408,7 @@ export class WarenkorbStore {
 					})),
 					betrag,
 					aufloesen_nr: aufloesenNr,
-					rechnung_rabatt_relativ: this.rechnungRabatt?.wert ?? null
+					beleg_rabatt_relativ: this.belegRabatt?.wert ?? null
 				})
 			});
 		}
@@ -483,7 +483,7 @@ export class WarenkorbStore {
 			ec_zahlung: options.ecZahlung,
 			kunde_gibt: options.kundeGibt,
 			verkauf_details: this.saleDetails(),
-			rechnung_rabatt_relativ: this.rechnungRabatt?.wert ?? null,
+			beleg_rabatt_relativ: this.belegRabatt?.wert ?? null,
 			gutschein_einloesung_nr: this.gutschein?.nr ?? null,
 			gutschein_einloesung_betrag: this.gutschein?.betrag ?? null,
 			anzahlung_betrag: options.anzahlungBetrag,
@@ -497,7 +497,7 @@ export class WarenkorbStore {
 		this.positionen = [];
 		this.selected = [];
 		this.summen = null;
-		this.rechnungRabatt = null;
+		this.belegRabatt = null;
 		this.gutschein = null;
 		this.staged = false;
 		this.tseTransactionId = null;

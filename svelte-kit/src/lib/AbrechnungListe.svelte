@@ -102,8 +102,8 @@
 					zeitpunktText(tag.zeitpunkt_real),
 					tag.kassenstand_id == null ? '–' : String(tag.kassenstand_id),
 					tag.user_id == null ? '–' : String(tag.user_id),
-					String(tag.rechnungs_nr_von),
-					String(tag.rechnungs_nr_bis),
+					String(tag.beleg_nr_von),
+					String(tag.beleg_nr_bis),
 					tag.last_tse_sig_counter == null ? '–' : String(tag.last_tse_sig_counter),
 					tag.z_kasse_id
 				],
@@ -146,17 +146,17 @@
 		return {
 			id: null,
 			titel:
-				preview.rechnungs_nr_von == null
+				preview.beleg_nr_von == null
 					? 'Offen'
-					: `Offen (Nr. ${preview.rechnungs_nr_von}–${preview.rechnungs_nr_bis})`,
+					: `Offen (Nr. ${preview.beleg_nr_von}–${preview.beleg_nr_bis})`,
 			roh: [
 				'–',
 				'–',
 				'–',
 				'–',
 				'–',
-				nummer(preview.rechnungs_nr_von),
-				nummer(preview.rechnungs_nr_bis),
+				nummer(preview.beleg_nr_von),
+				nummer(preview.beleg_nr_bis),
 				'–',
 				'–'
 			],
@@ -181,8 +181,8 @@
 					'Zeitpunkt (real)',
 					'Kassenstand-ID',
 					'User-ID',
-					'Rechnungs-Nr. von',
-					'Rechnungs-Nr. bis',
+					'Beleg-Nr. von',
+					'Beleg-Nr. bis',
 					'Letzter TSE-Signaturzähler',
 					'Kassen-ID'
 				]

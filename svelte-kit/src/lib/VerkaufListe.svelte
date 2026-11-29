@@ -84,7 +84,7 @@
 
 	const spezialKinds: Record<string, PositionKind> = {
 		RABATT1: 'rabatt',
-		RABATT2: 'rechnung_rabatt',
+		RABATT2: 'beleg_rabatt',
 		ANPASSUNG: 'preisanpassung',
 		ANZAHLUNG: 'anzahlung',
 		ANZAHLAUFLOES: 'anzahlungsaufloesung',
@@ -253,9 +253,9 @@
 	}
 
 	async function auswaehlen(verkauf: VerkaufUebersicht) {
-		selectedNr = verkauf.rechnungs_nr;
+		selectedNr = verkauf.beleg_nr;
 		try {
-			details = await api<VerkaufDetails>(`verkauf/${verkauf.rechnungs_nr}`);
+			details = await api<VerkaufDetails>(`verkauf/${verkauf.beleg_nr}`);
 		} catch (caught) {
 			details = null;
 			error = caught instanceof Error ? caught.message : String(caught);
@@ -267,7 +267,7 @@
 		stornoBusy = true;
 		error = null;
 		try {
-			await api(`verkauf/${storno.rechnungs_nr}/storno`, { method: 'POST' });
+			await api(`verkauf/${storno.beleg_nr}/storno`, { method: 'POST' });
 			storno = null;
 			selectedNr = null;
 			details = null;
@@ -283,10 +283,10 @@
 	async function belegDrucken(verkauf: VerkaufUebersicht) {
 		error = null;
 		hinweis = null;
-		printingNr = verkauf.rechnungs_nr;
+		printingNr = verkauf.beleg_nr;
 		try {
-			await printReceipt(verkauf.rechnungs_nr);
-			hinweis = `Beleg Nr. ${verkauf.rechnungs_nr} wird gedruckt.`;
+			await printReceipt(verkauf.beleg_nr);
+			hinweis = `Beleg Nr. ${verkauf.beleg_nr} wird gedruckt.`;
 		} catch (caught) {
 			error = caught instanceof Error ? caught.message : String(caught);
 		} finally {
@@ -297,16 +297,16 @@
 	async function onlineQuittung(verkauf: VerkaufUebersicht) {
 		error = null;
 		hinweis = null;
-		onlineNr = verkauf.rechnungs_nr;
+		onlineNr = verkauf.beleg_nr;
 		try {
 			const result = await api<{ token: string; status: string }>(
-				`verkauf/${verkauf.rechnungs_nr}/online-quittung`,
+				`verkauf/${verkauf.beleg_nr}/online-quittung`,
 				{ method: 'POST' }
 			);
 			hinweis =
 				result.status === 'ready'
-					? `QR-Anzeige zeigt jetzt Rechnung Nr. ${verkauf.rechnungs_nr}.`
-					: `Beleg Nr. ${verkauf.rechnungs_nr} wird für die Online-Quittung neu erzeugt.`;
+					? `QR-Anzeige zeigt jetzt Beleg Nr. ${verkauf.beleg_nr}.`
+					: `Beleg Nr. ${verkauf.beleg_nr} wird für die Online-Quittung neu erzeugt.`;
 		} catch (caught) {
 			error = caught instanceof Error ? caught.message : String(caught);
 		} finally {
@@ -396,16 +396,16 @@
 					</tr>
 				</thead>
 				<tbody>
-					{#each verkaeufe as verkauf (verkauf.rechnungs_nr)}
+					{#each verkaeufe as verkauf (verkauf.beleg_nr)}
 						<tr
-							class:selected={selectedNr === verkauf.rechnungs_nr}
+							class:selected={selectedNr === verkauf.beleg_nr}
 							onclick={() => auswaehlen(verkauf)}
 							onkeydown={(event) => {
 								if (event.key === 'Enter') auswaehlen(verkauf);
 							}}
 							tabindex="0"
 						>
-							<td>{verkauf.rechnungs_nr}</td>
+							<td>{verkauf.beleg_nr}</td>
 							<td data-order={verkauf.verkaufsdatum}>{datum(verkauf.verkaufsdatum)}</td>
 							<td data-order={verkauf.summe}><strong>{euro(verkauf.summe)}</strong></td>
 							<td data-order={verkauf.mwst_7}>{euro(verkauf.mwst_7)}</td>
@@ -422,7 +422,7 @@
 										type="button"
 										class="aktion"
 										title="Beleg drucken"
-										disabled={printingNr === verkauf.rechnungs_nr}
+										disabled={printingNr === verkauf.beleg_nr}
 										onclick={(event) => {
 											event.stopPropagation();
 											belegDrucken(verkauf);
@@ -434,7 +434,7 @@
 										type="button"
 										class="aktion"
 										title="QR-Anzeige auf diesen Beleg setzen"
-										disabled={onlineNr === verkauf.rechnungs_nr}
+										disabled={onlineNr === verkauf.beleg_nr}
 										onclick={(event) => {
 											event.stopPropagation();
 											onlineQuittung(verkauf);
@@ -504,7 +504,7 @@
 
 <Modal open={storno != null} title="Verkauf stornieren" onclose={() => (storno = null)}>
 	<p>
-		Verkauf Nr. {storno?.rechnungs_nr} über <strong>{euro(storno?.summe)}</strong> wirklich stornieren?
+		Verkauf Nr. {storno?.beleg_nr} über <strong>{euro(storno?.summe)}</strong> wirklich stornieren?
 	</p>
 	<div class="modal-actions">
 		<button type="button" class="secondary" onclick={() => (storno = null)}>Nein</button>

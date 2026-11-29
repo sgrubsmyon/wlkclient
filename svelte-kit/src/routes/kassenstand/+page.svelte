@@ -11,7 +11,7 @@
 		neuer_kassenstand: number;
 		manuell: boolean;
 		entnahme: boolean;
-		rechnungs_nr: number | null;
+		beleg_nr: number | null;
 		kommentar: string | null;
 		user_id: number | null;
 		username: string | null;
@@ -83,7 +83,7 @@
 		error = null;
 		try {
 			let path = 'kassenstand/?limit=100';
-			if (!nurManuell) path += '&rechnungen=true';
+			if (!nurManuell) path += '&belege=true';
 			if (von) path += `&von=${encodeURIComponent(new Date(`${von}T00:00:00`).toISOString())}`;
 			if (bis) path += `&bis=${encodeURIComponent(new Date(`${bis}T23:59:59.999`).toISOString())}`;
 			eintraege = await api<Kassenstand[]>(path);
@@ -188,7 +188,7 @@
 					<th>Neuer Kassenstand</th>
 					<th>Manuell</th>
 					<th>Entnahme</th>
-					<th>Rechnung</th>
+					<th>Beleg</th>
 					<th>Kommentar</th>
 					<th>User</th>
 				</tr>
@@ -203,7 +203,7 @@
 						</td>
 						<td>{eintrag.manuell ? 'Ja' : 'Nein'}</td>
 						<td>{eintrag.entnahme ? 'Ja' : 'Nein'}</td>
-						<td>{eintrag.rechnungs_nr ?? ''}</td>
+						<td>{eintrag.beleg_nr ?? ''}</td>
 						<td>{eintrag.kommentar ?? ''}</td>
 						<td>{eintrag.username ?? ''}</td>
 					</tr>

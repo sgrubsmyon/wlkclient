@@ -350,7 +350,7 @@
 	}
 
 	.rabatt,
-	.rechnung_rabatt,
+	.beleg_rabatt,
 	.preisanpassung {
 		color: var(--alert-error);
 	}
@@ -439,7 +439,7 @@
 	}
 
 	:global(body[data-theme='dark']) .rabatt,
-	:global(body[data-theme='dark']) .rechnung_rabatt,
+	:global(body[data-theme='dark']) .beleg_rabatt,
 	:global(body[data-theme='dark']) .preisanpassung {
 		color: color-mix(in srgb, var(--alert-error) 40%, white);
 	}
@@ -460,7 +460,7 @@
 
 	.row.selected .pfand,
 	.row.selected .rabatt,
-	.row.selected .rechnung_rabatt,
+	.row.selected .beleg_rabatt,
 	.row.selected .preisanpassung,
 	.row.selected .leergut,
 	.row.selected .rueckgabe,

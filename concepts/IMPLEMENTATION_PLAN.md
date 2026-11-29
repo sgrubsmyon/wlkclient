@@ -152,7 +152,7 @@ Changing the theme updates `pref_theme` in the user table and a `theme` cookie, 
 			- when exactly one Artikel in cart is selected: 5 buttons, "individuell %", "individuell €" and "Abweichender Preis" are all enabled
 				- selected Artikel gets individual Rabatt row below it in the cart ("Rabatt auf Artikel")
 			- when button "Zur Zahlung" is pressed, then 5 buttons, "individuell %" and Mitarbeiter button are enabled (Mitarbeiterrabatt only on entire cart)
-				- They all then lead to "Rabatt auf Rechnung", an extra row at the end of the cart, which is calculated for all articles in the cart, except those that already have had Rabatt on the individual Artikel (disounted products are not discounted twice)
+				- They all then lead to "Rabatt auf Beleg", an extra row at the end of the cart, which is calculated for all articles in the cart, except those that already have had Rabatt on the individual Artikel (disounted products are not discounted twice)
 		- div 4 content (flex direction column):
 			- h3 with lucide icon "piggy-bank" and title "Anzahlung"
 			- div (flex row) with:
@@ -195,7 +195,7 @@ Changing the theme updates `pref_theme` in the user table and a `theme` cookie, 
 								- a red (ERROR?) square button with lucide icon "trash" that removes the Artikel from the cart
 								- a span with the `ges_preis` of this Artikel (`vk_preis` × `Stückzahl`) in large bold font
 					- if the KassierArtikel is a special row referring to the row above (as shall be the case for Pfand or "Rabatt auf Artikel"), it shall not have a picture and its text (e.g. "Pfand" or "Rabatt auf Artikel") be indented to make clear that it belongs to the Artikel above it
-					- the "Rabatt auf Rechnung" row that will be added at the end of the cart shall also have no product picture, but not be indented
+					- the "Rabatt auf Beleg" row that will be added at the end of the cart shall also have no product picture, but not be indented
 					- Pfand rows shall have blue font ("Selection blue") to set them apart
 					- Rabatt rows shall have red font (alert colour ERROR?) to set them apart
 					- Rows for "Leergut" and "Rückgabe" shall have green font (alert colour SUCCESS) to set them apart
@@ -208,7 +208,7 @@ Changing the theme updates `pref_theme` in the user table and a `theme` cookie, 
 			- "Artikel: <Anzahl der Positionen im Warenkorb>"
 			- Button "Zur Zahlung" (Selection blue, lucide "credit-card-reader")
 			- Klick auf den Button blendet die Zeile aus und zeigt div 2, das von unten hereingleitet; div 2 enthält den "Zur Zahlung"-Button nicht mehr
-			- Wird der Warenkorb bearbeitet (Artikel hinzugefügt oder entfernt) oder die Buchung abgeschlossen, geht es zurück in diesen Zustand (ohne "Rabatt auf Rechnung")
+			- Wird der Warenkorb bearbeitet (Artikel hinzugefügt oder entfernt) oder die Buchung abgeschlossen, geht es zurück in diesen Zustand (ohne "Rabatt auf Beleg")
 		- div 2 content (flex row): two divs, each taking 50% of available width
 			- a div (flex column) with info on the payment amounts
 				- this div has a rounded corner 1px solid border (in text colour of theme) around it to set it visually apart
@@ -270,19 +270,19 @@ Changing the theme updates `pref_theme` in the user table and a `theme` cookie, 
 			- Tabelle mit Übersicht über die Verkäufe
 				- Bitte JS-Bibliothek zur Formatierung verwenden, z.B. https://datatables.net/ (npm-Paket 'datatables.net-dt')
 				- Spalten:
-					- `rechnungs_nr` (Überschrift "Nr.")
+					- `beleg_nr` (Überschrift "Nr.")
 					- `verkaufsdatum` (Überschrift "Datum")
-					- Summe über `verkauf_details.ges_preis` für diese `rechnungs_nr` in Fettdruck (Überschrift "Summe"), formatiert mit `euro()`
-					- Summe über `verkauf_details.mwst_betrag` für diese `rechnungs_nr` und `mwst_satz = 0.07` (Überschrift "7% MwSt"), formatiert mit `euro()`
-					- Summe über `verkauf_details.mwst_betrag` für diese `rechnungs_nr` und `mwst_satz = 0.19` (Überschrift "19% MwSt"), formatiert mit `euro()`
+					- Summe über `verkauf_details.ges_preis` für diese `beleg_nr` in Fettdruck (Überschrift "Summe"), formatiert mit `euro()`
+					- Summe über `verkauf_details.mwst_betrag` für diese `beleg_nr` und `mwst_satz = 0.07` (Überschrift "7% MwSt"), formatiert mit `euro()`
+					- Summe über `verkauf_details.mwst_betrag` für diese `beleg_nr` und `mwst_satz = 0.19` (Überschrift "19% MwSt"), formatiert mit `euro()`
 					- "Bar" if `ec_zahlung` is False else "Karte" (Überschrift "Zahlungsart")
 					- `kunde_gibt` (Überschrift "Kunde gibt")
 					- `storno_von` (Überschrift "Storniert Nr.")
 					- `username` zu der verbuchten `user_id` (Überschrift "User")
 					- Beleg-Spalte mit zwei Buttons: Drucker-Icon (Beleg erneut über den lokalen Print-Agent drucken) und QR-Icon (`POST /verkauf/{nr}/online-quittung`: QR-Anzeige auf diesen Beleg setzen; bei fehlendem/abgelaufenem Token wird ein neues PDF erzeugt)
 					- Button mit svelte icon "trash" zum Stornieren des Verkaufs (Tooltip/title: "Stornieren", Überschrift der Spalte: "Storno")
-						- Klick auf Button öffnet Modal mit Frage "Verkauf Nr. `rechnungs_nr` über `<Eintrag aus Spalte "Summe">` wirklich stornieren?", Ja/Nein
-						- Bei Klick auf Ja wird rechnung storniert, d.h. neue Zeile mit `storno_von = rechnungs_nr` wird in `verkauf` eingefügt
+						- Klick auf Button öffnet Modal mit Frage "Verkauf Nr. `beleg_nr` über `<Eintrag aus Spalte "Summe">` wirklich stornieren?", Ja/Nein
+						- Bei Klick auf Ja wird beleg storniert, d.h. neue Zeile mit `storno_von = beleg_nr` wird in `verkauf` eingefügt
 				- Angeklickte Tabellenzeile wird blau markiert (Hintergrundfarbe "Selection blue", Schriftfarbe hell/weiß)
 				- Details des angeklickten Verkaufs werden rechts angezeigt im Detail-div
 			- div mit Details zum angeklickten Verkauf
@@ -306,7 +306,7 @@ Changing the theme updates `pref_theme` in the user table and a `theme` cookie, 
 		- "Jahresabrechnungen" (SQL table `abrechnung_jahr`, route `/abrechnungen/jahr`)
 	- Jeder Tab zeigt alle Daten aus der jeweiligen `abrechnung_*`-SQL-Tabelle in einem vertikalen Layout, z.B. einer Tabelle (via `datatables.net-dt`):
 		- Jede Zeile zeigt den Wert einer anderen Spalte der `abrechnung_*`-Tabelle
-		- Die erste Spalte enthält die Zeilenüberschriften mit den Namen der Felder: "Laufende Nr. (Z_NR)" (`abrechnung_tag.id`), "Gesamt Brutto" (`SELECT SUM(ges_preis) FROM verkauf_details WHERE rechnungs_nr >= abrechnung_tag.rechnungs_nr_von AND rechnungs_nr <= abrechnung_tag.rechnungs_nr_bis`), "Gesamt Bar Brutto", "Gesamt Karte Brutto", "7% MwSt Brutto", "7% MwSt Netto" etc.
+		- Die erste Spalte enthält die Zeilenüberschriften mit den Namen der Felder: "Laufende Nr. (Z_NR)" (`abrechnung_tag.id`), "Gesamt Brutto" (`SELECT SUM(ges_preis) FROM verkauf_details WHERE beleg_nr >= abrechnung_tag.beleg_nr_von AND beleg_nr <= abrechnung_tag.beleg_nr_bis`), "Gesamt Bar Brutto", "Gesamt Karte Brutto", "7% MwSt Brutto", "7% MwSt Netto" etc.
 			- Für die Auswahl und Berechnung der angezeigten Werte bitte in JavaPOS in `Abrechnungen.java` oder `AbrechnungenTag.java` etc. schauen und die Logik kopieren
 			- Ggf. Business-Logik zur Berechnung der Abrechnungswerte in API packen
 		- Die Spalten nach der ersten Spalte enthalten je eine Abrechnung, mit der jüngsten links

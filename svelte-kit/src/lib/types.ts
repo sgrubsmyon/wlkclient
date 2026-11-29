@@ -21,7 +21,7 @@ export type PositionKind =
 	| 'preisanpassung'
 	| 'leergut'
 	| 'rueckgabe'
-	| 'rechnung_rabatt'
+	| 'beleg_rabatt'
 	| 'gutschein'
 	| 'anzahlung'
 	| 'anzahlungsaufloesung';
@@ -75,14 +75,14 @@ export type Gutschein = {
 };
 
 export type Verkauf = {
-	rechnungs_nr: number;
+	beleg_nr: number;
 	verkaufsdatum: string;
 	change: number | null;
 	ec_warning: string | null;
 };
 
 export type VerkaufUebersicht = {
-	rechnungs_nr: number;
+	beleg_nr: number;
 	verkaufsdatum: string;
 	summe: number;
 	mwst_7: number;
@@ -100,7 +100,7 @@ export type VerkaufDetail = {
 	stueckzahl: number;
 	ges_preis: number;
 	mwst_satz: number;
-	rechnungs_nr: number;
+	beleg_nr: number;
 	artikel_id: number | null;
 	rabatt_id: number | null;
 	artikel_name: string | null;
@@ -121,7 +121,7 @@ export type VerkaufMwst = {
 };
 
 export type VerkaufDetails = {
-	rechnungs_nr: number;
+	beleg_nr: number;
 	verkaufsdatum: string;
 	ec_zahlung: boolean;
 	kunde_gibt: number | null;
@@ -161,8 +161,8 @@ export type AbrechnungTag = {
 	zeitpunkt_real: string;
 	kassenstand_id: number | null;
 	user_id: number | null;
-	rechnungs_nr_von: number;
-	rechnungs_nr_bis: number;
+	beleg_nr_von: number;
+	beleg_nr_bis: number;
 	last_tse_sig_counter: number | null;
 	mwst: AbrechnungMwst[];
 	zaehlprotokolle: AbrechnungZaehlprotokoll[];
@@ -186,8 +186,8 @@ export type AbrechnungJahr = {
 
 export type AbrechnungVorschau = {
 	open: boolean;
-	rechnungs_nr_von: number | null;
-	rechnungs_nr_bis: number | null;
+	beleg_nr_von: number | null;
+	beleg_nr_bis: number | null;
 	sales: number;
 	cash_sales: number;
 	ec_sales: number;

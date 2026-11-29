@@ -33,13 +33,13 @@
 			if (busy) return;
 			busy = true;
 			try {
-				const request = await api<{ rechnungs_nr: number } | null>('print-requests/next');
+				const request = await api<{ beleg_nr: number } | null>('print-requests/next');
 				if (request) {
 					try {
-						await printReceipt(request.rechnungs_nr);
-						await api(`print-requests/${request.rechnungs_nr}/done`, { method: 'POST' });
+						await printReceipt(request.beleg_nr);
+						await api(`print-requests/${request.beleg_nr}/done`, { method: 'POST' });
 					} catch {
-						await api(`print-requests/${request.rechnungs_nr}/failed`, {
+						await api(`print-requests/${request.beleg_nr}/failed`, {
 							method: 'POST'
 						}).catch(() => {});
 					}
