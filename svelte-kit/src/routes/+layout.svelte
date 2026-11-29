@@ -165,8 +165,19 @@
 		padding-left: var(--sidebar-width, 60px);
 	}
 
+	/* Small screens: scroll inside the content, so the fixed bottom bar cannot drift. */
 	@media (max-width: 800px) {
+		:global(html),
+		:global(body) {
+			height: 100%;
+			overflow: hidden;
+		}
+
 		.with-sidebar {
+			height: 100dvh;
+			min-height: 0;
+			overflow-y: auto;
+			overscroll-behavior-y: contain;
 			padding-bottom: 70px;
 			padding-left: 0;
 		}
