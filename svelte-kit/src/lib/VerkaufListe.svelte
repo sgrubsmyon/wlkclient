@@ -20,6 +20,10 @@
 	let { nurHeute }: { nurHeute: boolean } = $props();
 
 	let verkaeufe = $state<VerkaufUebersicht[]>([]);
+	// Sales stornoed by another row of the list.
+	const stornoNrn = $derived(
+		new Set(verkaeufe.map((verkauf) => verkauf.storno_von).filter((nr) => nr != null))
+	);
 	let selectedNr = $state<number | null>(null);
 	let details = $state<VerkaufDetails | null>(null);
 	let loading = $state(true);
@@ -399,6 +403,8 @@
 					{#each verkaeufe as verkauf (verkauf.beleg_nr)}
 						<tr
 							class:selected={selectedNr === verkauf.beleg_nr}
+							class:storno-zeile={verkauf.storno_von != null ||
+								stornoNrn.has(verkauf.beleg_nr)}
 							onclick={() => auswaehlen(verkauf)}
 							onkeydown={(event) => {
 								if (event.key === 'Enter') auswaehlen(verkauf);
@@ -770,6 +776,15 @@
 
 	:global(table.dataTable thead th) {
 		color: var(--text);
+	}
+
+	tr.storno-zeile td {
+		color: var(--alert-error);
+		font-style: italic;
+	}
+
+	:global(body[data-theme='dark']) tr.storno-zeile td {
+		color: color-mix(in srgb, var(--alert-error) 40%, white);
 	}
 
 	:global(table.dataTable tbody tr) {
