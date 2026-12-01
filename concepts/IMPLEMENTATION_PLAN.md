@@ -253,8 +253,56 @@ Changing the theme updates `pref_theme` in the user table and a `theme` cookie, 
 
 - Route: /bestellen
 - Sidebar lucide icon: 'clipboard-list'
+- Lucide Icon: "package"
 - Die Seite zum Erstellen und Bearbeiten von Bestellungen (Einkauf von Ware für den Laden).
-- Details müssen noch spezifiziert werden
+
+Es gibt zwei Tabs: "Neue Bestellung" (Route `/bestellen/neu` und ist Default Page, wenn man `/bestellen` besucht oder den Button in der Sidebar klickt) und "Bestellungen ansehen" (Route `/bestellen/alt`).
+
+#### Tab "Neue Bestellung"
+
+Struktur der Seite: ähnlich wie "Kassieren". 
+
+Dasselbe Formular zum Hinzufügen von Artikeln zur Bestellung, mit Textfeld für Barcode, Artikel-Nr, Artikel-Name. Keine "Normal/Leergut/Rückgabe" Buttons. Artikel werden immer "normal" der Bestellung (Liste) hinzugefügt.
+
+Wie beim Kassieren: Auswahl eines Artikels mit Enter oder Mausklick bei den Barcode/Artikel-Nr/Artikel-Name Boxen fügt direkt zur Liste hinzu. 
+
+Anders als bei "Kassieren": anstelle der divs für Rabatt und Anzahlung werden bei Mouseover oder Selektion eines Artikels durch Pfeiltasten im Drop-down Infos zu dem Artikel angezeigt. Zum einen die Beliebtheit, die mit einem farbigen Kreis (Ampelsystem) und dem zur Beliebtheit gehörigen String dargestellt wird (siehe Java POS für Farben und Strings), zum anderen ein read-only Textfeld mit Hinweisen zum Artikel ("Kommentare"). Für die Kommentare wird eine weitere DB-Migration benötigt, die der `artikel`-Tabelle die Spalte `kommentare TEXT DEFAULT NULL` hinzufügt. Eventuell müssen div mit Artikelwahl-Dropdown-Boxen und div mit Artikelinfos Nebeneinander sein damit die Drop-downs nicht die Infos verdecken. Die Bestelliste wäre dann darunter und könnte die volle Breite einnehmen.
+
+Überschrift der Bestellliste: drei divs, mit `justify-content: space-between` angeordnet. Inhalt erstes div: statt Cart icon und "Warenkorb" ist dort ein package icon und "Bestellung". Inhalt zweites div: Label "Typ" und Auswahl des Bestellungstyps ("LM", "KHW" oder "IVT") per Drop-down (entscheidet über Export-Template). Inhalt drittes div: Button "Speichern", wodurch die Bestellung in der DB in Tabelle `bestellung` gespeichert wird.
+
+Darunter die Liste der zur Bestellung hinzugefügten Artikel. Wie bei Kassieren: bei großen Screens nimmt die Liste die volle verfügbare Höhe ein und bekommt bei overflow Scrollbalken. Die Seite (z.B. body) soll bei großen Bildschirmen nicht scrollen.
+
+Die einzelnen Einträge in der Liste, `BestellArtikel.svelte` sind ähnlich zu `KassierAetikel.svelte`, aber leicht anders. Eventuell abstrakte Klasse erstellen, von der beidn erben. Unterschied zu KassierArtikel: es gibt nicht nur +/- Buttons für Anzahl, sondern auch für zu bestellenden VPEs (Verpackungseinheiten). Die beiden +/- Zahlenboxen sind miteinander synchronisiert: Änderung der Anzahl VPE ändert die Stückzahl. In Feld `arzikel.vpe` der DB steht, wie viele Artikel in einer VPE sind (VPE-Größe). Standardmäßig wird 1 VPE eingestellt, wenn Artikel hinzugefügt wird. Wenn die eingestellte Stückzahl nicht einem ganzen Vielfachen der VPE-Größe entspricht, so wird das durch rote Schrift bei Stückzahl und VPE gekennzeichnet und in der Nähe der Anzahl-Boxen ein Warn-Icon (mit "!") angezeigt mit Tooltip "Warnung: keine volle VPE!". Keine volle VPE zu bestellen, ist zumindest bei einem Teil der Artikel möglich (welche ist unbekannt), daher kann man es versuchen, es ist aber mit erhöhten Einkaufspreisen verbunden und daher nicht empfehlenswert.
+
+Unter der Bestellliste ist eine Statuszeile mit: "Summe: XXX €" und "Anzahl Positionen: NN" (Anzahl Einträge in Liste), "Anzahl Einzelartikel: MM" (Summe aller Stückzahlen), angeordnet mit space-between.
+
+Andere Unterschiede zum Kassieren: Hinzufügen von Artikeln mit Pfand fügt nicht auch Pfand hinzu. Es gibt keine Rabatteinträge.
+
+##### Persistenz der Daten
+
+Da eine Bestellung Stunden dauern und sehr groß sein kann mit hunderten Einträgen, ist es wichtig, dass keine Daten verloren gehen, wenn aus Versehen die Seite der App verlassen wird, der Browser geschlossen wird oder der PC herunterfährt, weil der Akku leer ist. Im Java POS war das so gelöst, dass jede noch so kleine Änderung an der Bestellung, z.B. Änderung einer Stückzahl, ein Schreiben der kompletten Daten in eine CSV-Datei auf der Festplatte ausgelöst hat. Beim Öffnen der Bestellseite wurde die CSV-Datei eingelesen und die Bestellung wieder damit gefüllt. Das hat gut funktioniert und es kam nur zu Datenverlust. Die Bestelldaten waren zu jedem Zeitpunkt menschenlesbar vorhanden und könnten bei Bedarf auch vom User eingesehen werden, ohne dass nach jeder Änderung in die DB geschrieben werden musste.
+
+Es wurde für jeden Bestelltyp (LM/KHW/IVT) eine separate Backup-Datei angelegt. Es konnte also immer nur an einer Bestellung desselben Typs gearbeitet werden, aber an mehreren Typen parallel. Durch Ändern des Typs wird das entsprechende Backup geladen. Nach Zurückwechseln wird wieder das Backup vom anderen Typ geladen. So kann man z.B. zwischen "LM" und "KHW" hin und her springen. Dieses Verhalten könnte z.B. im `localStorage` dadurch erreicht werden, dass der Typ der Key auf der obersten Ebene eines JSON-Objekts ist. Wenn man den Typ einer begonnenen Bestellung ändern will und nicht zu einem Backup des neuen Typs springen, kann ein Button "Typ ändern" hinter dem Typ-Dropdown geklickt werden, der ein Modal mit Typ-Dropdown öffnet, womit der Typ geändert wird. Ist ein Backup des neuen Typs vorhanden, wird eine Warnung im Modal angezeigt, bevor überschrieben wird.
+
+Da der Webbrowser nicht direkt auf die Festplatte schreiben kann, braucht es eine Alternative zum Schreiben von CSVs als Backups. Würde der `localStorage` dieselbe Funktion erfüllen? Dann bitte den nutzen (wie schon beim Kassieren), sonst andere Optionen vorschlagen.
+
+#### Tab "Bestellungen ansehen"
+
+Struktur der Seite: ähnlich wie "Alte Verkäufe" ("Verkäufe").
+
+Bildschirm ist zweigeteilt:
+
+Die linke Hälfte zeigt eine Tabelle mit den gespeicherten Bestellungen, mit Datumsfilter (von und bis) darüber. Die Tabelle zeigt alle in der DB vorhandenen Spalten. Zusätzliche Spalte mit Buttons: Bestellung löschen (Icon trash) und Bestellung bearbeiten (Icon pen).
+
+Button "Bestellung löschen" öffnet Modal mit "Bestellung Nr. NN wirklich löschen? Ja/Nein". Bei Klick auf "Ja" wird die Bestellung aus der DB gelöscht.
+
+Button "Bestellung bearbeiten" fügt die Daten der Bestellung in den Tab "Neue Bestellung" ein und löscht danach die Bestellung in der DB (so war es im Java POS auch, oder? Bitte prüfen). Die Bestellung kann verändert und danach unter derselben Nr. (Demselben Primary Key) erneut in die DB geschrieben werden. Falls der `localStorage` bei Klick auf "Bestellung bearbeiten" schon Daten zu einer Bestellung dieses Typs enthielt, erscheint ein Modal mit Frage "Es wird bereits an einer Bestellung vom Typ TT gearbeitet. Um diese Bestellung zu bearbeiten, muss die bisherige Bestellung gelöscht werden. Fortfahren? Ja/Nein". Bei "Ja" wird der localStorage mit den Daten der angeklickten Bestellung überschrieben.
+
+Klick auf eine Zeile der Tabelle links selektiert (Hintergrundfarbe "Selection blue") und stellt die Bestellung rechts an.
+
+Die rechte Hälfte zeigt den Inhalt der angeklickten Bestellung, so wie in "Neue Bestellung", also mit `BestellArtikel.svelte`, nur dass die Anzahlen (Stückzahl und Anzahl VPE) nicht editiert werden können.
+
+Scrollverhalten wie bei Verkäufen: bei großen Bildschirmen kein Scrollbalken auf die gesamte Seite. Die linke und rechte Hälfte nutzen die volle zur Verfügung stehende Höhe und scrollen bei Overflow separat.
 
 ### Verkäufe
 
