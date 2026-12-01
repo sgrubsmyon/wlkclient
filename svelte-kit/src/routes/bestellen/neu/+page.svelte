@@ -1,0 +1,614 @@
+<script lang="ts">
+	import { onDestroy, onMount } from 'svelte';
+	import { Barcode, Hash, Package, Save, Type } from '@lucide/svelte';
+	import Alert from '#lib/Alert.svelte';
+	import BestellArtikel from '#lib/BestellArtikel.svelte';
+	import Modal from '#lib/Modal.svelte';
+	import Suchfeld from '#lib/Suchfeld.svelte';
+	import Thumbnail from '#lib/Thumbnail.svelte';
+	import {
+		BESTELL_TYPEN,
+		BestellungStore,
+		backupFuer,
+		type BestellTyp
+	} from '#lib/bestellung.svelte.js';
+	import { api } from '#lib/api.js';
+	import { euro } from '#lib/format.js';
+	import { thumbnailSize } from '#lib/theme.js';
+	import config from '#lib/config.json';
+	import type { Artikel } from '#lib/types.js';
+
+	const store = new BestellungStore();
+	let restored = $state(false);
+
+	onMount(() => {
+		store.restore();
+		restored = true;
+	});
+
+	// Same backup behaviour as the Java POS: every change is written locally.
+	$effect(() => {
+		if (restored) store.persist();
+	});
+
+	let error = $state<string | null>(null);
+	let info = $state<string | null>(null);
+	let infoTimer: ReturnType<typeof setTimeout> | undefined;
+	let barcodeFeld: Suchfeld | undefined = $state();
+	let nummerFeld: Suchfeld | undefined = $state();
+	let nameFeld: Suchfeld | undefined = $state();
+	let positionenEl = $state<HTMLDivElement>();
+	let infoArtikel = $state<Artikel | null>(null);
+	let typModal = $state(false);
+	let neuerTyp = $state<BestellTyp>('LM');
+
+	onDestroy(() => clearTimeout(infoTimer));
+
+	function zeigeInfo(text: string) {
+		info = text;
+		clearTimeout(infoTimer);
+		infoTimer = setTimeout(() => (info = null), config.hinweisDauerMs);
+	}
+
+	// Colours and texts of the Java POS popularity scale (`fillBeliebtWerte`).
+	const BELIEBTHEIT: Record<number, { name: string; text: string; color: string }> = {
+		[-1]: {
+			name: 'ausgelistet',
+			text: 'Nicht bestellen! (ausgelistet oder nicht bestellbar)',
+			color: '#8b0000'
+		},
+		0: { name: 'keine Angabe', text: '?', color: '#808080' },
+		1: {
+			name: 'niedrig',
+			text: 'Erst bestellen, wenn nur noch 1 Pkg. im Regal ist',
+			color: '#e00000'
+		},
+		2: {
+			name: 'mittel',
+			text: 'Bestellen, wenn noch 3-4 Pkg. im Regal sind (Lager leer)',
+			color: '#e0c000'
+		},
+		3: { name: 'hoch', text: 'Sollte immer vorrätig sein', color: '#00a000' }
+	};
+
+	const beliebt = $derived(
+		infoArtikel ? (BELIEBTHEIT[infoArtikel.beliebtheit] ?? BELIEBTHEIT[0]) : null
+	);
+	const zielBackup = $derived(
+		typModal && neuerTyp !== store.typ ? backupFuer(neuerTyp) : null
+	);
+
+	async function run(action: () => Promise<void>) {
+		error = null;
+		try {
+			await action();
+		} catch (caught) {
+			error = caught instanceof Error ? caught.message : String(caught);
+		}
+	}
+
+	async function searchBarcode(term: string) {
+		return api<Artikel[]>(`artikel/?search_string=${encodeURIComponent(term)}&limit=20`);
+	}
+
+	async function searchNummer(term: string) {
+		return api<Artikel[]>(`artikel/?artikel_nr=${encodeURIComponent(term)}&limit=20`);
+	}
+
+	async function searchName(term: string) {
+		return api<Artikel[]>(`artikel/?artikel_name=${encodeURIComponent(term)}&limit=20`);
+	}
+
+	function addArtikel(artikel: Artikel) {
+		store.add(artikel);
+		infoArtikel = artikel;
+		barcodeFeld?.focus();
+	}
+
+	function typWechseln(typ: string) {
+		store.wechselTyp(typ as BestellTyp);
+	}
+
+	function openTypModal() {
+		neuerTyp = store.typ;
+		typModal = true;
+	}
+
+	function typAendern() {
+		store.typAendern(neuerTyp);
+		typModal = false;
+		zeigeInfo(`Bestellung wird jetzt als Typ ${neuerTyp} geführt.`);
+	}
+
+	async function speichern() {
+		error = null;
+		if (!store.positionen.length) {
+			error = 'Die Bestellung ist leer.';
+			return;
+		}
+		await run(async () => {
+			const nr = await store.speichern();
+			zeigeInfo(`Bestellung Nr. ${nr} gespeichert.`);
+		});
+	}
+
+	// New lines appear at the bottom, so keep the newest one in view.
+	let letzteAnzahl = 0;
+	$effect(() => {
+		const anzahl = store.positionen.length;
+		if (anzahl > letzteAnzahl && positionenEl) positionenEl.scrollTop = positionenEl.scrollHeight;
+		letzteAnzahl = anzahl;
+	});
+</script>
+
+<main>
+	{#if error}
+		<Alert severity="error">{error}</Alert>
+	{/if}
+	{#if info}
+		<Alert severity="success">{info}</Alert>
+	{/if}
+
+	<div class="oben">
+		<section class="auswahl">
+			<h1>Neue Bestellung</h1>
+			<h3>Artikel hinzufügen</h3>
+
+			<div class="feld">
+				<Barcode size={20} />
+				<span class="label">Barcode</span>
+				<Suchfeld
+					bind:this={barcodeFeld}
+					placeholder="Barcode scannen und Enter"
+					trigger="enter"
+					search={searchBarcode}
+					onselect={addArtikel}
+					onactivate={(artikel) => (infoArtikel = artikel)}
+				>
+					{#snippet children(artikel)}
+						<Thumbnail artikelId={artikel.artikel_id} size={thumbnailSize} />
+						<span>{artikel.barcode ?? artikel.artikel_nr}</span>
+					{/snippet}
+				</Suchfeld>
+			</div>
+
+			<div class="feld">
+				<Hash size={20} />
+				<span class="label">Art.-Nr.</span>
+				<Suchfeld
+					bind:this={nummerFeld}
+					placeholder="Artikelnummer"
+					trigger="input"
+					minChars={3}
+					search={searchNummer}
+					onselect={addArtikel}
+					onactivate={(artikel) => (infoArtikel = artikel)}
+				>
+					{#snippet children(artikel)}
+						<Thumbnail artikelId={artikel.artikel_id} size={thumbnailSize} />
+						<em>{artikel.lieferant_kurzname ?? artikel.lieferant_name}</em>
+						<span>{artikel.artikel_nr}</span>
+					{/snippet}
+				</Suchfeld>
+			</div>
+
+			<div class="feld">
+				<Type size={20} />
+				<span class="label">Art.-Name</span>
+				<Suchfeld
+					bind:this={nameFeld}
+					placeholder="Artikelname"
+					trigger="input"
+					minChars={3}
+					wide
+					search={searchName}
+					onselect={addArtikel}
+					onactivate={(artikel) => (infoArtikel = artikel)}
+				>
+					{#snippet children(artikel)}
+						<span class="treffer-inhalt" class:ausverkauft={!artikel.sortiment}>
+							<Thumbnail artikelId={artikel.artikel_id} size={thumbnailSize} />
+							<span class="artikel-name">{artikel.artikel_name}</span>
+							<em class="kurzname">{artikel.lieferant_kurzname ?? artikel.lieferant_name}</em>
+							<strong class="preis">{euro(artikel.vk_preis)}</strong>
+						</span>
+					{/snippet}
+				</Suchfeld>
+			</div>
+		</section>
+
+		<section class="info">
+			{#if infoArtikel && beliebt}
+				<div class="beliebt" title={beliebt.text}>
+					<span class="kuller" style:background-color={beliebt.color}></span>
+					<span>{beliebt.name}</span>
+				</div>
+				<label class="info-label" for="artikel-kommentare">Kommentare</label>
+				<textarea
+					id="artikel-kommentare"
+					class="kommentare"
+					readonly
+					value={infoArtikel.kommentare ?? ''}
+					placeholder="Keine Kommentare"></textarea>
+			{:else}
+				<p class="hint">Artikel auswählen, um Beliebtheit und Kommentare zu sehen.</p>
+			{/if}
+		</section>
+	</div>
+
+	<section class="liste">
+		<div class="kopf">
+			<span class="titel"><Package size={20} /> Bestellung</span>
+			<div class="typ">
+				{#if store.bestellNr != null}
+					<span class="bearbeiten">Nr. {store.bestellNr} bearbeiten</span>
+				{/if}
+				<label for="bestell-typ">Typ</label>
+				<select
+					id="bestell-typ"
+					value={store.typ}
+					onchange={(event) => typWechseln(event.currentTarget.value)}
+				>
+					{#each BESTELL_TYPEN as typ (typ)}
+						<option value={typ}>{typ}</option>
+					{/each}
+				</select>
+				<button type="button" onclick={openTypModal}>Typ ändern</button>
+			</div>
+			<button
+				type="button"
+				class="speichern"
+				disabled={!store.positionen.length || store.busy}
+				onclick={speichern}
+			>
+				<Save size={18} /> Speichern
+			</button>
+		</div>
+
+		<div class="positionen" bind:this={positionenEl}>
+			{#if !store.positionen.length}
+				<p class="leer">Die Bestellung ist leer.</p>
+			{/if}
+			{#each store.positionen as position (position.ref)}
+				<BestellArtikel
+					{position}
+					onstueckzahl={(ref, stueckzahl) => store.changeStueckzahl(ref, stueckzahl)}
+					onvpe={(ref, anzahl) => store.changeVpe(ref, anzahl)}
+					onremove={(ref) => store.remove(ref)}
+				/>
+			{/each}
+		</div>
+
+		<div class="status">
+			<strong>Summe: {euro(store.summe)}</strong>
+			<span>Anzahl Positionen: {store.anzahlPositionen}</span>
+			<span>Anzahl Einzelartikel: {store.anzahlEinzelartikel}</span>
+		</div>
+	</section>
+</main>
+
+<Modal open={typModal} title="Typ ändern" onclose={() => (typModal = false)}>
+	<div class="typ-form">
+		<label for="neuer-typ">Neuer Typ:</label>
+		<select id="neuer-typ" bind:value={neuerTyp}>
+			{#each BESTELL_TYPEN as typ (typ)}
+				<option value={typ}>{typ}</option>
+			{/each}
+		</select>
+	</div>
+	{#if zielBackup && zielBackup.positionen.length}
+		<p class="warnung">
+			Für den Typ {neuerTyp} gibt es bereits eine begonnene Bestellung mit
+			{zielBackup.positionen.length} Positionen. Sie wird überschrieben.
+		</p>
+	{/if}
+	<div class="modal-actions">
+		<button type="button" class="secondary" onclick={() => (typModal = false)}>Abbrechen</button>
+		<button type="button" class="primary" disabled={neuerTyp === store.typ} onclick={typAendern}>
+			Übernehmen
+		</button>
+	</div>
+</Modal>
+
+<style>
+	main {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 1rem;
+		box-sizing: border-box;
+		min-height: 0;
+		padding: 1rem;
+		overflow: hidden;
+	}
+
+	h1 {
+		margin: 0;
+		font-size: 1.5rem;
+	}
+
+	h3 {
+		margin: 0;
+		font-size: 1.05rem;
+	}
+
+	.oben {
+		display: flex;
+		flex-shrink: 0;
+		gap: 1rem;
+		align-items: stretch;
+	}
+
+	section {
+		box-sizing: border-box;
+		padding: 0.75rem;
+		border: 1px solid var(--border);
+		border-radius: 0.5rem;
+		background-color: var(--surface);
+	}
+
+	.auswahl {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 0.6rem;
+		min-width: 0;
+	}
+
+	.feld {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.label {
+		width: 4.5rem;
+		font-size: 0.9rem;
+	}
+
+	.info {
+		display: flex;
+		flex: 0 0 20rem;
+		flex-direction: column;
+		gap: 0.4rem;
+		min-width: 0;
+	}
+
+	.beliebt {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-weight: 700;
+	}
+
+	.kuller {
+		flex-shrink: 0;
+		width: 1rem;
+		height: 1rem;
+		border-radius: 50%;
+	}
+
+	.info-label {
+		font-size: 0.9rem;
+	}
+
+	.kommentare {
+		box-sizing: border-box;
+		flex: 1;
+		width: 100%;
+		min-height: 5rem;
+		padding: 0.4rem 0.5rem;
+		border: 1px solid var(--border);
+		border-radius: 0.375rem;
+		background-color: var(--input-bg);
+		color: var(--text);
+		font: inherit;
+		resize: none;
+	}
+
+	.hint {
+		margin: 0;
+		font-size: 0.85rem;
+		opacity: 0.8;
+	}
+
+	.liste {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-height: 0;
+		padding: 0;
+		overflow: hidden;
+	}
+
+	.kopf {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6rem;
+		padding: 0.6rem 0.75rem;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.titel {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-weight: 700;
+	}
+
+	.typ {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.typ select,
+	.typ button,
+	.typ-form select {
+		padding: 0.3rem 0.5rem;
+		border: 1px solid var(--border);
+		border-radius: 0.375rem;
+		background-color: var(--input-bg);
+		color: var(--text);
+		font: inherit;
+	}
+
+	.typ button {
+		background-color: var(--surface);
+		cursor: pointer;
+	}
+
+	.typ button:hover {
+		background-color: var(--primary);
+		color: #000;
+	}
+
+	.bearbeiten {
+		font-size: 0.85rem;
+		font-style: italic;
+	}
+
+	.speichern {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.4rem 0.9rem;
+		border: none;
+		border-radius: 0.375rem;
+		background-color: var(--green);
+		color: #000;
+		font: inherit;
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.speichern:disabled {
+		opacity: 0.5;
+		cursor: default;
+	}
+
+	.positionen {
+		flex: 1;
+		overflow-y: auto;
+	}
+
+	.leer {
+		padding: 1rem;
+		opacity: 0.7;
+	}
+
+	.status {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding: 0.6rem 0.75rem;
+		border-top: 1px solid var(--border);
+	}
+
+	.treffer-inhalt {
+		display: contents;
+	}
+
+	.ausverkauft {
+		color: #8a8a8a;
+	}
+
+	:global(button.active) .ausverkauft {
+		color: #fff;
+	}
+
+	.artikel-name {
+		display: -webkit-box;
+		flex: 1 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		overflow-wrap: anywhere;
+		line-height: 1.2;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+	}
+
+	.kurzname,
+	.preis {
+		flex-shrink: 0;
+		white-space: nowrap;
+	}
+
+	.preis {
+		font-weight: 700;
+	}
+
+	.typ-form {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin-top: 0.5rem;
+	}
+
+	.warnung {
+		margin: 0.75rem 0 0;
+		color: var(--alert-error);
+		font-size: 0.9rem;
+	}
+
+	.modal-actions {
+		display: flex;
+		justify-content: flex-end;
+		gap: 0.5rem;
+		margin-top: 1rem;
+	}
+
+	.modal-actions button {
+		padding: 0.4rem 1rem;
+		border: none;
+		border-radius: 0.375rem;
+		font: inherit;
+		cursor: pointer;
+	}
+
+	.modal-actions .primary {
+		background-color: var(--green);
+		color: #000;
+	}
+
+	.modal-actions .primary:disabled {
+		opacity: 0.5;
+		cursor: default;
+	}
+
+	.modal-actions .secondary {
+		background-color: var(--border);
+		color: var(--text);
+	}
+
+	/* Small screens: the page scrolls as a whole, nothing gets an inner scrollbar. */
+	@media (max-width: 1100px) {
+		main {
+			flex: none;
+			overflow: visible;
+		}
+
+		.oben {
+			flex-direction: column;
+		}
+
+		.info {
+			flex: none;
+		}
+
+		.liste,
+		.positionen {
+			flex: none;
+			overflow: visible;
+		}
+
+		.kommentare {
+			min-height: 4rem;
+		}
+	}
+</style>

@@ -5,6 +5,9 @@ export type Artikel = {
 	kurzname: string | null;
 	barcode: string | null;
 	vk_preis: number | null;
+	vpe: number | null;
+	beliebtheit: number;
+	kommentare: string | null;
 	variabler_preis: boolean;
 	sortiment: boolean;
 	lieferant_name: string;

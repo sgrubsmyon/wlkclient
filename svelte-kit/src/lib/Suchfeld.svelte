@@ -10,6 +10,7 @@
 		wide = false,
 		search,
 		onselect,
+		onactivate,
 		children
 	}: {
 		placeholder?: string;
@@ -18,6 +19,7 @@
 		wide?: boolean;
 		search: (term: string) => Promise<Artikel[]>;
 		onselect: (artikel: Artikel) => void | Promise<void>;
+		onactivate?: (artikel: Artikel | null) => void;
 		children: Snippet<[Artikel]>;
 	} = $props();
 
@@ -76,6 +78,11 @@
 			const entry = treffer.children[active] as HTMLElement | undefined;
 			entry?.scrollIntoView({ block: 'nearest' });
 		}
+	});
+
+	// Let the page show details of the entry hovered/selected with the arrow keys.
+	$effect(() => {
+		onactivate?.(items[active] ?? null);
 	});
 
 	async function searchNow() {

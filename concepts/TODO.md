@@ -218,11 +218,17 @@ Client:
 
 ## M13 – Bestellen
 
-- [ ] Specify the page in `IMPLEMENTATION_PLAN.md` (order types LM/KHW/IVT, position entry, status)
-- [ ] List and filter orders (`GET /bestellung/`)
-- [ ] Create and edit orders with positions embedded in the payload (`POST`/`PATCH /bestellung/`)
-- [ ] Delete/cancel order (`DELETE /bestellung/{bestell_nr}`) with confirmation
+- [x] Specify the page in `IMPLEMENTATION_PLAN.md` (order types LM/KHW/IVT, position entry, status)
+- [x] List and filter orders (`GET /bestellung/`)
+- [x] Create and edit orders with positions embedded in the payload (`POST`/`PATCH /bestellung/`)
+- [x] Delete/cancel order (`DELETE /bestellung/{bestell_nr}`) with confirmation
 - [ ] CSV import/export of orders (`/import_export/…/bestellung`)
+
+Done 2026-12-01: `/bestellen/neu` (article search with popularity/Kommentare info, VPE-synchronised
+quantities, warning for partial VPEs, status line, `localStorage` draft per typ, "Typ ändern") and
+`/bestellen/alt` (DataTables list, date filter, view pane, edit/delete). Editing loads the stored order
+into the draft under its number and saves with `PATCH` (the Java POS deleted and re-inserted with the
+same number); the row is no longer removed when the edit is started, so abandoning the edit keeps it.
 
 ## M14 – Preisschilder
 
