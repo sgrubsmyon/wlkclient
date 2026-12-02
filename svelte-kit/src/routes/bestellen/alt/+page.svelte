@@ -541,7 +541,24 @@
 	.scroll {
 		flex: 1;
 		min-height: 0;
-		overflow: auto;
+		overflow-x: auto;
+		overflow-y: scroll;
+		scrollbar-width: thin;
+		scrollbar-color: var(--border) transparent;
+	}
+
+	.scroll::-webkit-scrollbar {
+		width: 10px;
+		height: 10px;
+	}
+
+	.scroll::-webkit-scrollbar-thumb {
+		border-radius: 5px;
+		background-color: var(--border);
+	}
+
+	.scroll::-webkit-scrollbar-track {
+		background-color: transparent;
 	}
 
 	table {
