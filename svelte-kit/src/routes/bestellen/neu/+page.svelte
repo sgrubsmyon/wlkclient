@@ -39,6 +39,8 @@
 	let nameFeld: Suchfeld | undefined = $state();
 	let positionenEl = $state<HTMLDivElement>();
 	let infoArtikel = $state<Artikel | null>(null);
+	let selectedRef = $state<string | null>(null);
+	let selektierterInfo = $state<Artikel | null>(null);
 	let typModal = $state(false);
 	let neuerTyp = $state<BestellTyp>('LM');
 
@@ -99,12 +101,53 @@
 
 	function addArtikel(artikel: Artikel) {
 		store.add(artikel);
+		selectedRef = null;
+		selektierterInfo = null;
 		infoArtikel = artikel;
 		barcodeFeld?.focus();
 	}
 
+	/** Dropdown preview wins while hovering; closing it returns to the selected row. */
+	function setDropdownInfo(artikel: Artikel | null) {
+		infoArtikel = artikel ?? selektierterInfo;
+	}
+
+	async function waehleZeile(ref: string) {
+		if (selectedRef === ref) {
+			selectedRef = null;
+			selektierterInfo = null;
+			infoArtikel = null;
+			return;
+		}
+		selectedRef = ref;
+		const row = store.positionen.find((position) => position.ref === ref);
+		if (!row) return;
+		try {
+			const artikel = await api<Artikel>(`artikel/${row.artikel_id}`);
+			if (selectedRef !== ref) return;
+			selektierterInfo = artikel;
+			infoArtikel = artikel;
+		} catch {
+			if (selectedRef !== ref) return;
+			selektierterInfo = null;
+			infoArtikel = null;
+		}
+	}
+
+	function entfernen(ref: string) {
+		if (selectedRef === ref) {
+			selectedRef = null;
+			selektierterInfo = null;
+			infoArtikel = null;
+		}
+		store.remove(ref);
+	}
+
 	function typWechseln(typ: string) {
 		store.wechselTyp(typ as BestellTyp);
+		selectedRef = null;
+		selektierterInfo = null;
+		infoArtikel = null;
 	}
 
 	function openTypModal() {
@@ -161,7 +204,7 @@
 					trigger="enter"
 					search={searchBarcode}
 					onselect={addArtikel}
-					onactivate={(artikel) => (infoArtikel = artikel)}
+					onactivate={setDropdownInfo}
 				>
 					{#snippet children(artikel)}
 						<Thumbnail artikelId={artikel.artikel_id} size={thumbnailSize} />
@@ -180,7 +223,7 @@
 					minChars={3}
 					search={searchNummer}
 					onselect={addArtikel}
-					onactivate={(artikel) => (infoArtikel = artikel)}
+					onactivate={setDropdownInfo}
 				>
 					{#snippet children(artikel)}
 						<Thumbnail artikelId={artikel.artikel_id} size={thumbnailSize} />
@@ -198,10 +241,9 @@
 					placeholder="Artikelname"
 					trigger="input"
 					minChars={3}
-					wide
 					search={searchName}
 					onselect={addArtikel}
-					onactivate={(artikel) => (infoArtikel = artikel)}
+					onactivate={setDropdownInfo}
 				>
 					{#snippet children(artikel)}
 						<span class="treffer-inhalt" class:ausverkauft={!artikel.sortiment}>
@@ -270,9 +312,11 @@
 			{#each store.positionen as position (position.ref)}
 				<BestellArtikel
 					{position}
+					selected={selectedRef === position.ref}
+					onselect={() => waehleZeile(position.ref)}
 					onstueckzahl={(ref, stueckzahl) => store.changeStueckzahl(ref, stueckzahl)}
 					onvpe={(ref, anzahl) => store.changeVpe(ref, anzahl)}
-					onremove={(ref) => store.remove(ref)}
+					onremove={entfernen}
 				/>
 			{/each}
 		</div>

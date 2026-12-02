@@ -9,12 +9,16 @@
 	let {
 		position,
 		readonly = false,
+		selected = false,
+		onselect,
 		onstueckzahl,
 		onvpe,
 		onremove
 	}: {
 		position: BestellPosition;
 		readonly?: boolean;
+		selected?: boolean;
+		onselect?: () => void;
 		onstueckzahl?: (ref: string, stueckzahl: number) => void;
 		onvpe?: (ref: string, anzahl: number) => void;
 		onremove?: (ref: string) => void;
@@ -24,7 +28,20 @@
 	const volleVpe = $derived(istVolleVpe(position));
 </script>
 
-<div class="row">
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+<div
+	class="row"
+	class:selected
+	role={onselect ? 'button' : undefined}
+	tabindex={onselect ? 0 : undefined}
+	onclick={() => onselect?.()}
+	onkeydown={(event) => {
+		if (onselect && (event.key === 'Enter' || event.key === ' ')) {
+			event.preventDefault();
+			onselect();
+		}
+	}}
+>
 	<Thumbnail artikelId={position.artikel_id} size={cartThumbnailSize} />
 
 	<div class="main">
@@ -44,7 +61,12 @@
 					<span class="anzahl" class:ungerade={!volleVpe}>VPE: {vpe}</span>
 				{/if}
 			{:else}
-				<div class="qty">
+				<div
+					class="qty"
+					role="presentation"
+					onclick={(event) => event.stopPropagation()}
+					onkeydown={(event) => event.stopPropagation()}
+				>
 					<button
 						type="button"
 						title="Stückzahl verringern"
@@ -77,7 +99,12 @@
 				</div>
 
 				{#if vpe != null}
-					<div class="qty">
+					<div
+						class="qty"
+						role="presentation"
+						onclick={(event) => event.stopPropagation()}
+						onkeydown={(event) => event.stopPropagation()}
+					>
 						<button
 							type="button"
 							title="Anzahl VPE verringern"
@@ -119,7 +146,10 @@
 						type="button"
 						class="remove"
 						title="Artikel entfernen"
-						onclick={() => onremove(position.ref)}
+						onclick={(event) => {
+							event.stopPropagation();
+							onremove(position.ref);
+						}}
 					>
 						<Trash2 size={16} />
 					</button>
@@ -135,6 +165,15 @@
 		gap: 0.75rem;
 		padding: 0.5rem;
 		border-bottom: 1px solid var(--border);
+	}
+
+	.row[role='button'] {
+		cursor: pointer;
+	}
+
+	.row.selected {
+		background-color: var(--selection);
+		color: #fff;
 	}
 
 	.main {

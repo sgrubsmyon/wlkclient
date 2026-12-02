@@ -226,7 +226,7 @@ Client:
 
 Done 2026-12-01: `/bestellen/neu` (article search with popularity/Kommentare info, VPE-synchronised
 quantities, warning for partial VPEs, status line, `localStorage` draft per typ, "Typ ändern") and
-`/bestellen/alt` (DataTables list, date filter, view pane, edit/delete). Editing loads the stored order
+`/bestellen/alt` (Tabelle mit Datumsfilter, Server-Pagination, Detailansicht, Bearbeiten/Löschen). Die Artikelinfos (Beliebtheit, Kommentare) erscheinen auch beim Anklicken eines Artikels in der Bestellliste (`localStorage`-Entwurf wie gespeicherte Bestellung), erneutes Anklicken deselektiert. Editing loads the stored order
 into the draft under its number and saves with `PATCH` (the Java POS deleted and re-inserted with the
 same number); the row is no longer removed when the edit is started, so abandoning the edit keeps it.
 
