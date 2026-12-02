@@ -503,6 +503,7 @@
 	/* Large screens: fill the page, each pane scrolls on its own. */
 	@media (min-width: 1101px) {
 		.inhalt {
+			flex: 1;
 			height: 100%;
 			gap: 0;
 			align-items: stretch;
