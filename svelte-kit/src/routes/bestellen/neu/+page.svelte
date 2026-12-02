@@ -74,9 +74,7 @@
 	const beliebt = $derived(
 		infoArtikel ? (BELIEBTHEIT[infoArtikel.beliebtheit] ?? BELIEBTHEIT[0]) : null
 	);
-	const zielBackup = $derived(
-		typModal && neuerTyp !== store.typ ? backupFuer(neuerTyp) : null
-	);
+	const zielBackup = $derived(typModal && neuerTyp !== store.typ ? backupFuer(neuerTyp) : null);
 
 	async function run(action: () => Promise<void>) {
 		error = null;

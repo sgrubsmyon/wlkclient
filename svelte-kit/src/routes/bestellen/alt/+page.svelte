@@ -1,8 +1,7 @@
 <script lang="ts">
-	import { onMount, tick } from 'svelte';
+	import { onMount } from 'svelte';
 	import { SvelteDate } from 'svelte/reactivity';
-	import { Calendar, Pencil, Trash2 } from '@lucide/svelte';
-	import 'datatables.net-dt/css/dataTables.dataTables.css';
+	import { Calendar, ChevronLeft, ChevronRight, Pencil, Trash2 } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Alert from '#lib/Alert.svelte';
@@ -42,7 +41,10 @@
 	type BestellungDetails = Bestellung & { details: BestellungDetail[] };
 
 	let bestellungen = $state<Bestellung[]>([]);
-	let selectedNr = $state<number | null>(null);
+	let gesamt = $state(0);
+	let seite = $state(0);
+	let proSeite = $state(25);
+	let selected = $state<string | null>(null);
 	let details = $state<BestellungDetails | null>(null);
 	let loading = $state(true);
 	let error = $state<string | null>(null);
@@ -59,8 +61,12 @@
 	let filterBis = $state<string | null>(null);
 	let filterError = $state<string | null>(null);
 
-	let tableEl: HTMLTableElement | undefined = $state();
-	let dataTable: { destroy: () => void } | undefined;
+	const seiten = $derived(Math.max(1, Math.ceil(gesamt / proSeite)));
+
+	// `bestellung` is keyed by (bestell_nr, typ); legacy data can repeat a number.
+	function schluessel(bestellung: Bestellung) {
+		return `${bestellung.bestell_nr}-${bestellung.typ}`;
+	}
 
 	function toPosition(row: BestellungDetail): BestellPosition {
 		return {
@@ -88,29 +94,6 @@
 			year: '2-digit',
 			hour: '2-digit',
 			minute: '2-digit'
-		});
-	}
-
-	async function initTable() {
-		if (!tableEl) return;
-		const { default: DataTable } = await import('datatables.net-dt');
-		dataTable?.destroy();
-		const smallScreen = window.matchMedia('(max-width: 1100px)').matches;
-		dataTable = new DataTable(tableEl, {
-			order: [],
-			pageLength: smallScreen ? 10 : 25,
-			lengthMenu: [10, 25, 50, 100],
-			columnDefs: [{ orderable: false, searchable: false, targets: [5] }],
-			language: {
-				search: 'Suche:',
-				lengthMenu: '_MENU_ pro Seite',
-				info: '_START_ bis _END_ von _TOTAL_ Einträgen',
-				infoEmpty: 'Keine Einträge',
-				infoFiltered: '(gefiltert von _MAX_)',
-				zeroRecords: 'Keine Bestellungen gefunden',
-				emptyTable: 'Keine Bestellungen vorhanden',
-				paginate: { first: 'Erste', previous: 'Zurück', next: 'Weiter', last: 'Letzte' }
-			}
 		});
 	}
 
@@ -149,6 +132,13 @@
 		return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 	}
 
+	function filterQuery() {
+		let query = '';
+		if (filterVon) query += `&von=${encodeURIComponent(filterVon)}`;
+		if (filterBis) query += `&bis=${encodeURIComponent(filterBis)}`;
+		return query;
+	}
+
 	async function applyFilter() {
 		filterError = null;
 		let von: Date | null = null;
@@ -175,6 +165,7 @@
 		filterBis = bis ? isoEnd(bis) : null;
 		vonDatum = pickerValue(vonText);
 		bisDatum = pickerValue(bisText);
+		seite = 0;
 		await load();
 	}
 
@@ -184,30 +175,45 @@
 		void applyFilter();
 	}
 
+	// Only the current page is requested; the count feeds the page indicator.
 	async function load() {
-		dataTable?.destroy();
-		dataTable = undefined;
 		loading = true;
 		error = null;
 		try {
-			let path = 'bestellung/?limit=100';
-			if (filterVon) path += `&von=${encodeURIComponent(filterVon)}`;
-			if (filterBis) path += `&bis=${encodeURIComponent(filterBis)}`;
-			bestellungen = (await api<Bestellung[]>(path)).reverse();
+			const query = filterQuery();
+			const [rows, anzahl] = await Promise.all([
+				api<Bestellung[]>(`bestellung?limit=${proSeite}&offset=${seite * proSeite}${query}`),
+				api<{ anzahl: number }>(`bestellung/anzahl?${query.slice(1)}`)
+			]);
+			bestellungen = rows;
+			gesamt = anzahl.anzahl;
 		} catch (caught) {
 			error = caught instanceof Error ? caught.message : String(caught);
 			bestellungen = [];
+			gesamt = 0;
 		} finally {
 			loading = false;
 		}
-		await tick();
-		await initTable();
+	}
+
+	async function gotoSeite(ziel: number) {
+		if (ziel < 0 || ziel >= seiten || ziel === seite) return;
+		seite = ziel;
+		await load();
+	}
+
+	async function proSeiteAendern(wert: number) {
+		proSeite = wert;
+		seite = 0;
+		await load();
 	}
 
 	async function auswaehlen(bestellung: Bestellung) {
-		selectedNr = bestellung.bestell_nr;
+		selected = schluessel(bestellung);
 		try {
-			details = await api<BestellungDetails>(`bestellung/${bestellung.bestell_nr}`);
+			details = await api<BestellungDetails>(
+				`bestellung/${bestellung.bestell_nr}?typ=${bestellung.typ}`
+			);
 		} catch (caught) {
 			details = null;
 			error = caught instanceof Error ? caught.message : String(caught);
@@ -219,12 +225,16 @@
 		busy = true;
 		error = null;
 		try {
-			await api(`bestellung/${loeschen.bestell_nr}`, { method: 'DELETE' });
-			hinweis = `Bestellung Nr. ${loeschen.bestell_nr} gelöscht.`;
+			await api(`bestellung/${loeschen.bestell_nr}?typ=${loeschen.typ}`, { method: 'DELETE' });
+			hinweis = `Bestellung Nr. ${loeschen.bestell_nr} (${loeschen.typ}) gelöscht.`;
 			loeschen = null;
-			selectedNr = null;
+			selected = null;
 			details = null;
 			await load();
+			if (!bestellungen.length && seite > 0) {
+				seite -= 1;
+				await load();
+			}
 		} catch (caught) {
 			error = caught instanceof Error ? caught.message : String(caught);
 			loeschen = null;
@@ -237,7 +247,9 @@
 		error = null;
 		hinweis = null;
 		try {
-			const order = await api<BestellungDetails>(`bestellung/${bestellung.bestell_nr}`);
+			const order = await api<BestellungDetails>(
+				`bestellung/${bestellung.bestell_nr}?typ=${bestellung.typ}`
+			);
 			const typ = order.typ as BestellTyp;
 			const backup: BestellBackup = {
 				bestellNr: order.bestell_nr,
@@ -261,7 +273,10 @@
 		await goto(resolve('/bestellen/neu'));
 	}
 
-	onMount(load);
+	onMount(() => {
+		if (window.matchMedia('(max-width: 1100px)').matches) proSeite = 10;
+		void load();
+	});
 </script>
 
 {#if error}
@@ -321,65 +336,102 @@
 		{#if filterError}
 			<p class="filter-error">{filterError}</p>
 		{/if}
+
+		<div class="pagination">
+			<button type="button" title="Erste Seite" disabled={seite === 0} onclick={() => gotoSeite(0)}>
+				<ChevronLeft size={16} /><ChevronLeft size={16} />
+			</button>
+			<button type="button" disabled={seite === 0} onclick={() => gotoSeite(seite - 1)}>
+				<ChevronLeft size={16} /> Zurück
+			</button>
+			<span>Seite {seite + 1} von {seiten} ({gesamt} Bestellungen)</span>
+			<button type="button" disabled={seite + 1 >= seiten} onclick={() => gotoSeite(seite + 1)}>
+				Weiter <ChevronRight size={16} />
+			</button>
+			<button
+				type="button"
+				title="Letzte Seite"
+				disabled={seite + 1 >= seiten}
+				onclick={() => gotoSeite(seiten - 1)}
+			>
+				<ChevronRight size={16} /><ChevronRight size={16} />
+			</button>
+			<label for="pro-seite">pro Seite</label>
+			<select
+				id="pro-seite"
+				value={proSeite}
+				onchange={(event) => proSeiteAendern(Number(event.currentTarget.value))}
+			>
+				{#each [10, 25, 50, 100] as wert (wert)}
+					<option value={wert}>{wert}</option>
+				{/each}
+			</select>
+		</div>
+
 		{#if loading}
 			<p class="hinweis">Lade Bestellungen…</p>
 		{:else}
-			<table class="display" bind:this={tableEl}>
-				<thead>
-					<tr>
-						<th>Nr.</th>
-						<th>Typ</th>
-						<th>Jahr</th>
-						<th>KW</th>
-						<th>Datum</th>
-						<th>Aktionen</th>
-					</tr>
-				</thead>
-				<tbody>
-					{#each bestellungen as bestellung (bestellung.bestell_nr)}
-						<tr
-							class:selected={selectedNr === bestellung.bestell_nr}
-							onclick={() => auswaehlen(bestellung)}
-							onkeydown={(event) => {
-								if (event.key === 'Enter') auswaehlen(bestellung);
-							}}
-							tabindex="0"
-						>
-							<td>{bestellung.bestell_nr}</td>
-							<td>{bestellung.typ}</td>
-							<td>{bestellung.jahr}</td>
-							<td>{bestellung.kw}</td>
-							<td data-order={bestellung.bestell_datum}>{datum(bestellung.bestell_datum)}</td>
-							<td>
-								<div class="aktionen">
-									<button
-										type="button"
-										class="aktion"
-										title="Bestellung bearbeiten"
-										onclick={(event) => {
-											event.stopPropagation();
-											bearbeitenKlick(bestellung);
-										}}
-									>
-										<Pencil size={16} />
-									</button>
-									<button
-										type="button"
-										class="aktion loeschen"
-										title="Bestellung löschen"
-										onclick={(event) => {
-											event.stopPropagation();
-											loeschen = bestellung;
-										}}
-									>
-										<Trash2 size={16} />
-									</button>
-								</div>
-							</td>
+			<div class="scroll">
+				<table>
+					<thead>
+						<tr>
+							<th>Nr.</th>
+							<th>Typ</th>
+							<th>Jahr</th>
+							<th>KW</th>
+							<th>Datum</th>
+							<th>Aktionen</th>
 						</tr>
-					{/each}
-				</tbody>
-			</table>
+					</thead>
+					<tbody>
+						{#each bestellungen as bestellung (schluessel(bestellung))}
+							<tr
+								class:selected={selected === schluessel(bestellung)}
+								onclick={() => auswaehlen(bestellung)}
+								onkeydown={(event) => {
+									if (event.key === 'Enter') auswaehlen(bestellung);
+								}}
+								tabindex="0"
+							>
+								<td>{bestellung.bestell_nr}</td>
+								<td>{bestellung.typ}</td>
+								<td>{bestellung.jahr}</td>
+								<td>{bestellung.kw}</td>
+								<td>{datum(bestellung.bestell_datum)}</td>
+								<td>
+									<div class="aktionen">
+										<button
+											type="button"
+											class="aktion"
+											title="Bestellung bearbeiten"
+											onclick={(event) => {
+												event.stopPropagation();
+												bearbeitenKlick(bestellung);
+											}}
+										>
+											<Pencil size={16} />
+										</button>
+										<button
+											type="button"
+											class="aktion loeschen"
+											title="Bestellung löschen"
+											onclick={(event) => {
+												event.stopPropagation();
+												loeschen = bestellung;
+											}}
+										>
+											<Trash2 size={16} />
+										</button>
+									</div>
+								</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+				{#if !bestellungen.length}
+					<p class="hinweis">Keine Bestellungen gefunden.</p>
+				{/if}
+			</div>
 		{/if}
 	</div>
 
@@ -407,7 +459,7 @@
 </div>
 
 <Modal open={loeschen != null} title="Bestellung löschen" onclose={() => (loeschen = null)}>
-	<p>Bestellung Nr. {loeschen?.bestell_nr} wirklich löschen?</p>
+	<p>Bestellung Nr. {loeschen?.bestell_nr} (Typ {loeschen?.typ}) wirklich löschen?</p>
 	<div class="modal-actions">
 		<button type="button" class="secondary" onclick={() => (loeschen = null)}>Nein</button>
 		<button type="button" class="primary" disabled={busy} onclick={loeschenBestaetigen}>Ja</button>
@@ -457,7 +509,6 @@
 		}
 
 		.tabelle {
-			overflow: auto;
 			min-height: 0;
 			padding-right: 1rem;
 		}
@@ -472,7 +523,9 @@
 	}
 
 	.tabelle {
+		display: flex;
 		flex: 1 1 50%;
+		flex-direction: column;
 		min-width: 0;
 	}
 
@@ -482,6 +535,46 @@
 		flex-direction: column;
 		gap: 0.75rem;
 		min-width: 0;
+	}
+
+	.scroll {
+		flex: 1;
+		min-height: 0;
+		overflow: auto;
+	}
+
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.9rem;
+	}
+
+	th,
+	td {
+		padding: 0.35rem 0.45rem;
+		border-bottom: 1px solid var(--border);
+		text-align: left;
+		white-space: nowrap;
+	}
+
+	th {
+		position: sticky;
+		top: 0;
+		background-color: var(--surface);
+	}
+
+	tbody tr {
+		cursor: pointer;
+	}
+
+	tbody tr:hover {
+		background-color: color-mix(in srgb, var(--selection) 12%, transparent);
+	}
+
+	tbody tr.selected,
+	tbody tr.selected td {
+		background-color: var(--selection);
+		color: #fff;
 	}
 
 	.kopf {
@@ -516,6 +609,7 @@
 
 	.hinweis {
 		margin: 0;
+		padding: 0.5rem 0;
 		font-size: 0.9rem;
 		opacity: 0.7;
 	}
@@ -525,7 +619,7 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.5rem;
-		margin-bottom: 0.6rem;
+		margin-bottom: 0.5rem;
 	}
 
 	.filter-label {
@@ -575,6 +669,47 @@
 		margin: 0 0 0.5rem;
 		color: var(--alert-error);
 		font-size: 0.9rem;
+	}
+
+	.pagination {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		margin-bottom: 0.5rem;
+		font-size: 0.9rem;
+	}
+
+	.pagination button {
+		display: flex;
+		align-items: center;
+		gap: 0.2rem;
+		padding: 0.25rem 0.6rem;
+		border: 1px solid var(--border);
+		border-radius: 0.375rem;
+		background-color: var(--surface);
+		color: var(--text);
+		font: inherit;
+		cursor: pointer;
+	}
+
+	.pagination button:hover:not(:disabled) {
+		background-color: var(--primary);
+		color: #000;
+	}
+
+	.pagination button:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+
+	.pagination select {
+		padding: 0.25rem 0.4rem;
+		border: 1px solid var(--border);
+		border-radius: 0.25rem;
+		background-color: var(--input-bg);
+		color: var(--text);
+		font: inherit;
 	}
 
 	.aktionen {
@@ -632,56 +767,6 @@
 		color: var(--text);
 	}
 
-	/* Only the table scrolls sideways, the filter above stays put. */
-	:global(.dt-container .dt-layout-full) {
-		overflow-x: auto;
-	}
-
-	:global(.dt-container) {
-		color: var(--text);
-	}
-
-	:global(.dt-container .dt-search input),
-	:global(.dt-container .dt-length select) {
-		padding: 0.25rem 0.4rem;
-		border: 1px solid var(--border);
-		border-radius: 0.25rem;
-		background-color: var(--input-bg);
-		color: var(--text);
-		font: inherit;
-	}
-
-	:global(table.dataTable) {
-		background-color: transparent;
-		color: var(--text);
-		font-size: 0.9rem;
-	}
-
-	:global(table.dataTable thead th),
-	:global(table.dataTable tbody td) {
-		padding: 0.35rem 0.45rem;
-		border-bottom: 1px solid var(--border);
-	}
-
-	:global(table.dataTable tbody tr) {
-		background-color: transparent;
-	}
-
-	:global(table.dataTable tbody tr.selected),
-	:global(table.dataTable tbody tr.selected td) {
-		background-color: var(--selection);
-		color: #fff;
-	}
-
-	:global(.dt-container .dt-paging .dt-paging-button) {
-		color: var(--text);
-	}
-
-	:global(.dt-container .dt-paging .dt-paging-button.current) {
-		background-color: var(--primary);
-		color: #000;
-	}
-
 	@media (max-width: 1100px) {
 		.inhalt {
 			flex-direction: column;
@@ -691,6 +776,14 @@
 		.details {
 			flex: none;
 			width: 100%;
+		}
+
+		.scroll {
+			overflow: visible;
+		}
+
+		th {
+			position: static;
 		}
 	}
 </style>

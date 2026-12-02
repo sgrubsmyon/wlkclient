@@ -19,6 +19,8 @@ export type BestellPosition = {
 
 export type BestellBackup = {
 	bestellNr: number | null;
+	/** Typ of the stored order when the draft has been moved to another typ. */
+	originalTyp?: BestellTyp | null;
 	jahr: number;
 	kw: number;
 	positionen: BestellPosition[];
@@ -105,6 +107,8 @@ export function bearbeiten(typ: BestellTyp, backup: BestellBackup) {
 export class BestellungStore {
 	typ = $state<BestellTyp>('LM');
 	bestellNr = $state<number | null>(null);
+	/** Typ of the stored order; differs from `typ` after "Typ ändern". */
+	originalTyp = $state<BestellTyp | null>(null);
 	jahr = $state(new SvelteDate().getFullYear());
 	kw = $state(kalenderwoche(new SvelteDate()));
 	positionen = $state<BestellPosition[]>([]);
@@ -132,13 +136,20 @@ export class BestellungStore {
 
 	private uebernehmen(backup?: BestellBackup) {
 		this.bestellNr = backup?.bestellNr ?? null;
+		this.originalTyp = backup?.bestellNr != null ? (backup.originalTyp ?? this.typ) : null;
 		this.jahr = backup?.jahr ?? new SvelteDate().getFullYear();
 		this.kw = backup?.kw ?? kalenderwoche(new SvelteDate());
 		this.positionen = (backup?.positionen ?? []).map((row) => ({ ...row }));
 	}
 
 	private backup(): BestellBackup {
-		return { bestellNr: this.bestellNr, jahr: this.jahr, kw: this.kw, positionen: this.positionen };
+		return {
+			bestellNr: this.bestellNr,
+			originalTyp: this.originalTyp,
+			jahr: this.jahr,
+			kw: this.kw,
+			positionen: this.positionen
+		};
 	}
 
 	persist() {
@@ -221,16 +232,20 @@ export class BestellungStore {
 		try {
 			const order =
 				this.bestellNr != null
-					? await api<{ bestell_nr: number }>(`bestellung/${this.bestellNr}`, {
-							method: 'PATCH',
-							body: JSON.stringify(payload)
-						})
+					? await api<{ bestell_nr: number }>(
+							`bestellung/${this.bestellNr}?typ=${this.originalTyp}`,
+							{
+								method: 'PATCH',
+								body: JSON.stringify(payload)
+							}
+						)
 					: await api<{ bestell_nr: number }>('bestellung/', {
 							method: 'POST',
 							body: JSON.stringify(payload)
 						});
 			this.positionen = [];
 			this.bestellNr = null;
+			this.originalTyp = null;
 			this.persist();
 			return order.bestell_nr;
 		} finally {
