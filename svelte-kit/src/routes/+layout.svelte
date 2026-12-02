@@ -216,4 +216,24 @@
 		text-decoration: none;
 		cursor: pointer;
 	}
+
+	/* Wide, light scrollbars everywhere (Firefox uses auto + colours, WebKit the pseudo elements). */
+	:global(*) {
+		scrollbar-width: auto;
+		scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+	}
+
+	:global(::-webkit-scrollbar) {
+		width: 14px;
+		height: 14px;
+	}
+
+	:global(::-webkit-scrollbar-track) {
+		background-color: var(--scrollbar-track);
+	}
+
+	:global(::-webkit-scrollbar-thumb) {
+		border-radius: 7px;
+		background-color: var(--scrollbar-thumb);
+	}
 </style>

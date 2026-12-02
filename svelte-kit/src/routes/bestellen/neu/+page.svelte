@@ -535,21 +535,6 @@
 		flex: 1;
 		min-height: 0;
 		overflow-y: scroll;
-		scrollbar-width: thin;
-		scrollbar-color: var(--border) transparent;
-	}
-
-	.positionen::-webkit-scrollbar {
-		width: 10px;
-	}
-
-	.positionen::-webkit-scrollbar-thumb {
-		border-radius: 5px;
-		background-color: var(--border);
-	}
-
-	.positionen::-webkit-scrollbar-track {
-		background-color: transparent;
 	}
 
 	.leer {

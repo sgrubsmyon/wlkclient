@@ -543,22 +543,6 @@
 		min-height: 0;
 		overflow-x: auto;
 		overflow-y: scroll;
-		scrollbar-width: thin;
-		scrollbar-color: var(--border) transparent;
-	}
-
-	.scroll::-webkit-scrollbar {
-		width: 10px;
-		height: 10px;
-	}
-
-	.scroll::-webkit-scrollbar-thumb {
-		border-radius: 5px;
-		background-color: var(--border);
-	}
-
-	.scroll::-webkit-scrollbar-track {
-		background-color: transparent;
 	}
 
 	table {
@@ -610,21 +594,6 @@
 		border: 1px solid var(--border);
 		border-radius: 0.5rem;
 		background-color: var(--surface);
-		scrollbar-width: thin;
-		scrollbar-color: var(--border) transparent;
-	}
-
-	.positionen::-webkit-scrollbar {
-		width: 10px;
-	}
-
-	.positionen::-webkit-scrollbar-thumb {
-		border-radius: 5px;
-		background-color: var(--border);
-	}
-
-	.positionen::-webkit-scrollbar-track {
-		background-color: transparent;
 	}
 
 	.zahlen {

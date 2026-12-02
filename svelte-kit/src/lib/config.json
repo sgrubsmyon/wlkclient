@@ -22,7 +22,9 @@
 			"--sidebar-bg": "#46403c",
 			"--sidebar-text": "#98918a",
 			"--sidebar-button": "#6b625b",
-			"--sidebar-fg": "#cccccc"
+			"--sidebar-fg": "#cccccc",
+			"--scrollbar-track": "#eeeae7",
+			"--scrollbar-thumb": "#b8b0a9"
 		},
 		"dark": {
 			"--primary": "#f4b03f",
@@ -38,7 +40,9 @@
 			"--sidebar-text": "#98918a",
 			"--sidebar-button": "#4a4540",
 			"--sidebar-fg": "#cccccc",
-			"--dt-paging-button_color-disabled": "rgba(255, 255, 255, 0.5)"
+			"--dt-paging-button_color-disabled": "rgba(255, 255, 255, 0.5)",
+			"--scrollbar-track": "#2c2c2c",
+			"--scrollbar-thumb": "#909090"
 		}
 	},
 	"shortcuts": {
