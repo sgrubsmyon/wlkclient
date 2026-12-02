@@ -604,14 +604,32 @@
 	}
 
 	.positionen {
-		overflow: hidden;
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
 		border: 1px solid var(--border);
 		border-radius: 0.5rem;
 		background-color: var(--surface);
+		scrollbar-width: thin;
+		scrollbar-color: var(--border) transparent;
+	}
+
+	.positionen::-webkit-scrollbar {
+		width: 10px;
+	}
+
+	.positionen::-webkit-scrollbar-thumb {
+		border-radius: 5px;
+		background-color: var(--border);
+	}
+
+	.positionen::-webkit-scrollbar-track {
+		background-color: transparent;
 	}
 
 	.zahlen {
 		display: flex;
+		flex-shrink: 0;
 		flex-direction: column;
 		gap: 0.35rem;
 		padding: 0.6rem;
@@ -797,6 +815,11 @@
 		}
 
 		.scroll {
+			overflow: visible;
+		}
+
+		.positionen {
+			flex: none;
 			overflow: visible;
 		}
 
