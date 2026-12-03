@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { resolve } from '$app/paths';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Minus from '@lucide/svelte/icons/minus';
@@ -8,6 +7,7 @@
 	import Alert from '#lib/Alert.svelte';
 	import Modal from '#lib/Modal.svelte';
 	import { api } from '#lib/api.js';
+	import { downloadExport } from '#lib/download.js';
 	import { euro, vatLabel } from '#lib/format.js';
 	import config from '#lib/config.json';
 	import type {
@@ -78,6 +78,21 @@
 	let anzahl = $state<number[]>(einheiten.map(() => 0));
 	let kommentar = $state('');
 	let busy = $state(false);
+	let exportAuftrag = $state<string | null>(null);
+	let exportHinweis = $state<string | null>(null);
+
+	async function exportieren(spalte: Spalte) {
+		exportAuftrag = spalte.titel;
+		error = null;
+		try {
+			await downloadExport(`export/abrechnung/${kind}/${spalte.id}/ods`);
+			exportHinweis = `Abrechnung ${spalte.titel} exportiert.`;
+		} catch (caught) {
+			error = caught instanceof Error ? caught.message : String(caught);
+		} finally {
+			exportAuftrag = null;
+		}
+	}
 
 	function zeitpunktText(value: string) {
 		return new Date(value).toLocaleString('de-DE', {
@@ -404,6 +419,11 @@
 {#if meldung}
 	<Alert severity="success">{meldung}</Alert>
 {/if}
+{#if exportHinweis}
+	<div class="toast">
+		<Alert severity="success" onclose={() => (exportHinweis = null)}>{exportHinweis}</Alert>
+	</div>
+{/if}
 {#if error && !zaehlenOffen}
 	<Alert severity="error">{error}</Alert>
 {/if}
@@ -476,15 +496,14 @@
 					{#each spalten as spalte (spalte.id ?? 'offen')}
 						<td>
 							{#if spalte.id != null}
-								<a
+								<button
+									type="button"
 									class="primary"
-									href={resolve('/api/[...path]', {
-										path: `export/abrechnung/${kind}/${spalte.id}/ods`
-									})}
-									download
+									disabled={exportAuftrag !== null}
+									onclick={() => exportieren(spalte)}
 								>
 									Exportieren
-								</a>
+								</button>
 							{/if}
 						</td>
 					{/each}
@@ -560,6 +579,13 @@
 	</div>
 </Modal>
 
+{#if exportAuftrag}
+	<div class="export" role="status" aria-live="polite">
+		<span>ODS-Export für Abrechnung {exportAuftrag} läuft…</span>
+		<progress></progress>
+	</div>
+{/if}
+
 <style>
 	.kopf {
 		display: flex;
@@ -592,8 +618,7 @@
 		font-size: 0.9rem;
 	}
 
-	/* The export links and the Tagesabrechnung button share one look. */
-	a.primary,
+	/* The export and Tagesabrechnung buttons share one look. */
 	button.primary {
 		padding: 0.25rem 0.6rem;
 		border: none;
@@ -622,6 +647,38 @@
 		gap: 0.75rem;
 		margin-top: 0.75rem;
 		margin-bottom: 0.75rem;
+	}
+
+	.toast {
+		position: fixed;
+		top: 1rem;
+		right: 1rem;
+		z-index: 60;
+		max-width: 24rem;
+	}
+
+	.toast :global(.alert) {
+		margin: 0;
+	}
+
+	.export {
+		position: fixed;
+		right: 1rem;
+		bottom: 1rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		min-width: 18rem;
+		padding: 0.75rem 1rem;
+		border: 1px solid var(--border);
+		border-radius: 0.5rem;
+		background-color: var(--surface);
+		box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
+		z-index: 50;
+	}
+
+	.export progress {
+		width: 100%;
 	}
 
 	.tabelle {

@@ -13,6 +13,7 @@
 	import BestellArtikel from '#lib/BestellArtikel.svelte';
 	import Modal from '#lib/Modal.svelte';
 	import { api } from '#lib/api.js';
+	import { downloadExport } from '#lib/download.js';
 	import { euro } from '#lib/format.js';
 	import {
 		bearbeiten,
@@ -86,17 +87,10 @@
 		exportAuftrag = bestellung;
 		error = null;
 		try {
-			const response = await fetch(`/api/${exportPfad(bestellung)}`);
-			if (!response.ok) throw new Error(`Export fehlgeschlagen (${response.status})`);
-			const url = URL.createObjectURL(await response.blob());
-			const dateiname =
-				response.headers.get('content-disposition')?.match(/filename="?([^";]+)"?/)?.[1] ??
-				`Bestellvorlage_${bestellung.typ}_${bestellung.bestell_nr}.ods`;
-			const link = document.createElement('a');
-			link.href = url;
-			link.download = dateiname;
-			link.click();
-			setTimeout(() => URL.revokeObjectURL(url), 1000);
+			await downloadExport(
+				exportPfad(bestellung),
+				`Bestellvorlage_${bestellung.typ}_${bestellung.bestell_nr}.ods`
+			);
 			hinweis = `Bestellung Nr. ${bestellung.bestell_nr} exportiert.`;
 		} catch (caught) {
 			error = caught instanceof Error ? caught.message : String(caught);
