@@ -1,5 +1,9 @@
 <script lang="ts">
-	import { Plus, RotateCcw, Trash2, UserCheck, UserX } from '@lucide/svelte';
+	import Plus from '@lucide/svelte/icons/plus';
+	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import UserCheck from '@lucide/svelte/icons/user-check';
+	import UserX from '@lucide/svelte/icons/user-x';
 	import { resolve } from '$app/paths';
 	import Alert from '#lib/Alert.svelte';
 	import type { PageProps } from './$types';

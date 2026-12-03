@@ -1,23 +1,21 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import { fly } from 'svelte/transition';
-	import {
-		BanknoteArrowDown,
-		BanknoteArrowUp,
-		Barcode,
-		CircleHelp,
-		Check,
-		ChevronDown,
-		ChevronRight,
-		CirclePercent,
-		CreditCard,
-		Gift,
-		Hash,
-		ListOrdered,
-		ShoppingCart,
-		Trash2,
-		Type
-	} from '@lucide/svelte';
+	import BanknoteArrowDown from '@lucide/svelte/icons/banknote-arrow-down';
+	import BanknoteArrowUp from '@lucide/svelte/icons/banknote-arrow-up';
+	import Barcode from '@lucide/svelte/icons/barcode';
+	import CircleHelp from '@lucide/svelte/icons/circle-help';
+	import Check from '@lucide/svelte/icons/check';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import CirclePercent from '@lucide/svelte/icons/circle-percent';
+	import CreditCard from '@lucide/svelte/icons/credit-card';
+	import Gift from '@lucide/svelte/icons/gift';
+	import Hash from '@lucide/svelte/icons/hash';
+	import ListOrdered from '@lucide/svelte/icons/list-ordered';
+	import ShoppingCart from '@lucide/svelte/icons/shopping-cart';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Type from '@lucide/svelte/icons/type';
 	import Alert from '#lib/Alert.svelte';
 	import KassierArtikel from '#lib/KassierArtikel.svelte';
 	import Modal from '#lib/Modal.svelte';

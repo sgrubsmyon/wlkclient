@@ -1,6 +1,10 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { Barcode, Hash, Package, Save, Type } from '@lucide/svelte';
+	import Barcode from '@lucide/svelte/icons/barcode';
+	import Hash from '@lucide/svelte/icons/hash';
+	import Package from '@lucide/svelte/icons/package';
+	import Save from '@lucide/svelte/icons/save';
+	import Type from '@lucide/svelte/icons/type';
 	import Alert from '#lib/Alert.svelte';
 	import BestellArtikel from '#lib/BestellArtikel.svelte';
 	import Modal from '#lib/Modal.svelte';

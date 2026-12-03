@@ -1,7 +1,10 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import { SvelteDate } from 'svelte/reactivity';
-	import { Calendar, Printer, QrCode, Trash2 } from '@lucide/svelte';
+	import Calendar from '@lucide/svelte/icons/calendar';
+	import Printer from '@lucide/svelte/icons/printer';
+	import QrCode from '@lucide/svelte/icons/qr-code';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import 'datatables.net-dt/css/dataTables.dataTables.css';
 	import Alert from '#lib/Alert.svelte';
 	import KassierArtikel from '#lib/KassierArtikel.svelte';

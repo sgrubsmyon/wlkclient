@@ -1,20 +1,18 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import {
-		CardSim,
-		ChevronLeft,
-		ChevronRight,
-		Euro,
-		Grid3x3,
-		LogOut,
-		Moon,
-		Package,
-		ScrollText,
-		Sun,
-		TableOfContents,
-		Users
-	} from '@lucide/svelte';
+	import CardSim from '@lucide/svelte/icons/card-sim';
+	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import Euro from '@lucide/svelte/icons/euro';
+	import Grid3x3 from '@lucide/svelte/icons/grid-3x3';
+	import LogOut from '@lucide/svelte/icons/log-out';
+	import Moon from '@lucide/svelte/icons/moon';
+	import Package from '@lucide/svelte/icons/package';
+	import ScrollText from '@lucide/svelte/icons/scroll-text';
+	import Sun from '@lucide/svelte/icons/sun';
+	import TableOfContents from '@lucide/svelte/icons/table-of-contents';
+	import Users from '@lucide/svelte/icons/users';
 	import type { Component } from 'svelte';
 	import { api } from '#lib/api.js';
 

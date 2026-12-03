@@ -1,5 +1,8 @@
 <script lang="ts">
-	import { Minus, Plus, Trash2, TriangleExclamationPoint } from '@lucide/svelte';
+	import Minus from '@lucide/svelte/icons/minus';
+	import Plus from '@lucide/svelte/icons/plus';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import TriangleExclamationPoint from '@lucide/svelte/icons/triangle-exclamation-point';
 	import Thumbnail from '#lib/Thumbnail.svelte';
 	import { euro } from '#lib/format.js';
 	import { cartThumbnailSize } from '#lib/theme.js';

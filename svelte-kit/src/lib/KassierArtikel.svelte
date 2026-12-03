@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { Minus, Plus, Trash2 } from '@lucide/svelte';
+	import Minus from '@lucide/svelte/icons/minus';
+	import Plus from '@lucide/svelte/icons/plus';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import Modal from '#lib/Modal.svelte';
 	import Thumbnail from '#lib/Thumbnail.svelte';
 	import { euro, parseDecimal, vatLabel, vatSeverity } from '#lib/format.js';
