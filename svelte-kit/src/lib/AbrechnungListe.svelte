@@ -9,7 +9,7 @@
 	import Toast from '#lib/Toast.svelte';
 	import { api } from '#lib/api.js';
 	import { downloadExport } from '#lib/download.js';
-	import { euro, vatLabel } from '#lib/format.js';
+	import { euro, parseDecimal, vatLabel } from '#lib/format.js';
 	import config from '#lib/config.json';
 	import type {
 		AbrechnungJahr,
@@ -17,7 +17,8 @@
 		AbrechnungMwst,
 		AbrechnungTag,
 		AbrechnungVorschau,
-		AbrechnungZaehlprotokoll
+		AbrechnungZaehlprotokoll,
+		KassenstandVorschlag
 	} from '#lib/types.js';
 
 	let { kind }: { kind: 'tag' | 'monat' | 'jahr' } = $props();
@@ -81,6 +82,11 @@
 	let busy = $state(false);
 	let exportAuftrag = $state<string | null>(null);
 	let exportHinweis = $state<string | null>(null);
+	let resetOffen = $state(false);
+	let vorschlag = $state<KassenstandVorschlag | null>(null);
+	let neuerKassenstand = $state('');
+	let resetBusy = $state(false);
+	let resetError = $state<string | null>(null);
 
 	async function exportieren(spalte: Spalte) {
 		exportAuftrag = spalte.titel;
@@ -389,25 +395,56 @@
 		busy = true;
 		error = null;
 		try {
+			const details = einheiten
+				.map((einheit, i) => ({ anzahl: anzahl[i] || 0, einheit }))
+				.filter((detail) => detail.anzahl > 0);
+			const kassenstandVorschlag = await api<KassenstandVorschlag>(
+				'kassenstand/zuruecksetzen/vorschau',
+				{ method: 'POST', body: JSON.stringify(details) }
+			);
 			await api('abrechnung/tag/', {
 				method: 'POST',
-				body: JSON.stringify({
-					zaehlprotokoll: {
-						kommentar,
-						details: einheiten
-							.map((einheit, i) => ({ anzahl: anzahl[i] || 0, einheit }))
-							.filter((detail) => detail.anzahl > 0)
-					}
-				})
+				body: JSON.stringify({ zaehlprotokoll: { kommentar, details } })
 			});
 			zaehlenOffen = false;
 			meldung = 'Tagesabrechnung gespeichert.';
 			seite = 1;
+			vorschlag = kassenstandVorschlag;
+			neuerKassenstand = kassenstandVorschlag.soll_kassenstand.toFixed(2).replace('.', ',');
+			resetError = null;
+			resetOffen = true;
 			await Promise.all([lade(), ladeVorschau()]);
 		} catch (caught) {
 			error = caught instanceof Error ? caught.message : String(caught);
 		} finally {
 			busy = false;
+		}
+	}
+
+	async function kassenstandSpeichern() {
+		const wert = parseDecimal(neuerKassenstand);
+		if (wert == null) {
+			resetError = 'Bitte einen gültigen Betrag eingeben.';
+			return;
+		}
+		resetBusy = true;
+		resetError = null;
+		try {
+			await api('kassenstand/', {
+				method: 'POST',
+				body: JSON.stringify({
+					neuer_kassenstand: wert,
+					manuell: true,
+					kommentar: 'Tagesabschluss'
+				})
+			});
+			resetOffen = false;
+			meldung = `Kassenstand auf ${euro(wert)} gesetzt.`;
+			await ladeVorschau();
+		} catch (caught) {
+			resetError = caught instanceof Error ? caught.message : String(caught);
+		} finally {
+			resetBusy = false;
 		}
 	}
 
@@ -573,6 +610,61 @@
 			disabled={busy || !kommentar.trim()}
 			onclick={tagesabrechnung}
 		>
+			Speichern
+		</button>
+	</div>
+</Modal>
+
+<Modal open={resetOffen} title="Kassenstand zurücksetzen" onclose={() => (resetOffen = false)}>
+	{#if resetError}
+		<Alert severity="error">{resetError}</Alert>
+	{/if}
+	{#if vorschlag}
+		<p>
+			Der Kassenstand soll auf <strong>{euro(vorschlag.soll_kassenstand)}</strong> gebracht werden ({euro(
+				vorschlag.soll_scheine
+			)} in Scheinen, {euro(vorschlag.soll_muenzen)} in Münzen).
+		</p>
+		<p>
+			Gezählt: <strong>{euro(vorschlag.gezaehlt_kassenstand)}</strong>
+			({euro(vorschlag.gezaehlt_scheine)} in Scheinen, {euro(vorschlag.gezaehlt_muenzen)} in Münzen).
+		</p>
+		{#if vorschlag.entnahme > 0}
+			<p><strong>{euro(vorschlag.entnahme)} aus der Kasse entnehmen.</strong></p>
+		{:else if vorschlag.entnahme < 0}
+			<p>
+				<strong>{euro(-vorschlag.entnahme)} aus der Wechselgeldkasse in die Kasse geben.</strong>
+			</p>
+		{/if}
+		{#if vorschlag.tausch > 0}
+			<p>
+				{euro(vorschlag.tausch)} in Scheinen aus der Kasse nehmen und mit Münzgeld aus der Wechselgeldkasse
+				tauschen.
+			</p>
+		{:else if vorschlag.tausch < 0}
+			<p>
+				{euro(-vorschlag.tausch)} in Münzen aus der Kasse nehmen und mit Scheingeld aus der Wechselgeldkasse
+				tauschen.
+			</p>
+		{/if}
+		{#if vorschlag.scheine_delta < 0}
+			<p>Danach {euro(-vorschlag.scheine_delta)} Scheingeld entnehmen.</p>
+		{:else if vorschlag.scheine_delta > 0}
+			<p>Danach {euro(vorschlag.scheine_delta)} Scheingeld aus der Wechselgeldkasse auffüllen.</p>
+		{/if}
+		{#if vorschlag.muenzen_delta < 0}
+			<p>Danach {euro(-vorschlag.muenzen_delta)} Münzgeld entnehmen.</p>
+		{:else if vorschlag.muenzen_delta > 0}
+			<p>Danach {euro(vorschlag.muenzen_delta)} Münzgeld aus der Wechselgeldkasse auffüllen.</p>
+		{/if}
+	{/if}
+	<label class="kommentar">
+		<span>Neuer Kassenstand:</span>
+		<input type="text" inputmode="decimal" bind:value={neuerKassenstand} />
+	</label>
+	<div class="modal-actions">
+		<button type="button" class="secondary" onclick={() => (resetOffen = false)}>Abbrechen</button>
+		<button type="button" class="primary" disabled={resetBusy} onclick={kassenstandSpeichern}>
 			Speichern
 		</button>
 	</div>
@@ -857,13 +949,17 @@
 		margin-top: 0.75rem;
 	}
 
-	.kommentar textarea {
+	.kommentar textarea,
+	.kommentar input {
 		padding: 0.4rem 0.5rem;
 		border: 1px solid var(--border);
 		border-radius: 0.375rem;
 		background-color: var(--input-bg);
 		color: var(--text);
 		font: inherit;
+	}
+
+	.kommentar textarea {
 		resize: vertical;
 	}
 

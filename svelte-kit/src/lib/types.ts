@@ -188,6 +188,19 @@ export type AbrechnungJahr = {
 	mwst: AbrechnungMwst[];
 };
 
+export type KassenstandVorschlag = {
+	soll_scheine: number;
+	soll_muenzen: number;
+	soll_kassenstand: number;
+	gezaehlt_scheine: number;
+	gezaehlt_muenzen: number;
+	gezaehlt_kassenstand: number;
+	entnahme: number;
+	tausch: number;
+	scheine_delta: number;
+	muenzen_delta: number;
+};
+
 export type AbrechnungVorschau = {
 	open: boolean;
 	beleg_nr_von: number | null;
