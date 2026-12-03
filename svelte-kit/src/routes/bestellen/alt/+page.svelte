@@ -1,7 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { SvelteDate } from 'svelte/reactivity';
-	import { Calendar, ChevronLeft, ChevronRight, Pencil, Trash2 } from '@lucide/svelte';
+	import Calendar from '@lucide/svelte/icons/calendar';
+	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import FileText from '@lucide/svelte/icons/file-text';
+	import Pencil from '@lucide/svelte/icons/pencil';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Alert from '#lib/Alert.svelte';
@@ -66,6 +71,13 @@
 	// `bestellung` is keyed by (bestell_nr, typ); legacy data can repeat a number.
 	function schluessel(bestellung: Bestellung) {
 		return `${bestellung.bestell_nr}-${bestellung.typ}`;
+	}
+
+	// The server picks the ODS template from the order type; inventory has its own endpoint.
+	function exportPfad(bestellung: Bestellung) {
+		return bestellung.typ === 'IVT'
+			? `export/inventur/${bestellung.bestell_nr}/ods`
+			: `export/bestellung/${bestellung.bestell_nr}/ods?typ=${bestellung.typ}`;
 	}
 
 	function toPosition(row: BestellungDetail): BestellPosition {
@@ -400,6 +412,15 @@
 								<td>{datum(bestellung.bestell_datum)}</td>
 								<td>
 									<div class="aktionen">
+										<a
+											class="aktion"
+											title="Bestellung als ODS exportieren"
+											href={resolve('/api/[...path]', { path: exportPfad(bestellung) })}
+											download
+											onclick={(event) => event.stopPropagation()}
+										>
+											<FileText size={16} />
+										</a>
 										<button
 											type="button"
 											class="aktion"
@@ -732,6 +753,7 @@
 		border-radius: 0.25rem;
 		background-color: var(--surface);
 		color: var(--text);
+		text-decoration: none;
 		cursor: pointer;
 	}
 
