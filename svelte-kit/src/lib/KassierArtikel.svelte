@@ -122,7 +122,7 @@
 						disabled={position.stueckzahl <= 1}
 						onclick={() => onquantity(position.ref, position.stueckzahl - 1)}
 					>
-						<Minus size={16} />
+						<Minus size={18} />
 					</button>
 					<input
 						class="qty-input"
@@ -139,7 +139,7 @@
 						title="Stückzahl erhöhen"
 						onclick={() => onquantity(position.ref, position.stueckzahl + 1)}
 					>
-						<Plus size={16} />
+						<Plus size={18} />
 					</button>
 				</div>
 				<button
@@ -151,7 +151,7 @@
 						onremove(position.ref);
 					}}
 				>
-					<Trash2 size={16} />
+					<Trash2 size={18} />
 				</button>
 			{/if}
 
@@ -285,7 +285,7 @@
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
-		font-size: 0.8rem;
+		font-size: 0.95rem;
 	}
 
 	.lieferant {
@@ -306,8 +306,8 @@
 	.qty button {
 		display: grid;
 		place-items: center;
-		width: 1.6rem;
-		height: 1.6rem;
+		width: 2rem;
+		height: 2rem;
 		border: 1px solid var(--border);
 		border-radius: 0.25rem;
 		background-color: var(--surface);
@@ -321,7 +321,7 @@
 	}
 
 	.qty-input {
-		width: 2.6rem;
+		width: 3rem;
 		padding: 0.1rem;
 		border: 1px solid var(--border);
 		border-radius: 0.25rem;
@@ -332,8 +332,8 @@
 	.remove {
 		display: grid;
 		place-items: center;
-		width: 1.6rem;
-		height: 1.6rem;
+		width: 2rem;
+		height: 2rem;
 		border: none;
 		border-radius: 0.25rem;
 		background-color: var(--alert-error);
@@ -343,7 +343,7 @@
 
 	.gesamt {
 		margin-left: auto;
-		font-size: 1.1rem;
+		font-size: 1.25rem;
 		font-weight: 700;
 	}
 
