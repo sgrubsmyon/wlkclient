@@ -29,6 +29,7 @@
 		bestell_datum: string;
 		jahr: number;
 		kw: number;
+		positionen: number;
 	};
 
 	type BestellungDetail = {
@@ -418,6 +419,7 @@
 							<th>Jahr</th>
 							<th>KW</th>
 							<th>Datum</th>
+							<th>Positionen</th>
 							<th>Aktionen</th>
 						</tr>
 					</thead>
@@ -436,6 +438,7 @@
 								<td>{bestellung.jahr}</td>
 								<td>{bestellung.kw}</td>
 								<td>{datum(bestellung.bestell_datum)}</td>
+								<td>{bestellung.positionen}</td>
 								<td>
 									<div class="aktionen">
 										<button
