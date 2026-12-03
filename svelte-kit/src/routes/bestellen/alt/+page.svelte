@@ -56,6 +56,7 @@
 	let hinweis = $state<string | null>(null);
 	let loeschen = $state<Bestellung | null>(null);
 	let bearbeitenAuftrag = $state<{ typ: BestellTyp; backup: BestellBackup } | null>(null);
+	let exportAuftrag = $state<Bestellung | null>(null);
 	let busy = $state(false);
 
 	let vonText = $state('');
@@ -78,6 +79,29 @@
 		return bestellung.typ === 'IVT'
 			? `export/inventur/${bestellung.bestell_nr}/ods`
 			: `export/bestellung/${bestellung.bestell_nr}/ods?typ=${bestellung.typ}`;
+	}
+
+	async function exportieren(bestellung: Bestellung) {
+		exportAuftrag = bestellung;
+		error = null;
+		try {
+			const response = await fetch(`/api/${exportPfad(bestellung)}`);
+			if (!response.ok) throw new Error(`Export fehlgeschlagen (${response.status})`);
+			const url = URL.createObjectURL(await response.blob());
+			const dateiname =
+				response.headers.get('content-disposition')?.match(/filename="?([^";]+)"?/)?.[1] ??
+				`Bestellvorlage_${bestellung.typ}_${bestellung.bestell_nr}.ods`;
+			const link = document.createElement('a');
+			link.href = url;
+			link.download = dateiname;
+			link.click();
+			setTimeout(() => URL.revokeObjectURL(url), 1000);
+			hinweis = `Bestellung Nr. ${bestellung.bestell_nr} exportiert.`;
+		} catch (caught) {
+			error = caught instanceof Error ? caught.message : String(caught);
+		} finally {
+			exportAuftrag = null;
+		}
 	}
 
 	function toPosition(row: BestellungDetail): BestellPosition {
@@ -412,15 +436,18 @@
 								<td>{datum(bestellung.bestell_datum)}</td>
 								<td>
 									<div class="aktionen">
-										<a
+										<button
+											type="button"
 											class="aktion"
 											title="Bestellung als ODS exportieren"
-											href={resolve('/api/[...path]', { path: exportPfad(bestellung) })}
-											download
-											onclick={(event) => event.stopPropagation()}
+											disabled={exportAuftrag !== null}
+											onclick={(event) => {
+												event.stopPropagation();
+												exportieren(bestellung);
+											}}
 										>
 											<FileText size={16} />
-										</a>
+										</button>
 										<button
 											type="button"
 											class="aktion"
@@ -513,6 +540,13 @@
 		</button>
 	</div>
 </Modal>
+
+{#if exportAuftrag}
+	<div class="export" role="status" aria-live="polite">
+		<span>ODS-Export für Bestellung Nr. {exportAuftrag.bestell_nr} läuft…</span>
+		<progress></progress>
+	</div>
+{/if}
 
 <style>
 	.inhalt {
@@ -759,6 +793,31 @@
 
 	.aktion:hover {
 		background-color: var(--border);
+	}
+
+	.aktion:disabled {
+		opacity: 0.5;
+		cursor: wait;
+	}
+
+	.export {
+		position: fixed;
+		right: 1rem;
+		bottom: 1rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		min-width: 18rem;
+		padding: 0.75rem 1rem;
+		border: 1px solid var(--border);
+		border-radius: 0.5rem;
+		background-color: var(--surface);
+		box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
+		z-index: 50;
+	}
+
+	.export progress {
+		width: 100%;
 	}
 
 	.aktion.loeschen {
