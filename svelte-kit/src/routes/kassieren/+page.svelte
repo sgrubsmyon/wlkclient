@@ -937,6 +937,7 @@
 		min-height: 0;
 		min-width: 22rem;
 		overflow-y: auto;
+		padding-right: 0.5rem;
 	}
 
 	.warenkorb {
@@ -1154,6 +1155,7 @@
 	.positionen {
 		flex: 1;
 		overflow-y: auto;
+		padding-right: 0.5rem;
 	}
 
 	.leer {

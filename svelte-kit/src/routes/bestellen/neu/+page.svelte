@@ -535,6 +535,7 @@
 		flex: 1;
 		min-height: 0;
 		overflow-y: scroll;
+		padding-right: 0.5rem;
 	}
 
 	.leer {

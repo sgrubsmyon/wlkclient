@@ -195,7 +195,7 @@
 		max-height: 30vh;
 		overflow-y: auto;
 		margin: 0;
-		padding: 0;
+		padding: 0 0.35rem 0 0;
 		list-style: none;
 		border: 1px solid var(--border);
 		border-radius: 0.375rem;

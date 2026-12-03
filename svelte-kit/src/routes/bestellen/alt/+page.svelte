@@ -543,6 +543,7 @@
 		min-height: 0;
 		overflow-x: auto;
 		overflow-y: scroll;
+		padding-right: 0.5rem;
 	}
 
 	table {
@@ -591,6 +592,7 @@
 		flex: 1;
 		min-height: 0;
 		overflow-y: auto;
+		padding-right: 0.5rem;
 		border: 1px solid var(--border);
 		border-radius: 0.5rem;
 		background-color: var(--surface);

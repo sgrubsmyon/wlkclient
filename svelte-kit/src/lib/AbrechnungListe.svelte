@@ -623,6 +623,7 @@
 
 	.tabelle {
 		overflow: auto;
+		padding-right: 0.5rem;
 	}
 
 	table {
