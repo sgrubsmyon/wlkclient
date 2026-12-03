@@ -6,6 +6,7 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import Alert from '#lib/Alert.svelte';
 	import Modal from '#lib/Modal.svelte';
+	import Toast from '#lib/Toast.svelte';
 	import { api } from '#lib/api.js';
 	import { downloadExport } from '#lib/download.js';
 	import { euro, vatLabel } from '#lib/format.js';
@@ -417,12 +418,10 @@
 </script>
 
 {#if meldung}
-	<Alert severity="success">{meldung}</Alert>
+	<Toast onclose={() => (meldung = null)}>{meldung}</Toast>
 {/if}
 {#if exportHinweis}
-	<div class="toast">
-		<Alert severity="success" onclose={() => (exportHinweis = null)}>{exportHinweis}</Alert>
-	</div>
+	<Toast onclose={() => (exportHinweis = null)}>{exportHinweis}</Toast>
 {/if}
 {#if error && !zaehlenOffen}
 	<Alert severity="error">{error}</Alert>
@@ -647,18 +646,6 @@
 		gap: 0.75rem;
 		margin-top: 0.75rem;
 		margin-bottom: 0.75rem;
-	}
-
-	.toast {
-		position: fixed;
-		top: 1rem;
-		right: 1rem;
-		z-index: 60;
-		max-width: 24rem;
-	}
-
-	.toast :global(.alert) {
-		margin: 0;
 	}
 
 	.export {

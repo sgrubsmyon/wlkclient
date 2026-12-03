@@ -12,6 +12,7 @@
 	import Alert from '#lib/Alert.svelte';
 	import BestellArtikel from '#lib/BestellArtikel.svelte';
 	import Modal from '#lib/Modal.svelte';
+	import Toast from '#lib/Toast.svelte';
 	import { api } from '#lib/api.js';
 	import { downloadExport } from '#lib/download.js';
 	import { euro } from '#lib/format.js';
@@ -314,9 +315,7 @@
 	<Alert severity="error">{error}</Alert>
 {/if}
 {#if hinweis}
-	<div class="toast">
-		<Alert severity="success" onclose={() => (hinweis = null)}>{hinweis}</Alert>
-	</div>
+	<Toast onclose={() => (hinweis = null)}>{hinweis}</Toast>
 {/if}
 
 <div class="inhalt">
@@ -817,18 +816,6 @@
 
 	.export progress {
 		width: 100%;
-	}
-
-	.toast {
-		position: fixed;
-		top: 1rem;
-		right: 1rem;
-		z-index: 60;
-		max-width: 24rem;
-	}
-
-	.toast :global(.alert) {
-		margin: 0;
 	}
 
 	.aktion.loeschen {

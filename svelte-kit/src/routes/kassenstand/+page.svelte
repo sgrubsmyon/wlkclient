@@ -2,6 +2,7 @@
 	import { onMount, tick } from 'svelte';
 	import 'datatables.net-dt/css/dataTables.dataTables.css';
 	import Alert from '#lib/Alert.svelte';
+	import Toast from '#lib/Toast.svelte';
 	import { api } from '#lib/api.js';
 	import { euro, parseDecimal } from '#lib/format.js';
 
@@ -137,8 +138,9 @@
 
 	{#if error}
 		<Alert severity="error">{error}</Alert>
-	{:else if meldung}
-		<Alert severity="success">{meldung}</Alert>
+	{/if}
+	{#if meldung}
+		<Toast onclose={() => (meldung = null)}>{meldung}</Toast>
 	{/if}
 
 	<form class="setzen" onsubmit={abschicken}>

@@ -1,8 +1,10 @@
 <script lang="ts">
 	import Alert from '#lib/Alert.svelte';
+	import Toast from '#lib/Toast.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
+	let hinweisWeg = $state<unknown>(null);
 </script>
 
 <main>
@@ -10,8 +12,9 @@
 
 	{#if form?.error}
 		<Alert severity="error">{form.error}</Alert>
-	{:else if form?.success}
-		<Alert severity="success">Das Passwort wurde geändert.</Alert>
+	{/if}
+	{#if form?.success && form !== hinweisWeg}
+		<Toast onclose={() => (hinweisWeg = form)}>Das Passwort wurde geändert.</Toast>
 	{/if}
 
 	{#if data.user}

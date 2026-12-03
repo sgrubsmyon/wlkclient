@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import Alert from '#lib/Alert.svelte';
+	import Toast from '#lib/Toast.svelte';
 	import type { PageProps } from './$types';
 
 	let { form }: PageProps = $props();
+	let angelegtWeg = $state<unknown>(null);
 </script>
 
 <main>
@@ -15,11 +17,13 @@
 	{/if}
 
 	{#if form && 'created' in form && form.created}
-		<Alert severity="success">
-			Der Benutzer <strong>{form.created}</strong> wurde angelegt. Passwort:
-			<code>{form.password}</code>
-			– bitte sicher übergeben, es wird nur jetzt angezeigt.
-		</Alert>
+		{#if form !== angelegtWeg}
+			<Toast onclose={() => (angelegtWeg = form)}>
+				Der Benutzer <strong>{form.created}</strong> wurde angelegt. Passwort:
+				<code>{form.password}</code>
+				– bitte sicher übergeben, es wird nur jetzt angezeigt.
+			</Toast>
+		{/if}
 	{:else}
 		<form method="POST">
 			<label for="username">Benutzername</label>

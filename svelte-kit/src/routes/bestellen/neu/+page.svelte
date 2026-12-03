@@ -10,6 +10,7 @@
 	import Modal from '#lib/Modal.svelte';
 	import Suchfeld from '#lib/Suchfeld.svelte';
 	import Thumbnail from '#lib/Thumbnail.svelte';
+	import Toast from '#lib/Toast.svelte';
 	import {
 		BESTELL_TYPEN,
 		BestellungStore,
@@ -191,7 +192,7 @@
 		<Alert severity="error">{error}</Alert>
 	{/if}
 	{#if info}
-		<Alert severity="success">{info}</Alert>
+		<Toast onclose={() => (info = null)}>{info}</Toast>
 	{/if}
 
 	<div class="oben">

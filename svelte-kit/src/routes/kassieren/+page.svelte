@@ -23,6 +23,7 @@
 	import PillGroup from '#lib/PillGroup.svelte';
 	import Suchfeld from '#lib/Suchfeld.svelte';
 	import Thumbnail from '#lib/Thumbnail.svelte';
+	import Toast from '#lib/Toast.svelte';
 	import { api } from '#lib/api.js';
 	import { euro, parseDecimal, vatSeverity } from '#lib/format.js';
 	import { printReceipt } from '#lib/print.js';
@@ -276,7 +277,8 @@
 		anzahlungLaden = true;
 		error = null;
 		try {
-			const offen = await api<{ anzahlung_in_beleg_nr: number; datum: string }[]>('anzahlung/offen');
+			const offen =
+				await api<{ anzahlung_in_beleg_nr: number; datum: string }[]>('anzahlung/offen');
 			offeneAnzahlungen = await Promise.all(
 				offen.map(async (eintrag) => {
 					const verkauf = await api<{ verkauf_details?: { ges_preis: number }[] }>(
@@ -455,7 +457,7 @@
 		<Alert severity="error">{error}</Alert>
 	{/if}
 	{#if info}
-		<Alert severity="success">{info}</Alert>
+		<Toast onclose={() => (info = null)}>{info}</Toast>
 	{/if}
 	{#if warn}
 		<Alert severity="warn">{warn}</Alert>

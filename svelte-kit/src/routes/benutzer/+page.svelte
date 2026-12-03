@@ -6,9 +6,11 @@
 	import UserX from '@lucide/svelte/icons/user-x';
 	import { resolve } from '$app/paths';
 	import Alert from '#lib/Alert.svelte';
+	import Toast from '#lib/Toast.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
+	let meldungWeg = $state<unknown>(null);
 
 	const resetPassword = $derived(form && 'resetPassword' in form ? form.resetPassword : null);
 	const resetUsername = $derived(form && 'resetUsername' in form ? form.resetUsername : null);
@@ -32,8 +34,9 @@
 
 	{#if error}
 		<Alert severity="error">{error}</Alert>
-	{:else if message}
-		<Alert severity="success">{message}</Alert>
+	{/if}
+	{#if message && form !== meldungWeg}
+		<Toast onclose={() => (meldungWeg = form)}>{message}</Toast>
 	{/if}
 
 	{#if resetPassword}

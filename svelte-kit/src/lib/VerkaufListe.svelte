@@ -9,6 +9,7 @@
 	import Alert from '#lib/Alert.svelte';
 	import KassierArtikel from '#lib/KassierArtikel.svelte';
 	import Modal from '#lib/Modal.svelte';
+	import Toast from '#lib/Toast.svelte';
 	import { api } from '#lib/api.js';
 	import { euro, vatSeverity } from '#lib/format.js';
 	import { printReceipt } from '#lib/print.js';
@@ -328,7 +329,7 @@
 	<Alert severity="error">{error}</Alert>
 {/if}
 {#if hinweis}
-	<Alert severity="success">{hinweis}</Alert>
+	<Toast onclose={() => (hinweis = null)}>{hinweis}</Toast>
 {/if}
 
 <div class="inhalt">
@@ -406,8 +407,7 @@
 					{#each verkaeufe as verkauf (verkauf.beleg_nr)}
 						<tr
 							class:selected={selectedNr === verkauf.beleg_nr}
-							class:storno-zeile={verkauf.storno_von != null ||
-								stornoNrn.has(verkauf.beleg_nr)}
+							class:storno-zeile={verkauf.storno_von != null || stornoNrn.has(verkauf.beleg_nr)}
 							onclick={() => auswaehlen(verkauf)}
 							onkeydown={(event) => {
 								if (event.key === 'Enter') auswaehlen(verkauf);
