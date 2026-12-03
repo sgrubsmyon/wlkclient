@@ -164,6 +164,7 @@ export type AbrechnungTag = {
 	zeitpunkt_real: string;
 	kassenstand_id: number | null;
 	user_id: number | null;
+	username: string | null;
 	beleg_nr_von: number;
 	beleg_nr_bis: number;
 	last_tse_sig_counter: number | null;
