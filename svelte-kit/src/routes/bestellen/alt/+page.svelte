@@ -319,7 +319,9 @@
 	<Alert severity="error">{error}</Alert>
 {/if}
 {#if hinweis}
-	<Alert severity="success">{hinweis}</Alert>
+	<div class="toast">
+		<Alert severity="success" onclose={() => (hinweis = null)}>{hinweis}</Alert>
+	</div>
 {/if}
 
 <div class="inhalt">
@@ -818,6 +820,18 @@
 
 	.export progress {
 		width: 100%;
+	}
+
+	.toast {
+		position: fixed;
+		top: 1rem;
+		right: 1rem;
+		z-index: 60;
+		max-width: 24rem;
+	}
+
+	.toast :global(.alert) {
+		margin: 0;
 	}
 
 	.aktion.loeschen {

@@ -1,21 +1,46 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import X from '@lucide/svelte/icons/x';
 
 	type Severity = 'success' | 'info' | 'warn' | 'error' | 'fatal';
 
-	let { severity, children }: { severity: Severity; children: Snippet } = $props();
+	let {
+		severity,
+		onclose,
+		children
+	}: { severity: Severity; onclose?: () => void; children: Snippet } = $props();
 </script>
 
 <div class="alert {severity}" role="alert">
-	{@render children()}
+	<div>{@render children()}</div>
+	{#if onclose}
+		<button type="button" class="schliessen" aria-label="Schließen" onclick={onclose}>
+			<X size={16} />
+		</button>
+	{/if}
 </div>
 
 <style>
 	.alert {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 0.75rem;
 		margin: 1rem;
 		padding: 0.75rem 1rem;
 		border: 1px solid currentColor;
 		border-radius: 0.5rem;
+	}
+
+	.schliessen {
+		display: grid;
+		place-items: center;
+		flex-shrink: 0;
+		padding: 0;
+		border: none;
+		background: none;
+		color: inherit;
+		cursor: pointer;
 	}
 
 	.success {
