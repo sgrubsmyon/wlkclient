@@ -14,7 +14,7 @@
 	import Modal from '#lib/Modal.svelte';
 	import Toast from '#lib/Toast.svelte';
 	import { api } from '#lib/api.js';
-	import { downloadExport } from '#lib/download.js';
+	import { downloadExport, type FehlenderArtikel } from '#lib/download.js';
 	import { euro } from '#lib/format.js';
 	import {
 		bearbeiten,
@@ -60,6 +60,8 @@
 	let loeschen = $state<Bestellung | null>(null);
 	let bearbeitenAuftrag = $state<{ typ: BestellTyp; backup: BestellBackup } | null>(null);
 	let exportAuftrag = $state<Bestellung | null>(null);
+	let fehlende = $state<FehlenderArtikel[]>([]);
+	let fehlendeOffen = $state(false);
 	let busy = $state(false);
 
 	let vonText = $state('');
@@ -88,11 +90,15 @@
 		exportAuftrag = bestellung;
 		error = null;
 		try {
-			await downloadExport(
+			const ergebnis = await downloadExport(
 				exportPfad(bestellung),
 				`Bestellvorlage_${bestellung.typ}_${bestellung.bestell_nr}.ods`
 			);
 			hinweis = `Bestellung Nr. ${bestellung.bestell_nr} exportiert.`;
+			if (ergebnis.fehlende.length) {
+				fehlende = ergebnis.fehlende;
+				fehlendeOffen = true;
+			}
 		} catch (caught) {
 			error = caught instanceof Error ? caught.message : String(caught);
 		} finally {
@@ -536,6 +542,18 @@
 		>
 			Ja
 		</button>
+	</div>
+</Modal>
+
+<Modal open={fehlendeOffen} title="Nicht gefundene Artikel" onclose={() => (fehlendeOffen = false)}>
+	<p>Folgende Artikel wurden in der FHZ-Bestellvorlage nicht gefunden:</p>
+	<ul>
+		{#each fehlende as artikel (artikel.artikel_nr)}
+			<li>{artikel.artikel_nr}: {artikel.artikel_name}</li>
+		{/each}
+	</ul>
+	<div class="modal-actions">
+		<button type="button" class="primary" onclick={() => (fehlendeOffen = false)}>Schließen</button>
 	</div>
 </Modal>
 

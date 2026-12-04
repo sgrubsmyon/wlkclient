@@ -2,9 +2,9 @@ import { SvelteDate } from 'svelte/reactivity';
 import { api } from '#lib/api.js';
 import type { Artikel } from '#lib/types.js';
 
-export type BestellTyp = 'LM' | 'KHW' | 'IVT';
+export type BestellTyp = 'LM' | 'KHW' | 'IVT' | 'FHZ';
 
-export const BESTELL_TYPEN: BestellTyp[] = ['LM', 'KHW', 'IVT'];
+export const BESTELL_TYPEN: BestellTyp[] = ['LM', 'KHW', 'IVT', 'FHZ'];
 
 export type BestellPosition = {
 	ref: string;
