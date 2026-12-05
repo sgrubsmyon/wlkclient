@@ -292,7 +292,7 @@ Struktur der Seite: ähnlich wie "Alte Verkäufe" ("Verkäufe").
 
 Bildschirm ist zweigeteilt:
 
-Die linke Hälfte zeigt eine Tabelle mit den gespeicherten Bestellungen, mit Datumsfilter (von und bis) darüber. Die Tabelle zeigt alle in der DB vorhandenen Spalten. Zusätzliche Spalte mit Buttons: Bestellung löschen (Icon trash) und Bestellung bearbeiten (Icon pen).
+Die linke Hälfte zeigt eine Tabelle mit den gespeicherten Bestellungen, mit Datumsfilter (von und bis) und Suchfilter (Artikelname/-nummer) darüber. Der Suchfilter wirkt auf Tabelle und Detailansicht: Bestellungen werden nur angezeigt, wenn sie einen passenden Artikel enthalten, und rechts erscheinen nur passende Positionen; durch Leerzeichen getrennte Begriffe müssen alle vorkommen (UND), wie bei der Artikelsuche. Die Tabelle zeigt alle in der DB vorhandenen Spalten. Zusätzliche Spalte mit Buttons: Bestellung löschen (Icon trash) und Bestellung bearbeiten (Icon pen).
 
 Button "Bestellung löschen" öffnet Modal mit "Bestellung Nr. NN wirklich löschen? Ja/Nein". Bei Klick auf "Ja" wird die Bestellung aus der DB gelöscht.
 

@@ -229,6 +229,9 @@ quantities, warning for partial VPEs, status line, `localStorage` draft per typ,
 `/bestellen/alt` (Tabelle mit Datumsfilter, Server-Pagination, Detailansicht, Bearbeiten/Löschen). Die Artikelinfos (Beliebtheit, Kommentare) erscheinen auch beim Anklicken eines Artikels in der Bestellliste (`localStorage`-Entwurf wie gespeicherte Bestellung), erneutes Anklicken deselektiert. Editing loads the stored order
 into the draft under its number and saves with `PATCH` (the Java POS deleted and re-inserted with the
 same number); the row is no longer removed when the edit is started, so abandoning the edit keeps it.
+Suchfilter (2026-12-05): Textfeld neben dem Datumsfilter filtert Tabelle (`GET /bestellung/?search_string=`,
+serverseitig über eine EXISTS-Subquery auf Artikelname/-nummer) und die Positionen der Detailansicht;
+Leerzeichen-getrennte Begriffe müssen alle vorkommen.
 
 ## M14 – Preisschilder
 

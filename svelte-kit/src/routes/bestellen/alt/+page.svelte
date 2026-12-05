@@ -71,6 +71,9 @@
 	let filterVon = $state<string | null>(null);
 	let filterBis = $state<string | null>(null);
 	let filterError = $state<string | null>(null);
+	let suchText = $state('');
+	let suchBegriffe = $state<string[]>([]);
+	let suchTimer: ReturnType<typeof setTimeout> | undefined;
 
 	const seiten = $derived(Math.max(1, Math.ceil(gesamt / proSeite)));
 
@@ -119,7 +122,17 @@
 		};
 	}
 
-	const positionen = $derived((details?.details ?? []).map(toPosition));
+	// Each space separated term must occur in the article's name or number.
+	function passt(artikel_name: string | null, artikel_nr: string | null) {
+		const text = `${artikel_name ?? ''} ${artikel_nr ?? ''}`.toLowerCase();
+		return suchBegriffe.every((term) => text.includes(term.toLowerCase()));
+	}
+
+	const positionen = $derived(
+		(details?.details ?? [])
+			.filter((row) => passt(row.artikel_name, row.artikel_nr))
+			.map(toPosition)
+	);
 	const summe = $derived(positionen.reduce((summe, row) => summe + gesPreis(row), 0));
 	const anzahlEinzelartikel = $derived(
 		positionen.reduce((summe, row) => summe + row.stueckzahl, 0)
@@ -174,7 +187,19 @@
 		let query = '';
 		if (filterVon) query += `&von=${encodeURIComponent(filterVon)}`;
 		if (filterBis) query += `&bis=${encodeURIComponent(filterBis)}`;
+		if (suchBegriffe.length)
+			query += `&search_string=${encodeURIComponent(suchBegriffe.join(' '))}`;
 		return query;
+	}
+
+	// Debounced like the article search fields.
+	function sucheAnwenden() {
+		clearTimeout(suchTimer);
+		suchTimer = setTimeout(() => {
+			suchBegriffe = suchText.split(/\s+/).filter(Boolean);
+			seite = 0;
+			void load();
+		}, 200);
 	}
 
 	async function applyFilter() {
@@ -370,6 +395,15 @@
 					/>
 				</span>
 			</div>
+			<label for="filter-suche">Suche:</label>
+			<input
+				id="filter-suche"
+				type="text"
+				class="suche"
+				bind:value={suchText}
+				placeholder="Artikelname/-nummer"
+				oninput={sucheAnwenden}
+			/>
 		</div>
 		{#if filterError}
 			<p class="filter-error">{filterError}</p>
@@ -712,6 +746,16 @@
 	.datum input[type='text'] {
 		width: 9rem;
 		padding: 0.3rem 1.9rem 0.3rem 0.5rem;
+		border: 1px solid var(--border);
+		border-radius: 0.375rem;
+		background-color: var(--input-bg);
+		color: var(--text);
+		font: inherit;
+	}
+
+	.suche {
+		width: 12rem;
+		padding: 0.3rem 0.5rem;
 		border: 1px solid var(--border);
 		border-radius: 0.375rem;
 		background-color: var(--input-bg);
