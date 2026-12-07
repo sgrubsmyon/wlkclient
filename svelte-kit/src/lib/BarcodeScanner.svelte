@@ -24,18 +24,24 @@
 		return (window as unknown as { BarcodeDetector?: DetectorApi }).BarcodeDetector;
 	}
 
-	onMount(() => {
+	/** Native detector, else the zxing-wasm ponyfill; loaded on the first scan. */
+	async function ladeDetector(): Promise<DetectorApi> {
+		const api = detectorApi();
+		if (api && (await api.getSupportedFormats().catch(() => [])).length) return api;
+		const ponyfill = await import('barcode-detector/ponyfill');
+		return ponyfill.BarcodeDetector as unknown as DetectorApi;
+	}
+
+	onMount(async () => {
 		// `getUserMedia` exists only in a secure context (https or localhost).
 		if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
 			unsicher = !window.isSecureContext;
 			return;
 		}
-		const api = detectorApi();
-		if (!api) return;
-		api
-			.getSupportedFormats()
-			.then((formate) => (unterstuetzt = formate.length > 0))
-			.catch(() => (unterstuetzt = false));
+		// Offer the button only where a camera is attached; the decoder (native or
+		// wasm) is loaded on the first scan, so the page load itself stays light.
+		const geraete = await navigator.mediaDevices.enumerateDevices().catch(() => null);
+		unterstuetzt = geraete?.some((geraet) => geraet.kind === 'videoinput') ?? true;
 	});
 
 	onDestroy(schliessen);
@@ -61,8 +67,13 @@
 
 	/** Runs until the scanner is closed; each new barcode is handled once. */
 	async function scannen() {
-		const api = detectorApi();
-		if (!api) return;
+		let api: DetectorApi;
+		try {
+			api = await ladeDetector();
+		} catch {
+			fehler = 'Die Barcode-Erkennung konnte nicht geladen werden.';
+			return;
+		}
 		const detector = new api();
 		let letzter: string | null = null;
 		while (offen) {
