@@ -249,6 +249,9 @@ deaktivierten Kamera-Button mit dem Hinweis „Kamera-Scan benötigt HTTPS (oder
 Button sichtbar, dekodiert entweder die native Shape Detection API oder – wo sie fehlt (Firefox,
 Linux-Chromium) – das lazy geladene Ponyfill `barcode-detector` auf `zxing-wasm`; der Button erscheint,
 sobald `enumerateDevices()` eine Kamera meldet.
+Deployment (2026-12-07): Der Client wird mit `@sveltejs/adapter-bun` als eigenständiger Bun-Server
+gebaut (`bun run build` = `bun --bun vite build`, Start `bun ./build`); nginx terminiert TLS und proxiet
+alles dorthin. Details in `../wlkserver/deployment/README.md`.
 Kundendisplay (2026-12-07): Der Print-Agent schreibt zwei Textzeilen per ESC/POS auf ein serielles
 BA63-Display (`POST /display`, `display_device`/`display_baudrate`/`display_width`). `src/lib/display.ts`
 zeigt nach dem Login (Layout-Mount) „Herzlich Willkommen / im <Shopname>“ (Name aus `GET /shop/` des

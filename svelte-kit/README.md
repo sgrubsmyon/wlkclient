@@ -45,12 +45,21 @@ npm run dev -- --open
 
 ## Building
 
-To create a production version of your app:
+The app is built for the [Bun](https://bun.com/) runtime (`@sveltejs/adapter-bun`):
 
 ```sh
-npm run build
+bun run build          # runs `bun --bun vite build`, output in ./build
+bun run start          # bun ./build, serves on PORT (default 3000)
 ```
 
-You can preview the production build with `npm run preview`.
+The same server delivers the pages, the `/api` proxy (which attaches the login
+token from the cookie) and the assets, so nginx only has to terminate TLS and
+forward everything to `127.0.0.1:3000`:
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+```sh
+PORT=3000 HOST=127.0.0.1 ORIGIN=https://wlk.example.lan API_URL=http://127.0.0.1:8000 bun ./build
+```
+
+`ORIGIN` must be the public URL of the site; `API_URL` is the address of the
+`wlkserver` API. Deployment details and the nginx config live in
+`../wlkserver/deployment/README.md`.
