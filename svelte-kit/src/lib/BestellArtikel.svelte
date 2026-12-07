@@ -11,6 +11,7 @@
 
 	let {
 		position,
+		nummer = null,
 		readonly = false,
 		selected = false,
 		onselect,
@@ -19,6 +20,8 @@
 		onremove
 	}: {
 		position: BestellPosition;
+		/** Position number in the order; `null` leaves it empty. */
+		nummer?: number | null;
 		readonly?: boolean;
 		selected?: boolean;
 		onselect?: () => void;
@@ -45,6 +48,9 @@
 		}
 	}}
 >
+	{#if nummer != null}
+		<span class="nummer">{nummer}</span>
+	{/if}
 	<Thumbnail artikelId={position.artikel_id} size={cartThumbnailSize} />
 
 	<div class="main">
@@ -172,6 +178,16 @@
 
 	.row[role='button'] {
 		cursor: pointer;
+	}
+
+	.nummer {
+		flex-shrink: 0;
+		align-self: center;
+		min-width: 1.5rem;
+		font-size: 0.9rem;
+		font-variant-numeric: tabular-nums;
+		text-align: right;
+		opacity: 0.7;
 	}
 
 	.row.selected {

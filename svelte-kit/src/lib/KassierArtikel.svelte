@@ -10,6 +10,7 @@
 
 	let {
 		position,
+		nummer = null,
 		selected,
 		readonly = false,
 		onselect,
@@ -18,6 +19,8 @@
 		onprice
 	}: {
 		position: Position;
+		/** Position number in the cart; `null` leaves it empty. */
+		nummer?: number | null;
 		selected: boolean;
 		readonly?: boolean;
 		onselect: () => void;
@@ -58,6 +61,9 @@
 		if (interactive && (event.key === 'Enter' || event.key === ' ')) onselect();
 	}}
 >
+	{#if nummer != null}
+		<span class="nummer">{nummer}</span>
+	{/if}
 	{#if hasImage}
 		<button
 			type="button"
@@ -185,6 +191,16 @@
 	.row.child {
 		padding-left: 2.5rem;
 		cursor: default;
+	}
+
+	.nummer {
+		flex-shrink: 0;
+		align-self: center;
+		min-width: 1.5rem;
+		font-size: 0.9rem;
+		font-variant-numeric: tabular-nums;
+		text-align: right;
+		opacity: 0.7;
 	}
 
 	.row.selected {

@@ -540,8 +540,8 @@
 				<BestellTabelle {positionen} />
 			{:else}
 				<div class="positionen">
-					{#each positionen as position (position.ref)}
-						<BestellArtikel {position} readonly />
+					{#each positionen as position, index (position.ref)}
+						<BestellArtikel {position} nummer={index + 1} readonly />
 					{/each}
 				</div>
 			{/if}

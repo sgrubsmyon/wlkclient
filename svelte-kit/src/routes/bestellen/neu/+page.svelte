@@ -332,9 +332,10 @@
 				{#if !store.positionen.length}
 					<p class="leer">Die Bestellung ist leer.</p>
 				{/if}
-				{#each store.positionen as position (position.ref)}
+				{#each store.positionen as position, index (position.ref)}
 					<BestellArtikel
 						{position}
+						nummer={index + 1}
 						selected={selectedRef === position.ref}
 						onselect={() => waehleZeile(position.ref)}
 						onstueckzahl={(ref, stueckzahl) => store.changeStueckzahl(ref, stueckzahl)}

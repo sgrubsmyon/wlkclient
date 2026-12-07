@@ -162,6 +162,16 @@
 		}
 		return zeilen;
 	});
+
+	// Positionsnummern der Warenkorbzeilen; Unterzeilen (Pfand, Rabatt) bleiben leer.
+	const nummern = $derived.by(() => {
+		const map: Record<string, number> = {};
+		let nummer = 0;
+		for (const row of store.positionen) {
+			if (!row.parent_ref && row.kind !== 'beleg_rabatt') map[row.ref] = ++nummer;
+		}
+		return map;
+	});
 	const canPercent = $derived(
 		!store.depositActive &&
 			(store.staged
@@ -692,6 +702,7 @@
 					{#each store.positionen as position (position.ref)}
 						<KassierArtikel
 							{position}
+							nummer={nummern[position.ref] ?? null}
 							selected={store.isSelected(position.ref)}
 							onselect={() => {
 								if (position.kind === 'artikel') store.toggleSelected(position.ref);

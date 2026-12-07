@@ -67,6 +67,17 @@
 	const summe = $derived(
 		(details?.verkauf_details ?? []).reduce((total, row) => total + Number(row.ges_preis), 0)
 	);
+
+	// Positionsnummern der Belegzeilen; Unterzeilen (Pfand, Rabatt) bleiben leer.
+	const nummern = $derived.by(() => {
+		const map: Record<string, number> = {};
+		let nummer = 0;
+		for (const row of positionen) {
+			if (!row.parent_ref && row.kind !== 'beleg_rabatt') map[row.ref] = ++nummer;
+		}
+		return map;
+	});
+
 	const rabatte = $derived(
 		-(details?.verkauf_details ?? [])
 			.filter((row) => row.artikel_nr === 'RABATT1' || row.artikel_nr === 'RABATT2')
@@ -483,6 +494,7 @@
 				{#each positionen as position (position.ref)}
 					<KassierArtikel
 						{position}
+						nummer={nummern[position.ref] ?? null}
 						readonly
 						selected={false}
 						onselect={() => {}}
