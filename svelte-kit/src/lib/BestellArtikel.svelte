@@ -154,23 +154,23 @@
 						</span>
 					{/if}
 				{/if}
-
-				{#if onremove}
-					<button
-						type="button"
-						class="remove"
-						title="Artikel entfernen"
-						onclick={(event) => {
-							event.stopPropagation();
-							onremove(position.ref);
-						}}
-					>
-						<Trash2 size={18} />
-					</button>
-				{/if}
 			{/if}
 		</div>
 	</div>
+
+	{#if onremove}
+		<button
+			type="button"
+			class="remove"
+			title="Artikel entfernen"
+			onclick={(event) => {
+				event.stopPropagation();
+				onremove(position.ref);
+			}}
+		>
+			<Trash2 size={18} />
+		</button>
+	{/if}
 </div>
 
 <style>
@@ -309,10 +309,11 @@
 
 	.remove {
 		display: grid;
+		flex-shrink: 0;
 		place-items: center;
+		align-self: center;
 		width: 2rem;
 		height: 2rem;
-		margin-left: auto;
 		border: none;
 		border-radius: 0.25rem;
 		background-color: var(--alert-error);

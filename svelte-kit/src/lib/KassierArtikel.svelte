@@ -148,22 +148,25 @@
 						<Plus size={18} />
 					</button>
 				</div>
-				<button
-					type="button"
-					class="remove"
-					title="Artikel entfernen"
-					onclick={(event) => {
-						event.stopPropagation();
-						onremove(position.ref);
-					}}
-				>
-					<Trash2 size={18} />
-				</button>
 			{/if}
 
 			<span class="gesamt">{total}</span>
 		</div>
 	</div>
+
+	{#if interactive}
+		<button
+			type="button"
+			class="remove"
+			title="Artikel entfernen"
+			onclick={(event) => {
+				event.stopPropagation();
+				onremove(position.ref);
+			}}
+		>
+			<Trash2 size={18} />
+		</button>
+	{/if}
 </div>
 
 <Modal open={bildOffen} title={name} onclose={() => (bildOffen = false)}>
@@ -347,7 +350,9 @@
 
 	.remove {
 		display: grid;
+		flex-shrink: 0;
 		place-items: center;
+		align-self: center;
 		width: 2rem;
 		height: 2rem;
 		border: none;
@@ -391,12 +396,12 @@
 	@media (max-width: 800px) {
 		.main {
 			display: grid;
-			grid-template-columns: 1fr auto auto;
+			grid-template-columns: 1fr auto;
 			grid-template-areas:
-				'name name name'
-				'lieferant qty remove'
-				'badge price price'
-				'gesamt gesamt gesamt';
+				'name name'
+				'lieferant qty'
+				'badge price'
+				'gesamt gesamt';
 			gap: 0.4rem 0.5rem;
 		}
 
@@ -422,11 +427,6 @@
 
 		.qty {
 			grid-area: qty;
-		}
-
-		.remove {
-			grid-area: remove;
-			justify-self: end;
 		}
 
 		.badge {
