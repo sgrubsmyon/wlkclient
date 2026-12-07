@@ -10,6 +10,7 @@
 	let { onbarcode }: { onbarcode: (barcode: string) => Promise<boolean> } = $props();
 
 	let unterstuetzt = $state(false);
+	let unsicher = $state(false);
 	let offen = $state(false);
 	let fehler = $state<string | null>(null);
 	let hinweis = $state<string | null>(null);
@@ -24,8 +25,13 @@
 	}
 
 	onMount(() => {
+		// `getUserMedia` exists only in a secure context (https or localhost).
+		if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+			unsicher = !window.isSecureContext;
+			return;
+		}
 		const api = detectorApi();
-		if (!api || !navigator.mediaDevices?.getUserMedia) return;
+		if (!api) return;
 		api
 			.getSupportedFormats()
 			.then((formate) => (unterstuetzt = formate.length > 0))
@@ -124,6 +130,16 @@
 	<button type="button" class="scan" title="Barcode mit Kamera scannen" onclick={starten}>
 		<Camera size={20} />
 	</button>
+{:else if unsicher}
+	<button
+		type="button"
+		class="scan"
+		disabled
+		title="Kamera-Scan benötigt HTTPS (oder localhost)."
+		aria-label="Kamera-Scan benötigt HTTPS (oder localhost)."
+	>
+		<Camera size={20} />
+	</button>
 {/if}
 
 {#if offen}
@@ -161,9 +177,14 @@
 		cursor: pointer;
 	}
 
-	.scan:hover {
+	.scan:hover:not(:disabled) {
 		background-color: var(--primary);
 		color: #000;
+	}
+
+	.scan:disabled {
+		opacity: 0.5;
+		cursor: default;
 	}
 
 	.scanner {
