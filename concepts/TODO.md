@@ -232,6 +232,11 @@ same number); the row is no longer removed when the edit is started, so abandoni
 Suchfilter (2026-12-05): Textfeld neben dem Datumsfilter filtert Tabelle (`GET /bestellung/?search_string=`,
 serverseitig über eine EXISTS-Subquery auf Artikelname/-nummer) und die Positionen der Detailansicht;
 Leerzeichen-getrennte Begriffe müssen alle vorkommen.
+Bestellliste (2026-12-07): Beide Seiten zeigen die Positionen wahlweise als Karten (`BestellArtikel`,
+Default) oder als DataTables-Tabelle ohne Bilder (`BestellTabelle.svelte`); umgeschaltet wird über eine
+`PillGroup` („Liste“/„Tabelle“) im Kopf der Bestellliste bzw. der Detailansicht. Die Tabelle zeigt
+Positionsnummer, Name, Lieferant, Art.-Nr., Stückpreis, Stückzahl, VPE(-Anzahl), Gesamtpreis und die
+VPE-Warnung; auf `/bestellen/neu` sind Stückzahl und VPE dort editierbar und Zeilen entfernbar.
 
 ## M14 – Preisschilder
 

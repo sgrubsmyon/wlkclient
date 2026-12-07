@@ -7,7 +7,9 @@
 	import Type from '@lucide/svelte/icons/type';
 	import Alert from '#lib/Alert.svelte';
 	import BestellArtikel from '#lib/BestellArtikel.svelte';
+	import BestellTabelle from '#lib/BestellTabelle.svelte';
 	import Modal from '#lib/Modal.svelte';
+	import PillGroup from '#lib/PillGroup.svelte';
 	import Suchfeld from '#lib/Suchfeld.svelte';
 	import Thumbnail from '#lib/Thumbnail.svelte';
 	import Toast from '#lib/Toast.svelte';
@@ -25,6 +27,11 @@
 
 	const store = new BestellungStore();
 	let restored = $state(false);
+	const ansichten = [
+		{ value: 'liste', label: 'Liste' },
+		{ value: 'tabelle', label: 'Tabelle' }
+	];
+	let ansicht = $state('liste');
 
 	onMount(() => {
 		store.restore();
@@ -284,6 +291,7 @@
 	<section class="liste">
 		<div class="kopf">
 			<span class="titel"><Package size={20} /> Bestellung</span>
+			<PillGroup options={ansichten} bind:value={ansicht} />
 			<div class="typ">
 				{#if store.bestellNr != null}
 					<span class="bearbeiten">Nr. {store.bestellNr} bearbeiten</span>
@@ -310,21 +318,32 @@
 			</button>
 		</div>
 
-		<div class="positionen" bind:this={positionenEl}>
-			{#if !store.positionen.length}
-				<p class="leer">Die Bestellung ist leer.</p>
-			{/if}
-			{#each store.positionen as position (position.ref)}
-				<BestellArtikel
-					{position}
-					selected={selectedRef === position.ref}
-					onselect={() => waehleZeile(position.ref)}
+		{#if ansicht === 'tabelle'}
+			<div class="tabelle">
+				<BestellTabelle
+					positionen={store.positionen}
 					onstueckzahl={(ref, stueckzahl) => store.changeStueckzahl(ref, stueckzahl)}
 					onvpe={(ref, anzahl) => store.changeVpe(ref, anzahl)}
 					onremove={entfernen}
 				/>
-			{/each}
-		</div>
+			</div>
+		{:else}
+			<div class="positionen" bind:this={positionenEl}>
+				{#if !store.positionen.length}
+					<p class="leer">Die Bestellung ist leer.</p>
+				{/if}
+				{#each store.positionen as position (position.ref)}
+					<BestellArtikel
+						{position}
+						selected={selectedRef === position.ref}
+						onselect={() => waehleZeile(position.ref)}
+						onstueckzahl={(ref, stueckzahl) => store.changeStueckzahl(ref, stueckzahl)}
+						onvpe={(ref, anzahl) => store.changeVpe(ref, anzahl)}
+						onremove={entfernen}
+					/>
+				{/each}
+			</div>
+		{/if}
 
 		<div class="status">
 			<strong>Summe: {euro(store.summe)}</strong>
@@ -543,6 +562,13 @@
 		padding-right: 0.5rem;
 	}
 
+	.tabelle {
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
+		padding-right: 0.5rem;
+	}
+
 	.leer {
 		padding: 1rem;
 		opacity: 0.7;
@@ -651,7 +677,8 @@
 		}
 
 		.liste,
-		.positionen {
+		.positionen,
+		.tabelle {
 			flex: none;
 			overflow: visible;
 		}

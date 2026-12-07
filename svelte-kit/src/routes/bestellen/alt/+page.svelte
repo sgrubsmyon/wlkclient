@@ -11,7 +11,9 @@
 	import { resolve } from '$app/paths';
 	import Alert from '#lib/Alert.svelte';
 	import BestellArtikel from '#lib/BestellArtikel.svelte';
+	import BestellTabelle from '#lib/BestellTabelle.svelte';
 	import Modal from '#lib/Modal.svelte';
+	import PillGroup from '#lib/PillGroup.svelte';
 	import Toast from '#lib/Toast.svelte';
 	import { api } from '#lib/api.js';
 	import { downloadExport, type FehlenderArtikel } from '#lib/download.js';
@@ -63,6 +65,11 @@
 	let fehlende = $state<FehlenderArtikel[]>([]);
 	let fehlendeOffen = $state(false);
 	let busy = $state(false);
+	const ansichten = [
+		{ value: 'liste', label: 'Liste' },
+		{ value: 'tabelle', label: 'Tabelle' }
+	];
+	let ansicht = $state('liste');
 
 	let vonText = $state('');
 	let bisText = $state('');
@@ -527,12 +534,17 @@
 				<strong>Bestellung Nr. {details.bestell_nr}</strong>
 				<span>Typ {details.typ}</span>
 				<span>{datum(details.bestell_datum)}</span>
+				<PillGroup options={ansichten} bind:value={ansicht} />
 			</div>
-			<div class="positionen">
-				{#each positionen as position (position.ref)}
-					<BestellArtikel {position} readonly />
-				{/each}
-			</div>
+			{#if ansicht === 'tabelle'}
+				<BestellTabelle {positionen} />
+			{:else}
+				<div class="positionen">
+					{#each positionen as position (position.ref)}
+						<BestellArtikel {position} readonly />
+					{/each}
+				</div>
+			{/if}
 			<div class="zahlen">
 				<div><strong>Summe:</strong><strong>{euro(summe)}</strong></div>
 				<div><span>Anzahl Positionen:</span><span>{positionen.length}</span></div>

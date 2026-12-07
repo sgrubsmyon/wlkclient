@@ -276,6 +276,8 @@ Die einzelnen Einträge in der Liste, `BestellArtikel.svelte` sind ähnlich zu `
 
 Unter der Bestellliste ist eine Statuszeile mit: "Summe: XXX €" und "Anzahl Positionen: NN" (Anzahl Einträge in Liste), "Anzahl Einzelartikel: MM" (Summe aller Stückzahlen), angeordnet mit space-between.
 
+Die Bestellliste lässt sich über zwei radio-artige Buttons (`PillGroup`, wie "Normal/Leergut/Rückgabe" beim Kassieren) zwischen der Kartenansicht (`BestellArtikel`, Default) und einer DataTables-Tabelle umschalten. Die Tabelle zeigt dieselben Angaben ohne Artikelbilder (Positionsnummer, Name, Lieferant, Art.-Nr., Stückpreis, Stückzahl, VPE, Gesamtpreis, VPE-Warnung) und ist hier auch editierbar. Dasselbe Umschalten gibt es in der Detailansicht von "Bestellungen ansehen", dort nur lesend.
+
 Andere Unterschiede zum Kassieren: Hinzufügen von Artikeln mit Pfand fügt nicht auch Pfand hinzu. Es gibt keine Rabatteinträge.
 
 ##### Persistenz der Daten
