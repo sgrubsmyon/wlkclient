@@ -101,6 +101,7 @@ Changing the theme updates `pref_theme` in the user table and a `theme` cookie, 
 					- also, up/down arrows on the keyboard can be used to navigate in the drop down list, currently selected Artikel is highlighted with blue background. Pressing enter adds the currently highlighted Artikel to the cart.
 					- when there is only a single match, pressing enter adds the Artikel to the cart
 					- input text box has a small "x" icon at the right edge, clicking it clears the text box (a reusable component with this feature shall be made, since the other text boxes also have that)
+					- rechts daneben ein Button mit Lucide-Icon "camera", nur auf Geräten mit Kamera-Scan (Shape Detection API mit `getSupportedFormats()` > 0): öffnet eine Vollbild-Kameraansicht (`BarcodeScanner.svelte`), scannt fortlaufend und fügt jeden gefundenen Artikel mit 1 Stück hinzu; Erfolg wird optisch (grüner Rahmen), akustisch (Piepsen) und haptisch (`navigator.vibrate`) gemeldet, danach läuft der Scan weiter. Erst das Schließen (X oder Escape) beendet ihn.
 				- div (flex row): 123 icon, text "Art.-Nr.", input text box
 					- also has small "x" icon at right edge to clear content
 					- when at least 3 characters have been entered, a DB query is initiated, searching for Artikel matching the entered `artikel_nr`
@@ -262,7 +263,7 @@ Es gibt zwei Tabs: "Neue Bestellung" (Route `/bestellen/neu` und ist Default Pag
 
 Struktur der Seite: ähnlich wie "Kassieren". 
 
-Dasselbe Formular zum Hinzufügen von Artikeln zur Bestellung, mit Textfeld für Barcode, Artikel-Nr, Artikel-Name. Keine "Normal/Leergut/Rückgabe" Buttons. Artikel werden immer "normal" der Bestellung (Liste) hinzugefügt.
+Dasselbe Formular zum Hinzufügen von Artikeln zur Bestellung, mit Textfeld für Barcode, Artikel-Nr, Artikel-Name. Keine "Normal/Leergut/Rückgabe" Buttons. Artikel werden immer "normal" der Bestellung (Liste) hinzugefügt. Rechts neben der Barcode-Box gibt es wie beim Kassieren den Kamera-Scan-Button (`BarcodeScanner.svelte`), der gefundene Artikel mit 1 VPE hinzufügt und fortlaufend weiterscannt.
 
 Wie beim Kassieren: Auswahl eines Artikels mit Enter oder Mausklick bei den Barcode/Artikel-Nr/Artikel-Name Boxen fügt direkt zur Liste hinzu. 
 

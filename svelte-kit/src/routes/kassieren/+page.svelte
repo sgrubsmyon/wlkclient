@@ -17,6 +17,7 @@
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import Type from '@lucide/svelte/icons/type';
 	import Alert from '#lib/Alert.svelte';
+	import BarcodeScanner from '#lib/BarcodeScanner.svelte';
 	import KassierArtikel from '#lib/KassierArtikel.svelte';
 	import Modal from '#lib/Modal.svelte';
 	import TextInput from '#lib/TextInput.svelte';
@@ -59,6 +60,7 @@
 	let warn = $state<string | null>(null);
 	let infoTimer: ReturnType<typeof setTimeout> | undefined;
 	let barcodeFeld: Suchfeld | undefined = $state();
+	let scanner: BarcodeScanner | undefined = $state();
 	let nameFeld: Suchfeld | undefined = $state();
 	let nummerFeld: Suchfeld | undefined = $state();
 	let positionenEl = $state<HTMLDivElement>();
@@ -222,6 +224,21 @@
 			await store.add(artikel, modus);
 			barcodeFeld?.focus();
 		});
+	}
+
+	/** Camera scan: add the matching article (one piece), keep scanning on success. */
+	async function scanBarcode(barcode: string) {
+		const [artikel] = await api<Artikel[]>(`artikel/?barcode=${encodeURIComponent(barcode)}`);
+		if (!artikel) return false;
+		if (artikel.variabler_preis && modus === 'normal') {
+			// The price dialog needs the screen, so stop scanning first.
+			scanner?.schliessen();
+			await addArtikel(artikel);
+			return true;
+		}
+		await store.add(artikel, modus);
+		barcodeFeld?.focus();
+		return true;
 	}
 
 	async function prozentRabatt(wert: number) {
@@ -500,6 +517,7 @@
 							<span>{artikel.barcode ?? artikel.artikel_nr}</span>
 						{/snippet}
 					</Suchfeld>
+					<BarcodeScanner bind:this={scanner} onbarcode={scanBarcode} />
 				</div>
 
 				<div class="feld">

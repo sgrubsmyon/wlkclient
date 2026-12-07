@@ -6,6 +6,7 @@
 	import Save from '@lucide/svelte/icons/save';
 	import Type from '@lucide/svelte/icons/type';
 	import Alert from '#lib/Alert.svelte';
+	import BarcodeScanner from '#lib/BarcodeScanner.svelte';
 	import BestellArtikel from '#lib/BestellArtikel.svelte';
 	import BestellTabelle from '#lib/BestellTabelle.svelte';
 	import Modal from '#lib/Modal.svelte';
@@ -79,6 +80,14 @@
 
 	async function searchBarcode(term: string) {
 		return api<Artikel[]>(`artikel/?search_string=${encodeURIComponent(term)}&limit=20`);
+	}
+
+	/** Camera scan: add the matching article as one VPE, keep scanning on success. */
+	async function scanBarcode(barcode: string) {
+		const [artikel] = await api<Artikel[]>(`artikel/?barcode=${encodeURIComponent(barcode)}`);
+		if (!artikel) return false;
+		addArtikel(artikel);
+		return true;
 	}
 
 	async function searchNummer(term: string) {
@@ -201,6 +210,7 @@
 						<span>{artikel.barcode ?? artikel.artikel_nr}</span>
 					{/snippet}
 				</Suchfeld>
+				<BarcodeScanner onbarcode={scanBarcode} />
 			</div>
 
 			<div class="feld">

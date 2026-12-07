@@ -240,6 +240,11 @@ VPE-Warnung; auf `/bestellen/neu` sind Stückzahl und VPE dort editierbar und Ze
 Beliebtheit (2026-12-07): `BestellPosition` führt `beliebtheit`; Karten und Tabelle zeigen sie als
 farbigen Kreis (Ampel + Tooltip, Tabelle mit eigener Spalte), die Zuordnung liegt in
 `bestellung.svelte.ts` (`BELIEBTHEIT`, `beliebtheitInfo`).
+Kamera-Scan (2026-12-07): `BarcodeScanner.svelte` (Lucide `camera`, nur wenn die Shape Detection API
+Formate meldet und eine Kamera vorhanden ist) öffnet eine Vollbild-Kamera (`getUserMedia` +
+`BarcodeDetector`), sucht den Artikel über `GET /artikel/?barcode=`, gibt optisch/akustisch/haptisch
+Rückmeldung und scannt ohne Unterbrechung weiter; auf `/kassieren` mit 1 Stück, auf `/bestellen/neu` mit
+1 VPE. Schließen per X oder Escape.
 
 ## M14 – Preisschilder
 
