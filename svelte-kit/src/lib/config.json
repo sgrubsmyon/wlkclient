@@ -54,6 +54,9 @@
 		"rueckgabe": ["ctrl+r"]
 	},
 	"printAgentUrl": "http://127.0.0.1:9191",
+	"displayBreite": 20,
+	"displayWillkommenMs": 120000,
+	"displayLeerMs": 300000,
 	"hinweisDauerMs": 30000,
 	"abrechnungenProSeite": 7
 }

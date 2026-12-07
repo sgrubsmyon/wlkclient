@@ -26,7 +26,8 @@ python3 print_agent.py
 The default endpoint is `http://127.0.0.1:9191`:
 
 - `POST /print` with the raw receipt bytes (`application/octet-stream`)
-- `GET /health` reports the active mode and target
+- `POST /display` with `{"lines": ["row 1", "row 2"]}` for the customer display
+- `GET /health` reports the active mode, target and customer display
 
 Switch the backend in `config.json`:
 
@@ -37,6 +38,9 @@ Switch the backend in `config.json`:
 	"mode": "cups",
 	"printer": "quittungsdrucker",
 	"device": "/dev/ttyUSB0",
+	"display_device": "",
+	"display_baudrate": 9600,
+	"display_width": 20,
 	"allowed_origins": ["https://wlk.example.lan", "http://localhost:5173"]
 }
 ```
@@ -83,6 +87,24 @@ stty -F /dev/ttyUSB0 9600 cs8 -parenb -cstopb
 
 The device is written exactly as received; no newline or encoding conversion is
 applied.
+
+## Customer display (optional)
+
+A serial VFD (Wincor Nixdorf/Siemens BA63 on a USB-to-serial adapter) shows the
+line items and the amount to pay. Set `display_device` (e.g. `/dev/ttyUSB1`) and
+the baud rate of the display; `display_width` is the number of characters per
+row (20 for the BA63). Leave `display_device` empty to disable the display.
+
+The agent writes ESC/POS to the port, so the serial line is configured with the
+port settings (8n1, no flow control). It needs `pyserial` only when a display is
+configured:
+
+```sh
+pip install pyserial
+```
+
+`POST /display` takes two text rows; the agent pads and truncates them to
+`display_width` and encodes them as CP858 (so `€` works).
 
 ## Auto-start (optional)
 

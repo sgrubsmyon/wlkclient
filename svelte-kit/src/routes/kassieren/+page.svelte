@@ -26,6 +26,7 @@
 	import Thumbnail from '#lib/Thumbnail.svelte';
 	import Toast from '#lib/Toast.svelte';
 	import { api } from '#lib/api.js';
+	import { transaktionFertig, zeigeArtikel, zeigeKundeGibt, zeigeZuZahlen } from '#lib/display.js';
 	import { euro, parseDecimal, vatSeverity } from '#lib/format.js';
 	import { printReceipt } from '#lib/print.js';
 	import { thumbnailSize } from '#lib/theme.js';
@@ -223,7 +224,15 @@
 		await run(async () => {
 			await store.add(artikel, modus);
 			barcodeFeld?.focus();
+			zeigeZeile();
 		});
+	}
+
+	/** Customer display for one cart row (`ref`), else for the last added one. */
+	function zeigeZeile(ref?: string) {
+		const zeilen = store.positionen.filter((row) => !row.parent_ref);
+		const zeile = ref ? zeilen.find((row) => row.ref === ref) : zeilen.at(-1);
+		if (zeile) zeigeArtikel(zeile, store.summen?.zwischensumme ?? 0);
 	}
 
 	/** Camera scan: add the matching article (one piece), keep scanning on success. */
@@ -238,6 +247,7 @@
 		}
 		await store.add(artikel, modus);
 		barcodeFeld?.focus();
+		zeigeZeile();
 		return true;
 	}
 
@@ -351,6 +361,10 @@
 		} catch (caught) {
 			error = caught instanceof Error ? caught.message : String(caught);
 		}
+		if (!store.staged) return;
+		const zuZahlen = store.summen?.zu_zahlen ?? 0;
+		if (kundeGibtWert == null) zeigeZuZahlen(zuZahlen);
+		else zeigeKundeGibt(kundeGibtWert, store.summen?.rueckgeld ?? kundeGibtWert - zuZahlen);
 	}
 
 	function passendZahlen() {
@@ -437,6 +451,7 @@
 			gutscheinModal = false;
 			gutscheinSuche = null;
 			quittungFrageNr = verkauf.beleg_nr;
+			transaktionFertig();
 		} catch (caught) {
 			error = caught instanceof Error ? caught.message : String(caught);
 		}
@@ -725,9 +740,17 @@
 							onselect={() => {
 								if (position.kind === 'artikel') store.toggleSelected(position.ref);
 							}}
-							onquantity={(ref, stueckzahl) => run(() => store.changeQuantity(ref, stueckzahl))}
+							onquantity={(ref, stueckzahl) =>
+								run(async () => {
+									await store.changeQuantity(ref, stueckzahl);
+									zeigeZeile(ref);
+								})}
 							onremove={(ref) => run(() => store.remove(ref))}
-							onprice={(ref, preis) => run(() => store.applyAbweichenderPreis(ref, preis))}
+							onprice={(ref, preis) =>
+								run(async () => {
+									await store.applyAbweichenderPreis(ref, preis);
+									zeigeZeile(ref);
+								})}
 						/>
 					{/each}
 				</div>

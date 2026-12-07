@@ -34,6 +34,45 @@ class BackendTest(unittest.TestCase):
             print_agent.print_bytes({"mode": "other"}, b"x")
 
 
+class DisplayTest(unittest.TestCase):
+    def test_rows_are_padded_and_truncated(self):
+        data = print_agent.display_bytes(
+            {"display_width": 20}, ["Kurzname der zu lang ist", "2 x 1,99 € = 3,98 €"]
+        )
+        self.assertTrue(data.startswith(print_agent.DISPLAY_INIT + print_agent.DISPLAY_CODEPAGE))
+        self.assertIn(print_agent.DISPLAY_CLEAR, data)
+        self.assertEqual(
+            data.split(print_agent.DISPLAY_HOME)[1],
+            "Kurzname der zu lang".encode("cp858")
+            + print_agent.DISPLAY_SECOND_ROW
+            + "2 x 1,99 € = 3,98 € ".encode("cp858"),
+        )
+
+    def test_missing_rows_are_blanked(self):
+        data = print_agent.display_bytes({"display_width": 4}, [])
+        self.assertEqual(
+            data.split(print_agent.DISPLAY_HOME)[1],
+            b"    " + print_agent.DISPLAY_SECOND_ROW + b"    ",
+        )
+
+    def test_without_device_nothing_is_written(self):
+        with mock.patch("serial.Serial") as port:
+            print_agent.write_display({}, ["Zeile 1", "Zeile 2"])
+        port.assert_not_called()
+
+    def test_device_receives_the_frame(self):
+        with mock.patch("serial.Serial") as port:
+            print_agent.write_display(
+                {"display_device": "/dev/ttyUSB1", "display_baudrate": 9600, "display_width": 20},
+                ["Herzlich Willkommen", "im WELTLADEN BONN"],
+            )
+        args, _ = port.call_args
+        self.assertEqual(args, ("/dev/ttyUSB1", 9600))
+        frame = port.return_value.__enter__.return_value.write.call_args[0][0]
+        self.assertIn(b"Herzlich Willkommen", frame)
+        self.assertIn(b"im WELTLADEN BONN", frame)
+
+
 class HttpTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -106,6 +145,21 @@ class HttpTest(unittest.TestCase):
         response, body = self.request("GET", "/health")
         self.assertEqual(response.status, 200)
         self.assertEqual(json.loads(body)["mode"], "device")
+
+    def test_display_without_device_is_a_no_op(self):
+        response, _ = self.request(
+            "POST", "/display", body=json.dumps({"lines": []}),
+            headers={"Content-Type": "application/json", "Origin": "https://wlk.example.lan"},
+        )
+        self.assertEqual(response.status, 204)
+        self.assertFalse(self.device.exists())
+
+    def test_display_rejects_a_bad_payload(self):
+        response, _ = self.request(
+            "POST", "/display", body=json.dumps({"text": "a"}),
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(response.status, 400)
 
 
 if __name__ == "__main__":

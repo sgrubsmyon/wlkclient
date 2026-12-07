@@ -4,5 +4,8 @@
 	"mode": "cups",
 	"printer": "quittungsdrucker",
 	"device": "/dev/ttyUSB0",
+	"display_device": "",
+	"display_baudrate": 9600,
+	"display_width": 20,
 	"allowed_origins": ["http://localhost:5173", "http://127.0.0.1:5173"]
 }

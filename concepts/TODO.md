@@ -245,6 +245,12 @@ Formate meldet und eine Kamera vorhanden ist) öffnet eine Vollbild-Kamera (`get
 `BarcodeDetector`), sucht den Artikel über `GET /artikel/?barcode=`, gibt optisch/akustisch/haptisch
 Rückmeldung und scannt ohne Unterbrechung weiter; auf `/kassieren` mit 1 Stück, auf `/bestellen/neu` mit
 1 VPE. Schließen per X oder Escape.
+Kundendisplay (2026-12-07): Der Print-Agent schreibt zwei Textzeilen per ESC/POS auf ein serielles
+BA63-Display (`POST /display`, `display_device`/`display_baudrate`/`display_width`). `src/lib/display.ts`
+zeigt nach dem Login (Layout-Mount) „Herzlich Willkommen / im <Shopname>“ (Name aus `GET /shop/` des
+wlkserver), beim Kassieren Artikelzeile + ZWS, bei „Zur Zahlung“ die ZU ZAHLEN-Summe und bei Barzahlung
+KUNDE GIBT/RÜCKGELD (rechtsbündig); nach einem Verkauf kommt nach `displayWillkommenMs` (config.json,
+Default 2 min) der Willkommensgruß und nach `displayLeerMs` (Default 5 min) wird die Anzeige geleert.
 
 ## M14 – Preisschilder
 

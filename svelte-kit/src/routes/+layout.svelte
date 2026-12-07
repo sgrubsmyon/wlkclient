@@ -4,6 +4,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { api } from '#lib/api.js';
+	import { willkommen } from '#lib/display.js';
 	import { printReceipt } from '#lib/print.js';
 	import { themeCss } from '#lib/theme.js';
 	import favicon from '#lib/assets/favicon.svg';
@@ -23,6 +24,11 @@
 	function lcsName(state: number | null) {
 		return state === null ? 'unbekannt' : (LCS_NAMES[state] ?? `unbekannt (${state})`);
 	}
+
+	// The customer display greets after login and on every full page load.
+	$effect(() => {
+		if (data.user) void willkommen();
+	});
 
 	// The phone's "Stattdessen Beleg drucken" button queues a request; this POS
 	// client claims it and prints through its local agent.
