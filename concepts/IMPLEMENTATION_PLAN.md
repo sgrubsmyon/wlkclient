@@ -278,6 +278,8 @@ Unter der Bestellliste ist eine Statuszeile mit: "Summe: XXX €" und "Anzahl Po
 
 Die Bestellliste lässt sich über zwei radio-artige Buttons (`PillGroup`, wie "Normal/Leergut/Rückgabe" beim Kassieren) zwischen der Kartenansicht (`BestellArtikel`, Default) und einer DataTables-Tabelle umschalten. Die Tabelle zeigt dieselben Angaben ohne Artikelbilder (Positionsnummer, Name, Lieferant, Art.-Nr., Stückpreis, Stückzahl, VPE, Gesamtpreis, VPE-Warnung) und ist hier auch editierbar. Dasselbe Umschalten gibt es in der Detailansicht von "Bestellungen ansehen", dort nur lesend.
 
+Beide Ansichten zeigen die Beliebtheit als farbigen Kreis mit Tooltip (Ampel wie im Java POS): in `BestellArtikel` vor dem Artikelnamen, in der Tabelle als eigene Spalte.
+
 Andere Unterschiede zum Kassieren: Hinzufügen von Artikeln mit Pfand fügt nicht auch Pfand hinzu. Es gibt keine Rabatteinträge.
 
 ##### Persistenz der Daten

@@ -6,7 +6,7 @@
 	import Thumbnail from '#lib/Thumbnail.svelte';
 	import { euro } from '#lib/format.js';
 	import { cartThumbnailSize } from '#lib/theme.js';
-	import { gesPreis, istVolleVpe, vpeAnzahl } from '#lib/bestellung.svelte.js';
+	import { gesPreis, istVolleVpe, vpeAnzahl, beliebtheitInfo } from '#lib/bestellung.svelte.js';
 	import type { BestellPosition } from '#lib/bestellung.svelte.js';
 
 	let {
@@ -55,6 +55,11 @@
 
 	<div class="main">
 		<div class="top">
+			<span
+				class="kuller"
+				style:background-color={beliebtheitInfo(position.beliebtheit).color}
+				title={beliebtheitInfo(position.beliebtheit).text}
+			></span>
 			<span class="name" title={position.artikel_name}>{position.artikel_name}</span>
 			<span class="gesamt">{euro(gesPreis(position))}</span>
 		</div>
@@ -227,6 +232,13 @@
 		flex-shrink: 0;
 		font-size: 1.1rem;
 		font-weight: 700;
+	}
+
+	.kuller {
+		flex-shrink: 0;
+		width: 1rem;
+		height: 1rem;
+		border-radius: 50%;
 	}
 
 	.bottom {

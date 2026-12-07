@@ -13,6 +13,7 @@ function row(n: number): BestellPosition {
 		lieferant_kurzname: 'HOF',
 		vk_preis: 2.5,
 		vpe: 6,
+		beliebtheit: 2,
 		stueckzahl: 6
 	};
 }

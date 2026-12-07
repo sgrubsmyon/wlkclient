@@ -14,8 +14,35 @@ export type BestellPosition = {
 	lieferant_kurzname: string | null;
 	vk_preis: number | null;
 	vpe: number | null;
+	beliebtheit: number | null;
 	stueckzahl: number;
 };
+
+/** Colours and texts of the Java POS popularity scale (`fillBeliebtWerte`). */
+export const BELIEBTHEIT: Record<number, { name: string; text: string; color: string }> = {
+	[-1]: {
+		name: 'ausgelistet',
+		text: 'Nicht bestellen! (ausgelistet oder nicht bestellbar)',
+		color: '#8b0000'
+	},
+	0: { name: 'keine Angabe', text: '?', color: '#808080' },
+	1: {
+		name: 'niedrig',
+		text: 'Erst bestellen, wenn nur noch 1 Pkg. im Regal ist',
+		color: '#e00000'
+	},
+	2: {
+		name: 'mittel',
+		text: 'Bestellen, wenn noch 3-4 Pkg. im Regal sind (Lager leer)',
+		color: '#e0c000'
+	},
+	3: { name: 'hoch', text: 'Sollte immer vorrätig sein', color: '#00a000' }
+};
+
+/** Popularity of an article; unknown or missing values count as "keine Angabe". */
+export function beliebtheitInfo(wert: number | null | undefined) {
+	return BELIEBTHEIT[wert ?? 0] ?? BELIEBTHEIT[0];
+}
 
 export type BestellBackup = {
 	bestellNr: number | null;
@@ -192,6 +219,7 @@ export class BestellungStore {
 				lieferant_kurzname: artikel.lieferant_kurzname,
 				vk_preis: artikel.vk_preis,
 				vpe,
+				beliebtheit: artikel.beliebtheit,
 				// one VPE by default, like the Java POS
 				stueckzahl: vpe ?? 1
 			}

@@ -17,6 +17,7 @@
 		BESTELL_TYPEN,
 		BestellungStore,
 		backupFuer,
+		beliebtheitInfo,
 		type BestellTyp
 	} from '#lib/bestellung.svelte.js';
 	import { api } from '#lib/api.js';
@@ -64,30 +65,7 @@
 		infoTimer = setTimeout(() => (info = null), config.hinweisDauerMs);
 	}
 
-	// Colours and texts of the Java POS popularity scale (`fillBeliebtWerte`).
-	const BELIEBTHEIT: Record<number, { name: string; text: string; color: string }> = {
-		[-1]: {
-			name: 'ausgelistet',
-			text: 'Nicht bestellen! (ausgelistet oder nicht bestellbar)',
-			color: '#8b0000'
-		},
-		0: { name: 'keine Angabe', text: '?', color: '#808080' },
-		1: {
-			name: 'niedrig',
-			text: 'Erst bestellen, wenn nur noch 1 Pkg. im Regal ist',
-			color: '#e00000'
-		},
-		2: {
-			name: 'mittel',
-			text: 'Bestellen, wenn noch 3-4 Pkg. im Regal sind (Lager leer)',
-			color: '#e0c000'
-		},
-		3: { name: 'hoch', text: 'Sollte immer vorrätig sein', color: '#00a000' }
-	};
-
-	const beliebt = $derived(
-		infoArtikel ? (BELIEBTHEIT[infoArtikel.beliebtheit] ?? BELIEBTHEIT[0]) : null
-	);
+	const beliebt = $derived(infoArtikel ? beliebtheitInfo(infoArtikel.beliebtheit) : null);
 	const zielBackup = $derived(typModal && neuerTyp !== store.typ ? backupFuer(neuerTyp) : null);
 
 	async function run(action: () => Promise<void>) {

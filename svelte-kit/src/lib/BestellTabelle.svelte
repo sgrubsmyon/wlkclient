@@ -4,7 +4,7 @@
 	import TriangleExclamationPoint from '@lucide/svelte/icons/triangle-exclamation-point';
 	import 'datatables.net-dt/css/dataTables.dataTables.css';
 	import { euro } from '#lib/format.js';
-	import { gesPreis, istVolleVpe, vpeAnzahl } from '#lib/bestellung.svelte.js';
+	import { gesPreis, istVolleVpe, vpeAnzahl, beliebtheitInfo } from '#lib/bestellung.svelte.js';
 	import type { BestellPosition } from '#lib/bestellung.svelte.js';
 
 	let {
@@ -51,7 +51,7 @@
 			order: [],
 			pageLength: smallScreen ? 10 : 25,
 			lengthMenu: [10, 25, 50, 100],
-			columnDefs: onremove ? [{ orderable: false, searchable: false, targets: 8 }] : [],
+			columnDefs: onremove ? [{ orderable: false, searchable: false, targets: 9 }] : [],
 			language: {
 				search: 'Suche:',
 				lengthMenu: '_MENU_ pro Seite',
@@ -74,6 +74,7 @@
 			<tr>
 				<th>Pos.</th>
 				<th>Artikel</th>
+				<th>Beliebtheit</th>
 				<th>Lieferant</th>
 				<th>Art.-Nr.</th>
 				<th>VK-Preis</th>
@@ -91,6 +92,13 @@
 				<tr>
 					<td data-order={index + 1}>{index + 1}</td>
 					<td>{position.artikel_name}</td>
+					<td data-order={position.beliebtheit ?? 0}>
+						<span
+							class="kuller"
+							style:background-color={beliebtheitInfo(position.beliebtheit).color}
+							title={beliebtheitInfo(position.beliebtheit).text}
+						></span>
+					</td>
 					<td>{position.lieferant_kurzname ?? ''}</td>
 					<td>{position.artikel_nr}</td>
 					<td data-order={position.vk_preis ?? 0}>{euro(position.vk_preis)}</td>
@@ -159,6 +167,14 @@
 	.tabelle {
 		min-width: 0;
 		overflow-x: auto;
+	}
+
+	.kuller {
+		display: inline-block;
+		width: 0.9rem;
+		height: 0.9rem;
+		border-radius: 50%;
+		vertical-align: middle;
 	}
 
 	.qty-input {

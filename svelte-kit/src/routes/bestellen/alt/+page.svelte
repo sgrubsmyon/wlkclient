@@ -125,6 +125,7 @@
 			lieferant_kurzname: row.lieferant_kurzname,
 			vk_preis: row.vk_preis,
 			vpe: row.vpe,
+			beliebtheit: row.beliebtheit,
 			stueckzahl: row.stueckzahl
 		};
 	}

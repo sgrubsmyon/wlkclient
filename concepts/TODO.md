@@ -237,6 +237,9 @@ Default) oder als DataTables-Tabelle ohne Bilder (`BestellTabelle.svelte`); umge
 `PillGroup` („Liste“/„Tabelle“) im Kopf der Bestellliste bzw. der Detailansicht. Die Tabelle zeigt
 Positionsnummer, Name, Lieferant, Art.-Nr., Stückpreis, Stückzahl, VPE(-Anzahl), Gesamtpreis und die
 VPE-Warnung; auf `/bestellen/neu` sind Stückzahl und VPE dort editierbar und Zeilen entfernbar.
+Beliebtheit (2026-12-07): `BestellPosition` führt `beliebtheit`; Karten und Tabelle zeigen sie als
+farbigen Kreis (Ampel + Tooltip, Tabelle mit eigener Spalte), die Zuordnung liegt in
+`bestellung.svelte.ts` (`BELIEBTHEIT`, `beliebtheitInfo`).
 
 ## M14 – Preisschilder
 
