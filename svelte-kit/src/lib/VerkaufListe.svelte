@@ -153,6 +153,18 @@
 		});
 	}
 
+	function datum_lang(value: string) {
+		return new Date(value).toLocaleString('de-DE', {
+			weekday: 'long',
+			day: '2-digit',
+			month: 'long',
+			year: 'numeric',
+			hour: '2-digit',
+			minute: '2-digit',
+			second: '2-digit'
+		}) + " Uhr";
+	}
+
 	async function initTable() {
 		if (!tableEl) return;
 		const { default: DataTable } = await import('datatables.net-dt');
@@ -426,7 +438,9 @@
 							tabindex="0"
 						>
 							<td>{verkauf.beleg_nr}</td>
-							<td data-order={verkauf.verkaufsdatum}>{datum(verkauf.verkaufsdatum)}</td>
+							<td data-order={verkauf.verkaufsdatum} title={datum_lang(verkauf.verkaufsdatum)}>
+								{datum(verkauf.verkaufsdatum)}
+							</td>
 							<td data-order={verkauf.summe}><strong>{euro(verkauf.summe)}</strong></td>
 							<td data-order={verkauf.mwst_7}>{euro(verkauf.mwst_7)}</td>
 							<td data-order={verkauf.mwst_19}>{euro(verkauf.mwst_19)}</td>
