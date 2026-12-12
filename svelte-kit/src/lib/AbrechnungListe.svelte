@@ -9,7 +9,7 @@
 	import Toast from '#lib/Toast.svelte';
 	import { api } from '#lib/api.js';
 	import { downloadExport } from '#lib/download.js';
-	import { euro, parseDecimal, vatLabel } from '#lib/format.js';
+	import { euro, parseDecimal, parseTimestamp, vatLabel } from '#lib/format.js';
 	import config from '#lib/config.json';
 	import type {
 		AbrechnungJahr,
@@ -102,7 +102,7 @@
 	}
 
 	function zeitpunktText(value: string) {
-		return new Date(value).toLocaleString('de-DE', {
+		return parseTimestamp(value).toLocaleString('de-DE', {
 			day: '2-digit',
 			month: '2-digit',
 			year: '2-digit',

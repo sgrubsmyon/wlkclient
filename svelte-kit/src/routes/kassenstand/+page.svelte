@@ -4,7 +4,7 @@
 	import Alert from '#lib/Alert.svelte';
 	import Toast from '#lib/Toast.svelte';
 	import { api } from '#lib/api.js';
-	import { euro, parseDecimal } from '#lib/format.js';
+	import { euro, parseDecimal, parseTimestamp } from '#lib/format.js';
 
 	type Kassenstand = {
 		kassenstand_id: number;
@@ -44,7 +44,7 @@
 	}
 
 	function datum(value: string) {
-		const date = new Date(value);
+		const date = parseTimestamp(value);
 		const wochentag = date.toLocaleDateString('de-DE', { weekday: 'short' }).slice(0, 2);
 		return `${wochentag}, ${date.toLocaleString('de-DE', {
 			day: '2-digit',

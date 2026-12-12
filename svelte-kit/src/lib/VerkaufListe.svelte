@@ -11,7 +11,7 @@
 	import Modal from '#lib/Modal.svelte';
 	import Toast from '#lib/Toast.svelte';
 	import { api } from '#lib/api.js';
-	import { euro, vatSeverity } from '#lib/format.js';
+	import { euro, parseTimestamp, vatSeverity } from '#lib/format.js';
 	import { printReceipt } from '#lib/print.js';
 	import type {
 		Position,
@@ -144,7 +144,7 @@
 	}
 
 	function datum(value: string) {
-		return new Date(value).toLocaleString('de-DE', {
+		return parseTimestamp(value).toLocaleString('de-DE', {
 			day: '2-digit',
 			month: '2-digit',
 			year: '2-digit',
@@ -154,7 +154,7 @@
 	}
 
 	function datum_lang(value: string) {
-		return new Date(value).toLocaleString('de-DE', {
+		return parseTimestamp(value).toLocaleString('de-DE', {
 			weekday: 'long',
 			day: '2-digit',
 			month: 'long',
