@@ -352,10 +352,11 @@ export class WarenkorbStore {
 		await this.refresh();
 	}
 
-	/** Override the line total of one article ("Abweichender Preis"). */
-	async applyAbweichenderPreis(ref: string, preis: number) {
+	/** Override the unit price of one article ("Abweichender Preis"). */
+	async applyAbweichenderPreis(ref: string, einzelpreis: number) {
 		const source = this.positionen.find((row) => row.ref === ref);
 		if (!source) return;
+		const preis = Math.round(einzelpreis * source.stueckzahl * 100) / 100;
 		const rows = await this.reloadSource(source, source.stueckzahl, preis);
 		rows[0] = { ...rows[0], preis_override: true };
 		this.replaceTree(ref, rows);

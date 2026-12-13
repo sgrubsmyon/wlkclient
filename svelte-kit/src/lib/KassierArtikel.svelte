@@ -113,7 +113,7 @@
 						}}
 						onchange={(event) => {
 							const parsed = parseDecimal(event.currentTarget.value);
-							if (parsed != null && parsed > 0) onprice(position.ref, parsed * position.stueckzahl);
+							if (parsed != null && parsed > 0) onprice(position.ref, parsed);
 							else event.currentTarget.value = String(position.einzelpreis).replace('.', ',');
 						}}
 					/>
