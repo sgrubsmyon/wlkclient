@@ -38,7 +38,11 @@
 	);
 	const editablePrice = $derived(position.variabler_preis && !indented && !readonly);
 	const total = $derived(euro(position.ges_preis));
-	const name = $derived(position.aktionsname || position.artikel_name);
+	const name = $derived(
+		position.kind === 'leergut'
+			? `Leergutrückgabe ${position.aktionsname || position.artikel_name}`
+			: position.aktionsname || position.artikel_name
+	);
 
 	let bildOffen = $state(false);
 	let bildFehler = $state(false);
@@ -54,6 +58,7 @@
 	class="row {position.kind}"
 	class:selected
 	class:child={indented}
+	class:negativ={position.stueckzahl < 0}
 	role={interactive ? 'button' : undefined}
 	tabindex={interactive ? 0 : undefined}
 	onclick={() => interactive && onselect()}
@@ -381,8 +386,10 @@
 	}
 
 	.leergut,
-	.rueckgabe {
+	.rueckgabe,
+	.negativ {
 		color: var(--alert-success);
+		font-style: italic;
 	}
 
 	.gutschein {
@@ -465,8 +472,10 @@
 	}
 
 	:global(body[data-theme='dark']) .leergut,
-	:global(body[data-theme='dark']) .rueckgabe {
+	:global(body[data-theme='dark']) .rueckgabe,
+	:global(body[data-theme='dark']) .negativ {
 		color: color-mix(in srgb, var(--alert-success) 40%, white);
+		font-style: italic;
 	}
 
 	:global(body[data-theme='dark']) .gutschein {
@@ -484,6 +493,7 @@
 	.row.selected .preisanpassung,
 	.row.selected .leergut,
 	.row.selected .rueckgabe,
+	.row.selected .negativ,
 	.row.selected .gutschein,
 	.row.selected .anzahlung,
 	.row.selected .anzahlungsaufloesung {
