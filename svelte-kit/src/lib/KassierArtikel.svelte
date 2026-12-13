@@ -38,8 +38,20 @@
 	);
 	const editablePrice = $derived(position.variabler_preis && !indented && !readonly);
 	const total = $derived(euro(position.ges_preis));
+	// The cart API returns Pfand returns as `leergut`; sales-list rows built from
+	// the DB keep `pfand` and mark the return with a negative amount.
+	const istLeergut = $derived(
+		position.kind === 'leergut' ||
+			(position.kind === 'pfand' && position.ges_preis < 0)
+	);
+	const istRetour = $derived(
+		position.kind === 'leergut' ||
+			position.kind === 'rueckgabe' ||
+			(['artikel', 'pfand'].includes(position.kind) &&
+				position.ges_preis < 0)
+	);
 	const name = $derived(
-		position.kind === 'leergut'
+		istLeergut
 			? `Leergutrückgabe ${position.aktionsname || position.artikel_name}`
 			: position.aktionsname || position.artikel_name
 	);
@@ -58,7 +70,7 @@
 	class="row {position.kind}"
 	class:selected
 	class:child={indented}
-	class:negativ={position.stueckzahl < 0}
+	class:negativ={istRetour}
 	role={interactive ? 'button' : undefined}
 	tabindex={interactive ? 0 : undefined}
 	onclick={() => interactive && onselect()}
