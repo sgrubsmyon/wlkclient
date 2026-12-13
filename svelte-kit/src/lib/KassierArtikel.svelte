@@ -109,7 +109,9 @@
 
 		<div class="bottom">
 			{#if hasImage}
-				<span class="lieferant">{position.lieferant_kurzname ?? ''}</span>
+				<span class="lieferant" title={position.lieferant_name ?? ''}
+					>{position.lieferant_kurzname ?? ''}</span
+				>
 				<span class="nr">{position.artikel_nr}</span>
 			{:else}
 				<span class="nr special">{position.artikel_nr}</span>

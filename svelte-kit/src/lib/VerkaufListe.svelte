@@ -129,6 +129,7 @@
 			artikel_id: row.artikel_id ?? 0,
 			artikel_name: name,
 			kurzname: row.artikel_kurzname,
+			lieferant_name: row.lieferant_name,
 			lieferant_kurzname: row.lieferant_kurzname,
 			artikel_nr: row.artikel_nr ?? '',
 			stueckzahl,

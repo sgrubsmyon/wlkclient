@@ -29,6 +29,7 @@ function row(overrides: Partial<Position> = {}): Position {
 		artikel_id: 1,
 		artikel_name: 'Apfel',
 		kurzname: null,
+		lieferant_name: 'Hof',
 		lieferant_kurzname: 'HOF',
 		artikel_nr: 'A1',
 		stueckzahl: 1,

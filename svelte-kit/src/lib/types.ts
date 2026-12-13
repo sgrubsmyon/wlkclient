@@ -36,6 +36,7 @@ export type Position = {
 	artikel_id: number;
 	artikel_name: string;
 	kurzname: string | null;
+	lieferant_name: string | null;
 	lieferant_kurzname: string | null;
 	artikel_nr: string;
 	stueckzahl: number;
@@ -109,6 +110,7 @@ export type VerkaufDetail = {
 	artikel_name: string | null;
 	artikel_kurzname: string | null;
 	artikel_nr: string | null;
+	lieferant_name: string | null;
 	lieferant_kurzname: string | null;
 	artikel_vk_preis: number | null;
 	artikel_variabler_preis: boolean;

@@ -10,6 +10,7 @@ function row(n: number): BestellPosition {
 		artikel_id: n,
 		artikel_name: `Artikel ${n}`,
 		artikel_nr: `A${n}`,
+		lieferant_name: 'Hof',
 		lieferant_kurzname: 'HOF',
 		vk_preis: 2.5,
 		vpe: 6,

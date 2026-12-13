@@ -11,6 +11,7 @@ export type BestellPosition = {
 	artikel_id: number;
 	artikel_name: string;
 	artikel_nr: string;
+	lieferant_name: string | null;
 	lieferant_kurzname: string | null;
 	vk_preis: number | null;
 	vpe: number | null;
@@ -216,6 +217,7 @@ export class BestellungStore {
 				artikel_id: artikel.artikel_id,
 				artikel_name: artikel.artikel_name,
 				artikel_nr: artikel.artikel_nr,
+				lieferant_name: artikel.lieferant_name,
 				lieferant_kurzname: artikel.lieferant_kurzname,
 				vk_preis: artikel.vk_preis,
 				vpe,

@@ -42,6 +42,7 @@
 		stueckzahl: number;
 		artikel_name: string | null;
 		artikel_nr: string | null;
+		lieferant_name: string | null;
 		lieferant_kurzname: string | null;
 		vk_preis: number | null;
 		vpe: number | null;
@@ -122,6 +123,7 @@
 			artikel_id: row.artikel_id,
 			artikel_name: row.artikel_name ?? `Artikel ${row.artikel_id}`,
 			artikel_nr: row.artikel_nr ?? '',
+			lieferant_name: row.lieferant_name,
 			lieferant_kurzname: row.lieferant_kurzname,
 			vk_preis: row.vk_preis,
 			vpe: row.vpe,

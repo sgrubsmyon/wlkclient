@@ -65,7 +65,9 @@
 		</div>
 
 		<div class="bottom">
-			<span class="lieferant">{position.lieferant_kurzname ?? ''}</span>
+			<span class="lieferant" title={position.lieferant_name ?? ''}
+				>{position.lieferant_kurzname ?? ''}</span
+			>
 			<span class="nr">{position.artikel_nr}</span>
 			<span class="preis">{euro(position.vk_preis)} / Stück</span>
 

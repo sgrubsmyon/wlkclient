@@ -436,6 +436,7 @@ export class WarenkorbStore {
 				artikel_id: 0,
 				artikel_name: `Einlösung Gutschein Nr. ${nr}`,
 				kurzname: null,
+				lieferant_name: null,
 				lieferant_kurzname: null,
 				artikel_nr: 'GUTSCHEINEINLOES',
 				stueckzahl: 1,
