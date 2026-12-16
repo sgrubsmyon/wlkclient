@@ -1,5 +1,6 @@
 import { API_URL } from '#lib/server/api.js';
 import { requireLogin } from '#lib/server/auth.js';
+import { redirect } from '@sveltejs/kit';
 
 type TseStatus = {
 	accessible: boolean;
@@ -12,12 +13,17 @@ type TseStatus = {
 	clientRegistered: boolean | null;
 };
 
-export async function load({ url, cookies, fetch }) {
+export async function load({ url, cookies, fetch, locals }) {
 	// The login page must stay reachable without a session, otherwise the guard loops.
 	if (url.pathname === '/login') return;
 
 	const user = requireLogin();
 	const token = cookies.get('access_token');
+
+	// An unknown device is locked until an admin approves it on /terminaldaten.
+	if (!locals.terminal && url.pathname !== '/terminaldaten') {
+		redirect(303, '/terminaldaten');
+	}
 
 	// Not being able to ask the API is treated like an inaccessible TSE.
 	let tse: TseStatus = {
@@ -54,5 +60,5 @@ export async function load({ url, cookies, fetch }) {
 		// keep the inaccessible default
 	}
 
-	return { user, tse };
+	return { user, tse, terminal: locals.terminal };
 }

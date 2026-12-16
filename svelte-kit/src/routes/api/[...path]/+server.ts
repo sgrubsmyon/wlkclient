@@ -7,6 +7,7 @@ async function proxy(event: RequestEvent) {
 
 	const url = new URL(event.request.url);
 	const headers = new Headers({ authorization: `Bearer ${event.cookies.get('access_token')}` });
+	headers.set('x-terminal-token', event.locals.terminalToken);
 	const contentType = event.request.headers.get('content-type');
 	if (contentType) headers.set('content-type', contentType);
 	const accept = event.request.headers.get('accept');

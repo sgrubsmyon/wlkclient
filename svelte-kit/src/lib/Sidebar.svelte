@@ -4,6 +4,7 @@
 	import CardSim from '@lucide/svelte/icons/card-sim';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import Computer from '@lucide/svelte/icons/computer';
 	import Euro from '@lucide/svelte/icons/euro';
 	import Grid3x3 from '@lucide/svelte/icons/grid-3x3';
 	import LogOut from '@lucide/svelte/icons/log-out';
@@ -24,6 +25,7 @@
 	const entries: (Entry | 'theme' | 'logout')[] = [
 		'logout',
 		{ href: '/benutzer', label: 'Benutzer', icon: Users, admin: true },
+		{ href: '/terminaldaten', label: 'Terminaldaten', icon: Computer, admin: true },
 		'theme',
 		{ href: '/kassieren', label: 'Kassieren', icon: Euro },
 		{ href: '/bestellen', label: 'Bestellen', icon: Package },

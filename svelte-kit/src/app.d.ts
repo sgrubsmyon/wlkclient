@@ -2,6 +2,17 @@
 // for information about these interfaces
 declare global {
 	namespace App {
+		/** The per-device data of this client device (`TERMINAL_*` values). */
+		interface Terminal {
+			terminal_id: number;
+			name: string;
+			dsfinvk_terminal_id: string | null;
+			brand: string | null;
+			modell: string | null;
+			seriennr: string | null;
+			sw_brand: string;
+			sw_version: string;
+		}
 		// interface Error {}
 		interface Locals {
 			user?: {
@@ -12,6 +23,10 @@ declare global {
 				full_name?: string | null;
 				pref_theme?: string | null;
 			};
+			/** This browser's device token (also sent to the API as `X-Terminal-Token`). */
+			terminalToken: string;
+			/** Unset while the device is not approved by an admin. */
+			terminal?: Terminal;
 		}
 		// interface PageData {}
 		// interface PageState {}

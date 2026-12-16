@@ -14,3 +14,10 @@ export function requireLogin() {
 
 	return locals.user;
 }
+
+/** Like `requireLogin`, but only for admins; everyone else is sent to the till. */
+export function requireAdmin() {
+	const user = requireLogin();
+	if (user.role !== 'admin') redirect(303, '/kassieren');
+	return user;
+}

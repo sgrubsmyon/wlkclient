@@ -67,89 +67,126 @@
 	<svelte:element this={"style"}>{themeCss()}</svelte:element>
 </svelte:head>
 
-{#if data.user}
-	<Sidebar user={data.user} />
-{/if}
+{#if data.user && !data.terminal && data.user.role !== 'admin'}
+	<!-- An unapproved device stays locked until an admin enters its terminal data. -->
+	<div class="locked">
+		<h1>Gerät nicht freigeschaltet</h1>
+		<p>
+			Dieses Gerät ist noch nicht für die Kasse eingerichtet. Bitte wenden Sie sich an eine
+			Administratorin oder einen Administrator, der das Gerät einmalig freischaltet.
+		</p>
+		<form method="POST" action="/logout">
+			<button type="submit">Abmelden</button>
+		</form>
+	</div>
+{:else}
+	{#if data.user}
+		<Sidebar user={data.user} />
+	{/if}
 
-<div
-	class:with-sidebar={data.user}
-	class:fit-height={page.url.pathname === '/kassieren' ||
-		page.url.pathname.startsWith('/verkaeufe') ||
-		page.url.pathname.startsWith('/bestellen')}
->
-	{#if data.user && data.tse}
-		{#if !data.tse.accessible}
-			<Alert severity="warn">
-				<strong>Die TSE ist nicht erreichbar.</strong>
-				{#if data.tse.deviceError}
-					{data.tse.deviceError}.
-				{:else}
-					Bitte stellen Sie sicher, dass die TSE korrekt im Server eingesteckt ist.
-				{/if}
-				Verkäufe sind weiterhin möglich, aber es kann keine Signatur erzeugt werden; der Fehler wird in
-				der TSE-Tabelle der Datenbank vermerkt.
-			</Alert>
-		{:else if data.tse.blockedPins.length}
-			<Alert severity="warn">
-				<strong>PIN gesperrt: {data.tse.blockedPins.join(', ')}.</strong>
-				Die TSE kann sich mit dieser PIN nicht mehr anmelden. Verkäufe sind weiterhin möglich, aber es
-				kann keine Signatur erzeugt werden; der Fehler wird in der TSE-Tabelle der Datenbank vermerkt.
-				<a class="alert-action" href={resolve('/tse/unblock')}>PIN entsperren</a>
-			</Alert>
-		{:else if data.tse.lifeCycleState === 2}
-			<Alert severity="warn">
-				<strong>Die TSE ist initialisiert, aber ihre Uhrzeit ist nicht gesetzt.</strong>
-				Meist stimmt die in der Server-Konfiguration gespeicherte TimeAdmin-PIN nicht mit der TSE überein.
-				Verkäufe sind weiterhin möglich, aber es kann keine Signatur erzeugt werden; der Fehler wird in
-				der TSE-Tabelle der Datenbank vermerkt.
-				{#if data.user.role === 'admin'}
-					<form class="inline" method="POST" action="/tse/time">
-						<input type="hidden" name="redirectTo" value={page.url.pathname + page.url.search} />
-						<button class="alert-action" type="submit">Jetzt Zeit setzen</button>
-					</form>
-					<a class="alert-action" href={resolve('/tse/unblock')}>PIN entsperren</a>
-				{:else}
-					Bitte wenden Sie sich an eine Administratorin oder einen Administrator.
-				{/if}
-			</Alert>
-		{:else if data.tse.lifeCycleState === 3}
-			{#if data.tse.timeError}
+	<div
+		class:with-sidebar={data.user}
+		class:fit-height={page.url.pathname === '/kassieren' ||
+			page.url.pathname.startsWith('/verkaeufe') ||
+			page.url.pathname.startsWith('/bestellen')}
+	>
+		{#if data.user && data.tse}
+			{#if !data.tse.accessible}
 				<Alert severity="warn">
-					<strong>Die TSE-Zeit konnte nicht gesetzt werden.</strong>
-					{data.tse.timeError}
+					<strong>Die TSE ist nicht erreichbar.</strong>
+					{#if data.tse.deviceError}
+						{data.tse.deviceError}.
+					{:else}
+						Bitte stellen Sie sicher, dass die TSE korrekt im Server eingesteckt ist.
+					{/if}
+					Verkäufe sind weiterhin möglich, aber es kann keine Signatur erzeugt werden; der Fehler wird
+					in der TSE-Tabelle der Datenbank vermerkt.
+				</Alert>
+			{:else if data.tse.blockedPins.length}
+				<Alert severity="warn">
+					<strong>PIN gesperrt: {data.tse.blockedPins.join(', ')}.</strong>
+					Die TSE kann sich mit dieser PIN nicht mehr anmelden. Verkäufe sind weiterhin möglich, aber
+					es kann keine Signatur erzeugt werden; der Fehler wird in der TSE-Tabelle der Datenbank vermerkt.
+					<a class="alert-action" href={resolve('/tse/unblock')}>PIN entsperren</a>
+				</Alert>
+			{:else if data.tse.lifeCycleState === 2}
+				<Alert severity="warn">
+					<strong>Die TSE ist initialisiert, aber ihre Uhrzeit ist nicht gesetzt.</strong>
+					Meist stimmt die in der Server-Konfiguration gespeicherte TimeAdmin-PIN nicht mit der TSE überein.
+					Verkäufe sind weiterhin möglich, aber es kann keine Signatur erzeugt werden; der Fehler wird
+					in der TSE-Tabelle der Datenbank vermerkt.
 					{#if data.user.role === 'admin'}
 						<form class="inline" method="POST" action="/tse/time">
 							<input type="hidden" name="redirectTo" value={page.url.pathname + page.url.search} />
 							<button class="alert-action" type="submit">Jetzt Zeit setzen</button>
 						</form>
 						<a class="alert-action" href={resolve('/tse/unblock')}>PIN entsperren</a>
+					{:else}
+						Bitte wenden Sie sich an eine Administratorin oder einen Administrator.
 					{/if}
 				</Alert>
+			{:else if data.tse.lifeCycleState === 3}
+				{#if data.tse.timeError}
+					<Alert severity="warn">
+						<strong>Die TSE-Zeit konnte nicht gesetzt werden.</strong>
+						{data.tse.timeError}
+						{#if data.user.role === 'admin'}
+							<form class="inline" method="POST" action="/tse/time">
+								<input
+									type="hidden"
+									name="redirectTo"
+									value={page.url.pathname + page.url.search}
+								/>
+								<button class="alert-action" type="submit">Jetzt Zeit setzen</button>
+							</form>
+							<a class="alert-action" href={resolve('/tse/unblock')}>PIN entsperren</a>
+						{/if}
+					</Alert>
+				{/if}
+			{:else if data.tse.lifeCycleState === 1 || data.tse.lifeCycleState === null}
+				<Alert severity="warn">
+					<strong>Die TSE ist noch nicht initialisiert.</strong>
+					Verkäufe sind weiterhin möglich, aber es kann keine Signatur erzeugt werden; der Fehler wird
+					in der TSE-Tabelle der Datenbank vermerkt.
+					<a class="alert-action" href={resolve('/tse/init')}>Jetzt initialisieren</a>
+				</Alert>
+			{:else}
+				<Alert severity="error">
+					<strong>Die TSE ist in einem Fehlerzustand.</strong>
+					Sie meldet den Life-Cycle-State {data.tse.lifeCycleState} ({lcsName(
+						data.tse.lifeCycleState
+					)}). Dieser Zustand lässt sich nicht über die Kasse beheben; Verkäufe sind weiterhin
+					möglich, aber es kann keine Signatur erzeugt werden. Der Fehler wird in der TSE-Tabelle
+					der Datenbank vermerkt.
+					<a class="alert-action" href={resolve('/tse/unblock')}>PIN entsperren</a>
+				</Alert>
 			{/if}
-		{:else if data.tse.lifeCycleState === 1 || data.tse.lifeCycleState === null}
-			<Alert severity="warn">
-				<strong>Die TSE ist noch nicht initialisiert.</strong>
-				Verkäufe sind weiterhin möglich, aber es kann keine Signatur erzeugt werden; der Fehler wird in
-				der TSE-Tabelle der Datenbank vermerkt.
-				<a class="alert-action" href={resolve('/tse/init')}>Jetzt initialisieren</a>
-			</Alert>
-		{:else}
-			<Alert severity="error">
-				<strong>Die TSE ist in einem Fehlerzustand.</strong>
-				Sie meldet den Life-Cycle-State {data.tse.lifeCycleState} ({lcsName(
-					data.tse.lifeCycleState
-				)}). Dieser Zustand lässt sich nicht über die Kasse beheben; Verkäufe sind weiterhin
-				möglich, aber es kann keine Signatur erzeugt werden. Der Fehler wird in der TSE-Tabelle der
-				Datenbank vermerkt.
-				<a class="alert-action" href={resolve('/tse/unblock')}>PIN entsperren</a>
-			</Alert>
 		{/if}
-	{/if}
 
-	{@render children()}
-</div>
+		{@render children()}
+	</div>
+{/if}
 
 <style>
+	.locked {
+		max-width: 32rem;
+		margin: 15vh auto;
+		padding: 2rem;
+		border: 1px solid var(--border);
+		border-radius: 0.5rem;
+		background-color: var(--surface);
+		text-align: center;
+	}
+
+	.locked button {
+		padding: 0.5rem 1.5rem;
+		border: 1px solid currentColor;
+		border-radius: 0.375rem;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+	}
 	:global(body) {
 		margin: 0;
 		background-color: var(--bg);
