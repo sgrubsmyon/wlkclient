@@ -39,6 +39,15 @@
 					(Life-Cycle-State {state.life_cycle_state}, PIN-State {state.pin_state})
 				{/if}
 			</Alert>
+			{#if state.client_id}
+				<p>
+					<strong>TSE-Client-ID</strong> (<code>DSFINVK_Z_KASSE_ID</code>):
+					<code>{state.client_id}</code>
+					{#if state.client_id_length !== null && state.client_id_length !== undefined}
+						({state.client_id_length} Bytes)
+					{/if}
+				</p>
+			{/if}
 		{:else}
 			<Alert severity="error">Der TSE-Status konnte nicht geladen werden.</Alert>
 		{/if}

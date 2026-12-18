@@ -96,6 +96,13 @@
 			<dd>{show(status.device_path)}</dd>
 			<dt>API-Version</dt>
 			<dd>{show(status.api_version)}</dd>
+			<dt>Client-ID</dt>
+			<dd>
+				{show(status.client_id)}
+				{#if status.client_id_length !== null && status.client_id_length !== undefined}
+					({status.client_id_length} Bytes)
+				{/if}
+			</dd>
 			<dt>Client registriert</dt>
 			<dd>{yesNo(status.client_registered)} ({status.tse?.current_clients ?? '?'} Mandanten)</dd>
 		</dl>
