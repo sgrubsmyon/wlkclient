@@ -11,8 +11,23 @@
 	const commissionResult = $derived(form && 'result' in form ? form.result : null);
 	const ok = $derived(form && 'ok' in form ? form.ok : null);
 
-	const state = $derived(preflightResult ?? data.preflight);
-	const canCommission = $derived(Boolean(data.preflight?.can_commission));
+	// The API answers 200 with a "failed: ..." status for a rejected commissioning,
+	// so the HTTP code alone does not tell success.
+	function hasStatus(value: unknown) {
+		return typeof value === 'object' && value !== null && 'status' in value;
+	}
+	const commissionOk = $derived(
+		hasStatus(commissionResult) && commissionResult.status === 'initialized'
+	);
+	// A 400 from the value preflight carries only `detail`; keep the last real state.
+	const state = $derived(
+		hasStatus(commissionResult)
+			? { ...data.preflight, ...commissionResult }
+			: hasStatus(preflightResult)
+				? preflightResult
+				: data.preflight
+	);
+	const canCommission = $derived(Boolean(state?.can_commission) && !commissionOk);
 	const stateSeverity = $derived(
 		!state
 			? 'error'
@@ -67,8 +82,8 @@
 		{/if}
 
 		{#if commissionResult}
-			<Alert severity={ok ? 'success' : 'error'}>
-				<strong>{ok ? 'Initialisierung ausgeführt.' : 'Initialisierung fehlgeschlagen.'}</strong>
+			<Alert severity={commissionOk ? 'success' : 'error'}>
+				<strong>{commissionOk ? 'Initialisierung ausgeführt.' : 'Initialisierung fehlgeschlagen.'}</strong>
 				<pre>{JSON.stringify(commissionResult, null, 2)}</pre>
 			</Alert>
 		{:else if preflightResult}
