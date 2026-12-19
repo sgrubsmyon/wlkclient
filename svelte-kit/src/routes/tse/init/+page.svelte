@@ -2,7 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import Alert from '#lib/Alert.svelte';
-	import type { PageProps } from './$types';
+	import type { PageProps, SubmitFunction } from './$types';
 
 	let { data, form }: PageProps = $props();
 
@@ -13,7 +13,7 @@
 
 	// The API answers 200 with a "failed: ..." status for a rejected commissioning,
 	// so the HTTP code alone does not tell success.
-	function hasStatus(value: unknown) {
+	function hasStatus(value: unknown): value is { status: string; can_commission?: unknown } {
 		return typeof value === 'object' && value !== null && 'status' in value;
 	}
 	const commissionOk = $derived(
@@ -35,6 +35,76 @@
 				? 'info'
 				: 'warn'
 	);
+
+	// Unmasked on purpose: the four values are compared character by character
+	// with the paper note, so masking would make the one-shot check harder.
+	const FIELDS = [
+		{ key: 'admin_pin', label: 'Admin-PIN', length: 8 },
+		{ key: 'admin_puk', label: 'Admin-PUK', length: 10 },
+		{ key: 'time_admin_pin', label: 'TimeAdmin-PIN', length: 8 },
+		{ key: 'time_admin_puk', label: 'TimeAdmin-PUK', length: 10 }
+	] as const;
+	type Credential = (typeof FIELDS)[number]['key'];
+	let values: Record<Credential, string> = $state({
+		admin_pin: '',
+		admin_puk: '',
+		time_admin_pin: '',
+		time_admin_puk: ''
+	});
+	let repeats: Record<Credential, string> = $state({
+		admin_pin: '',
+		admin_puk: '',
+		time_admin_pin: '',
+		time_admin_puk: ''
+	});
+	let writtenDown = $state(false);
+	let storedPuks = $state(false);
+	let preflightPassed = $state(false);
+	let submitting = $state(false);
+	let dialog: HTMLDialogElement | undefined = $state();
+
+	function markEdited() {
+		preflightPassed = false;
+	}
+
+	function openConfirm() {
+		if (preflightPassed) dialog?.showModal();
+	}
+
+	function cancelConfirm(event: Event) {
+		if (submitting) event.preventDefault();
+	}
+
+	const submit: SubmitFunction = ({ formData }) => {
+		const submitted: Record<Credential, string> = {
+			admin_pin: String(formData.get('admin_pin') ?? ''),
+			admin_puk: String(formData.get('admin_puk') ?? ''),
+			time_admin_pin: String(formData.get('time_admin_pin') ?? ''),
+			time_admin_puk: String(formData.get('time_admin_puk') ?? '')
+		};
+		submitting = true;
+		preflightPassed = false;
+		return async ({ result, update }) => {
+			try {
+				await update({ reset: false });
+				const preflight =
+					result.type === 'success' && result.data && 'preflight' in result.data
+						? result.data.preflight
+						: undefined;
+				// Only unlock init for exactly the values this preflight validated.
+				if (
+					hasStatus(preflight) &&
+					preflight.can_commission === true &&
+					FIELDS.every(({ key }) => submitted[key] === values[key])
+				) {
+					preflightPassed = true;
+				}
+			} finally {
+				submitting = false;
+				dialog?.close();
+			}
+		};
+	};
 </script>
 
 <main>
@@ -93,100 +163,113 @@
 			</Alert>
 		{/if}
 
-		<form
-			method="POST"
-			use:enhance={() =>
-				async ({ update }) =>
-					update({ reset: false })}
-		>
-			<fieldset disabled={!canCommission}>
+		<form method="POST" use:enhance={submit}>
+			<fieldset disabled={!canCommission || submitting}>
 				<div class="grid">
-					<label for="admin_pin">Admin-PIN (8 Zeichen)</label>
-					<input
-						id="admin_pin"
-						name="admin_pin"
-						type="password"
-						autocomplete="new-password"
-						spellcheck="false"
-					/>
-					<label for="admin_pin_confirm">Admin-PIN wiederholen</label>
-					<input
-						id="admin_pin_confirm"
-						name="admin_pin_confirm"
-						type="password"
-						autocomplete="new-password"
-						spellcheck="false"
-					/>
-
-					<label for="admin_puk">Admin-PUK (10 Zeichen)</label>
-					<input
-						id="admin_puk"
-						name="admin_puk"
-						type="password"
-						autocomplete="new-password"
-						spellcheck="false"
-					/>
-					<label for="admin_puk_confirm">Admin-PUK wiederholen</label>
-					<input
-						id="admin_puk_confirm"
-						name="admin_puk_confirm"
-						type="password"
-						autocomplete="new-password"
-						spellcheck="false"
-					/>
-
-					<label for="time_admin_pin">TimeAdmin-PIN (8 Zeichen)</label>
-					<input
-						id="time_admin_pin"
-						name="time_admin_pin"
-						type="password"
-						autocomplete="new-password"
-						spellcheck="false"
-					/>
-					<label for="time_admin_pin_confirm">TimeAdmin-PIN wiederholen</label>
-					<input
-						id="time_admin_pin_confirm"
-						name="time_admin_pin_confirm"
-						type="password"
-						autocomplete="new-password"
-						spellcheck="false"
-					/>
-
-					<label for="time_admin_puk">TimeAdmin-PUK (10 Zeichen)</label>
-					<input
-						id="time_admin_puk"
-						name="time_admin_puk"
-						type="password"
-						autocomplete="new-password"
-						spellcheck="false"
-					/>
-					<label for="time_admin_puk_confirm">TimeAdmin-PUK wiederholen</label>
-					<input
-						id="time_admin_puk_confirm"
-						name="time_admin_puk_confirm"
-						type="password"
-						autocomplete="new-password"
-						spellcheck="false"
-					/>
+					{#each FIELDS as { key, label, length } (key)}
+						<label for={key}>{label} ({length} Zeichen)</label>
+						<input
+							id={key}
+							name={key}
+							type="text"
+							class="credential"
+							autocomplete="off"
+							autocapitalize="off"
+							spellcheck="false"
+							bind:value={values[key]}
+							oninput={markEdited}
+						/>
+						<label for={`${key}_confirm`}>{label} wiederholen</label>
+						<input
+							id={`${key}_confirm`}
+							name={`${key}_confirm`}
+							type="text"
+							class="credential"
+							autocomplete="off"
+							autocapitalize="off"
+							spellcheck="false"
+							bind:value={repeats[key]}
+							oninput={markEdited}
+						/>
+					{/each}
 				</div>
 
 				<label class="check">
-					<input name="written_down" type="checkbox" />
+					<input
+						name="written_down"
+						type="checkbox"
+						bind:checked={writtenDown}
+						onchange={markEdited}
+					/>
 					Ich habe alle vier Werte notiert und geprüft. Die PUKs sind dauerhaft.
 				</label>
 				<label class="check">
-					<input name="confirm_stored_puks" type="checkbox" />
+					<input
+						name="confirm_stored_puks"
+						type="checkbox"
+						bind:checked={storedPuks}
+						onchange={markEdited}
+					/>
 					Die eingegebenen PUKs sind bereits auf der TSE gespeichert (nur bei teilweise initialisierter
 					TSE).
 				</label>
 
 				<div class="actions">
-					<button type="submit" formaction="?/preflight">Vorprüfung</button>
-					<button type="submit" class="primary" formaction="?/commission">
+					<button type="submit" formaction="?/preflight" disabled={submitting}>Vorprüfung</button>
+					<button
+						type="button"
+						class="primary"
+						disabled={!preflightPassed || submitting}
+						onclick={openConfirm}
+					>
 						Jetzt initialisieren
 					</button>
 				</div>
 			</fieldset>
+
+			{#if canCommission && !preflightPassed}
+				<p class="hint">
+					Bitte zuerst die Vorprüfung ausführen; erst danach wird die Initialisierung freigeschaltet.
+				</p>
+			{/if}
+
+			<dialog bind:this={dialog} class="confirm" oncancel={cancelConfirm}>
+				<h2>TSE endgültig initialisieren?</h2>
+				<p>
+					Die PUKs werden dauerhaft auf der TSE gespeichert und können nicht mehr geändert werden.
+					Es gibt keinen Factory-Reset. Prüfen Sie die vier Werte jetzt Zeichen für Zeichen gegen
+					Ihre Notiz.
+				</p>
+				<dl>
+					<dt>TSE-Seriennummer</dt>
+					<dd>{state?.serial_number ?? 'unbekannt'}</dd>
+					<dt>TSE-Client-ID</dt>
+					<dd>
+						{state?.client_id ?? 'unbekannt'}
+						{#if state?.client_id_length !== null && state?.client_id_length !== undefined}
+							({state.client_id_length} Bytes)
+						{/if}
+					</dd>
+					{#each FIELDS as { key, label } (key)}
+						<dt>{label}</dt>
+						<dd><code>{values[key]}</code></dd>
+					{/each}
+				</dl>
+				{#if storedPuks}
+					<Alert severity="warn">
+						Die PUKs sind bereits auf der TSE gespeichert. Nur fortsetzen, wenn das sicher die
+						gespeicherten Werte sind.
+					</Alert>
+				{/if}
+				<div class="actions">
+					<button type="button" onclick={() => dialog?.close()} disabled={submitting}>
+						Abbrechen
+					</button>
+					<button type="submit" formaction="?/commission" class="primary" disabled={submitting}>
+						{submitting ? 'Initialisiere…' : 'Endgültig initialisieren'}
+					</button>
+				</div>
+			</dialog>
 		</form>
 	{/if}
 </main>
@@ -238,6 +321,46 @@
 		background-color: #b45309;
 		border-color: #b45309;
 		color: #fff;
+	}
+
+	.credential,
+	dialog.confirm code {
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		letter-spacing: 0.08em;
+	}
+
+	.hint {
+		margin-top: 0.5rem;
+		font-size: 0.85rem;
+		opacity: 0.75;
+	}
+
+	dialog.confirm {
+		max-width: 42rem;
+		padding: 1.5rem;
+		border: 1px solid var(--border);
+		border-radius: 0.5rem;
+		background: var(--surface);
+		color: var(--text);
+	}
+
+	dialog.confirm::backdrop {
+		background: rgb(0 0 0 / 50%);
+	}
+
+	dialog.confirm dl {
+		display: grid;
+		grid-template-columns: max-content 1fr;
+		gap: 0.25rem 1rem;
+	}
+
+	dialog.confirm dt {
+		font-weight: 600;
+	}
+
+	dialog.confirm dd {
+		margin: 0;
+		overflow-wrap: anywhere;
 	}
 
 	pre {
