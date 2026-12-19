@@ -9,6 +9,9 @@
 	const message = $derived(form && 'message' in form && form.message ? form.message : null);
 	const error = $derived(form && 'error' in form && form.error ? form.error : null);
 
+	// Software brand/version are server-wide (DSFINVK_TERMINAL_SW_*), not per device.
+	const software = $derived(data.terminal ?? data.terminals[0] ?? null);
+
 	const felder = [
 		['name', 'Bezeichnung', 'z.B. Kasse links'],
 		['dsfinvk_terminal_id', 'TERMINAL_ID', 'ID des Terminals (DSFinV-K)'],
@@ -58,16 +61,21 @@
 					/>
 				</label>
 			{/each}
-			<label>
-				<span>TERMINAL_SW_BRAND</span>
-				<input value={data.terminal?.sw_brand ?? ''} readonly />
-			</label>
-			<label>
-				<span>TERMINAL_SW_VERSION</span>
-				<input value={data.terminal?.sw_version ?? ''} readonly />
-			</label>
 			<button type="submit">{data.terminal ? 'Speichern' : 'Gerät freischalten'}</button>
 		</form>
+
+		{#if software}
+			<dl class="software">
+				<dt>TERMINAL_SW_BRAND</dt>
+				<dd>{software.sw_brand || '–'}</dd>
+				<dt>TERMINAL_SW_VERSION</dt>
+				<dd>{software.sw_version || '–'}</dd>
+			</dl>
+			<p class="hint">
+				Server-Vorgabe für alle Terminals (<code>DSFINVK_TERMINAL_SW_BRAND</code>,
+				<code>DSFINVK_TERMINAL_SW_VERSION</code>), nicht pro Gerät änderbar.
+			</p>
+		{/if}
 	</section>
 
 	<section>
@@ -174,8 +182,19 @@
 		font: inherit;
 	}
 
-	input[readonly] {
-		opacity: 0.65;
+	.software {
+		display: grid;
+		grid-template-columns: max-content 1fr;
+		gap: 0.25rem 1rem;
+		margin-top: 1rem;
+	}
+
+	.software dt {
+		font-size: 0.85rem;
+	}
+
+	.software dd {
+		margin: 0;
 	}
 
 	button {
