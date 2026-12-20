@@ -200,6 +200,19 @@ describe('WarenkorbStore', () => {
 		expect(store.gutschein).toBeNull();
 	});
 
+	it('cancels a voucher redemption by removing its row', async () => {
+		responses['warenkorb/hinzufuegen'] = [row()];
+		const store = new WarenkorbStore();
+		await store.add(artikel, 'normal');
+		store.addGutschein(5, 3, 10);
+		expect(store.positionen).toHaveLength(2);
+
+		await store.remove('gutschein-einloesung');
+
+		expect(store.positionen.map((position) => position.kind)).toEqual(['artikel']);
+		expect(store.gutschein).toBeNull();
+	});
+
 	it('persists and restores the cart of the same day', async () => {
 		responses['warenkorb/hinzufuegen'] = [
 			row(),

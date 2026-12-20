@@ -37,6 +37,12 @@
 			(position.kind === 'artikel' || position.kind === 'leergut' || position.kind === 'rueckgabe')
 	);
 	const editablePrice = $derived(position.variabler_preis && !indented && !readonly);
+	// The voucher redemption row (`kind: 'gutschein'`) is added client-side by
+	// `addGutschein` and has no quantity, but must stay removable so the
+	// cashier can cancel the redemption before booking.
+	const removable = $derived(
+		!indented && !readonly && (interactive || position.kind === 'gutschein')
+	);
 	const total = $derived(euro(position.ges_preis));
 	// The cart API returns Pfand returns as `leergut`; sales-list rows built from
 	// the DB keep `pfand` and mark the return with a negative amount.
@@ -173,7 +179,7 @@
 		</div>
 	</div>
 
-	{#if interactive}
+	{#if removable}
 		<button
 			type="button"
 			class="remove"
