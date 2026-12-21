@@ -174,6 +174,7 @@ export type AbrechnungTag = {
 	beleg_nr_von: number;
 	beleg_nr_bis: number;
 	last_tse_sig_counter: number | null;
+	entnahmen: number;
 	mwst: AbrechnungMwst[];
 	zaehlprotokolle: AbrechnungZaehlprotokoll[];
 };

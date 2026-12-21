@@ -30,6 +30,7 @@
 		titel: string;
 		roh: string[];
 		mwst: AbrechnungMwst[];
+		entnahmen?: number;
 		zaehlprotokolle: AbrechnungZaehlprotokoll[];
 		offen?: boolean;
 	};
@@ -133,6 +134,7 @@
 					tag.z_kasse_id
 				],
 				mwst: tag.mwst,
+				entnahmen: tag.entnahmen,
 				zaehlprotokolle: tag.zaehlprotokolle
 			};
 		}
@@ -186,6 +188,7 @@
 				'–'
 			],
 			mwst: preview.mwst,
+			entnahmen: preview.entnahmen,
 			zaehlprotokolle: [],
 			offen: true
 		};
@@ -343,6 +346,14 @@
 					zelle: (spalte) => (wert(spalte) !== 0 ? 'blau' : undefined)
 				});
 			}
+		}
+		// Cash withdrawals of the settled period (daily settlements only, like Java).
+		if (kind === 'tag') {
+			defs.push({
+				label: 'Entnahmen',
+				wert: (spalte) => euro(spalte.entnahmen),
+				zelle: (spalte) => (spalte.entnahmen !== 0 ? 'rot' : undefined)
+			});
 		}
 		return defs;
 	});
@@ -844,6 +855,15 @@
 
 	:global(body[data-theme='dark']) td.blau {
 		color: color-mix(in srgb, var(--selection) 40%, white);
+	}
+
+	td.rot {
+		color: var(--alert-error);
+		font-weight: 700;
+	}
+
+	:global(body[data-theme='dark']) td.rot {
+		color: color-mix(in srgb, var(--alert-error) 40%, white);
 	}
 
 	:global(body[data-theme='dark']) td.gut {
