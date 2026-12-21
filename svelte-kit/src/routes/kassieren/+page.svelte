@@ -643,6 +643,7 @@
 							bind:value={rabattProzent}
 							disabled={!canPercent}
 							inputmode="decimal"
+							onkeydown={(event) => event.key === 'Enter' && individuellProzent()}
 						/>
 						<span>%</span>
 						<button type="button" disabled={!canPercent} onclick={individuellProzent}>OK</button>
@@ -652,6 +653,7 @@
 							bind:value={rabattEuro}
 							disabled={!canSingle}
 							inputmode="decimal"
+							onkeydown={(event) => event.key === 'Enter' && individuellEuro()}
 						/>
 						<span>€</span>
 						<button type="button" disabled={!canSingle} onclick={individuellEuro}>OK</button>
@@ -661,6 +663,7 @@
 							bind:value={abweichenderPreis}
 							disabled={!canSingle}
 							inputmode="decimal"
+							onkeydown={(event) => event.key === 'Enter' && abweichendenPreisSetzen()}
 						/>
 						<span>€</span>
 						<button type="button" disabled={!canSingle} onclick={abweichendenPreisSetzen}>
