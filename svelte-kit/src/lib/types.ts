@@ -142,6 +142,8 @@ export type AbrechnungMwst = {
 	mwst_netto: number;
 	mwst_betrag: number;
 	bar_brutto: number;
+	storno: number;
+	retouren: number;
 };
 
 export type AbrechnungZaehlprotokollDetail = {

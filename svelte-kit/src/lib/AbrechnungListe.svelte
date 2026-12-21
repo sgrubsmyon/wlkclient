@@ -332,6 +332,18 @@
 				}
 			);
 		}
+		// Cancelled receipts and returned articles; blue when the day has any.
+		for (const feld of ['storno', 'retouren'] as const) {
+			for (const satz of mwstSaetze) {
+				const wert = (spalte: Spalte) =>
+					spalte.mwst.find((m) => m.mwst_satz === satz)?.[feld] ?? 0;
+				defs.push({
+					label: `${feld === 'storno' ? 'Storno' : 'Retouren'} (${vatLabel(satz)})`,
+					wert: (spalte) => euro(wert(spalte)),
+					zelle: (spalte) => (wert(spalte) !== 0 ? 'blau' : undefined)
+				});
+			}
+		}
 		return defs;
 	});
 
@@ -823,6 +835,15 @@
 	td.schlecht {
 		color: var(--alert-error);
 		font-weight: 700;
+	}
+
+	td.blau {
+		color: var(--selection);
+		font-weight: 700;
+	}
+
+	:global(body[data-theme='dark']) td.blau {
+		color: color-mix(in srgb, var(--selection) 40%, white);
 	}
 
 	:global(body[data-theme='dark']) td.gut {
