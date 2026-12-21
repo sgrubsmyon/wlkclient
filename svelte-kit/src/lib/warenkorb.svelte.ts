@@ -360,6 +360,8 @@ export class WarenkorbStore {
 			if (this.staged) await this.applyBelegRabatt(this.belegRabatt, false);
 			else this.belegRabatt = null;
 		}
+		// Deselect so the same articles are not discounted again by accident.
+		this.clearSelection();
 		await this.refresh();
 	}
 
