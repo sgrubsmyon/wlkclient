@@ -246,6 +246,27 @@ export class WarenkorbStore {
 		const index = this.positionen.findIndex((row) => row.ref === ref);
 		if (index < 0) return;
 		const source = this.positionen[index];
+		// One receipt discount row per VAT rate: deleting one drops them all.
+		if (source.kind === 'beleg_rabatt') {
+			this.positionen = this.positionen.filter((row) => row.kind !== 'beleg_rabatt');
+			this.belegRabatt = null;
+			await this.refresh();
+			return;
+		}
+		// A discount row: drop it and make the article discountable again.
+		if (source.kind === 'rabatt' && source.parent_ref) {
+			const parent = source.parent_ref;
+			this.positionen = this.positionen
+				.filter((row) => !(row.kind === 'rabatt' && row.parent_ref === parent))
+				.map((row) =>
+					row.ref === parent
+						? { ...row, hat_rabatt: false, rabatt_absolut: null, rabatt_spec: undefined }
+						: row
+				);
+			if (this.belegRabatt) await this.applyBelegRabatt(this.belegRabatt, false);
+			await this.refresh();
+			return;
+		}
 		this.positionen = this.positionen.filter((row) => row.ref !== ref && row.parent_ref !== ref);
 		this.selected = this.selected.filter((item) => item !== ref);
 		if (source.kind === 'gutschein') this.gutschein = null;

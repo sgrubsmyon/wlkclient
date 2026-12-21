@@ -41,7 +41,9 @@
 	// `addGutschein` and has no quantity, but must stay removable so the
 	// cashier can cancel the redemption before booking.
 	const removable = $derived(
-		!indented && !readonly && (interactive || position.kind === 'gutschein')
+		!readonly &&
+			(position.kind === 'rabatt' ||
+				(!indented && (interactive || position.kind === 'gutschein' || position.kind === 'beleg_rabatt')))
 	);
 	const total = $derived(euro(position.ges_preis));
 	// The cart API returns Pfand returns as `leergut`; sales-list rows built from
@@ -183,7 +185,9 @@
 		<button
 			type="button"
 			class="remove"
-			title="Artikel entfernen"
+			title={position.kind === 'rabatt' || position.kind === 'beleg_rabatt'
+				? 'Rabatt entfernen'
+				: 'Artikel entfernen'}
 			onclick={(event) => {
 				event.stopPropagation();
 				onremove(position.ref);
