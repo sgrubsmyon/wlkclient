@@ -136,7 +136,7 @@
 	let offen = $state({ preis: true, rabatt: true, anzahlung: true });
 
 	$effect(() => {
-		const media = window.matchMedia('(max-width: 1100px)');
+		const media = window.matchMedia('(max-width: 800px)');
 		let last: boolean | null = null;
 		const update = () => {
 			if (last === media.matches) return;
@@ -1064,9 +1064,10 @@
 		opacity: 0.8;
 	}
 
-	/* Small screens: everything stacked, the page scrolls as a whole and no
-	   section gets its own scrollbar. */
-	@media (max-width: 1100px) {
+	/* Phones: everything stacked, the page scrolls as a whole and no
+	   section gets its own scrollbar. From tablet width on the cart scrolls
+	   inside the page and the status row stays visible. */
+	@media (max-width: 800px) {
 		/* Rarely used sections first (collapsed), then search and cart together. */
 		.section-preis {
 			order: 1;
@@ -1127,6 +1128,13 @@
 
 		.abschluss {
 			margin-top: 0.25rem;
+		}
+	}
+
+	/* The payment panel stays stacked in narrow windows. */
+	@media (max-width: 1100px) {
+		.summen {
+			flex-direction: column;
 		}
 	}
 

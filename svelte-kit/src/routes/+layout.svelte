@@ -234,7 +234,7 @@
 	}
 
 	/* Pages with an internal scroll area must not grow beyond the viewport. */
-	@media (min-width: 1101px) {
+	@media (min-width: 801px) {
 		.with-sidebar.fit-height {
 			height: 100vh;
 			min-height: 0;
