@@ -40,6 +40,8 @@
 		cls?: string;
 		wert: (spalte: Spalte) => string;
 		zelle?: (spalte: Spalte) => string | undefined;
+		/** Renders a button instead of the value (edit row below the active count). */
+		knopf?: (spalte: Spalte) => void;
 	};
 
 	const proSeite = config.abrechnungenProSeite;
@@ -78,6 +80,9 @@
 	let bis = $state('');
 
 	let zaehlenOffen = $state(false);
+	/** Settlement whose active count protocol is being edited; null = new count. */
+	let bearbeitenTagId = $state<number | null>(null);
+	let bearbeitenSoll = $state(0);
 	let anzahl = $state<number[]>(einheiten.map(() => 0));
 	let kommentar = $state('');
 	let busy = $state(false);
@@ -300,6 +305,10 @@
 			zelle,
 			wert: (spalte) => protokoll(spalte)?.kommentar ?? ''
 		});
+		// Like Java: the edit button sits directly below the active protocol's comment.
+		if (!inaktiv) {
+			defs.push({ label: '', wert: () => '', knopf: (spalte) => oeffneBearbeitung(spalte) });
+		}
 	}
 
 	const zeilenDefs = $derived.by(() => {
@@ -403,8 +412,23 @@
 	}
 
 	function oeffneZaehlung() {
+		bearbeitenTagId = null;
 		anzahl = einheiten.map(() => 0);
 		kommentar = '';
+		error = null;
+		zaehlenOffen = true;
+	}
+
+	/** Edit the active Zählprotokoll: a new one replaces it (Java `setZaehlprotokollInactive`). */
+	function oeffneBearbeitung(spalte: Spalte) {
+		const proto = spalte.zaehlprotokolle[0];
+		if (!proto || spalte.id == null) return;
+		bearbeitenTagId = spalte.id;
+		bearbeitenSoll = proto.soll_kassenstand ?? 0;
+		anzahl = einheiten.map(
+			(einheit) => proto.details.find((detail) => detail.einheit === einheit)?.anzahl ?? 0
+		);
+		kommentar = proto.kommentar ?? '';
 		error = null;
 		zaehlenOffen = true;
 	}
@@ -412,15 +436,44 @@
 	const gezaehlt = $derived(
 		einheiten.reduce((summe, einheit, i) => summe + einheit * (anzahl[i] || 0), 0)
 	);
-	const soll = $derived(vorschau?.expected_balance ?? 0);
+	const soll = $derived(bearbeitenTagId == null ? (vorschau?.expected_balance ?? 0) : bearbeitenSoll);
 
-	async function tagesabrechnung() {
+	const zaehlDetails = $derived(
+		einheiten
+			.map((einheit, i) => ({ anzahl: anzahl[i] || 0, einheit }))
+			.filter((detail) => detail.anzahl > 0)
+	);
+
+	async function zaehlprotokollSpeichern() {
+		if (bearbeitenTagId == null) return;
+		if (!confirm('Bitte genau prüfen, ob die Eingaben stimmen!\n\nStimmt alles?')) return;
 		busy = true;
 		error = null;
 		try {
-			const details = einheiten
-				.map((einheit, i) => ({ anzahl: anzahl[i] || 0, einheit }))
-				.filter((detail) => detail.anzahl > 0);
+			await api('zaehlprotokoll/', {
+				method: 'POST',
+				body: JSON.stringify({
+					abrechnung_tag_id: bearbeitenTagId,
+					kommentar,
+					details: zaehlDetails
+				})
+			});
+			zaehlenOffen = false;
+			meldung = 'Zählprotokoll gespeichert.';
+			await lade();
+		} catch (caught) {
+			error = caught instanceof Error ? caught.message : String(caught);
+		} finally {
+			busy = false;
+		}
+	}
+
+	async function tagesabrechnung() {
+		if (!confirm('Bitte genau prüfen, ob die Eingaben stimmen!\n\nStimmt alles?')) return;
+		busy = true;
+		error = null;
+		try {
+			const details = zaehlDetails;
 			const kassenstandVorschlag = await api<KassenstandVorschlag>(
 				'kassenstand/zuruecksetzen/vorschau',
 				{ method: 'POST', body: JSON.stringify(details) }
@@ -572,7 +625,17 @@
 						<th scope="row">{zeile.label}</th>
 						{#each spalten as spalte (spalte.id ?? 'offen')}
 							<td class={zeile.zelle?.(spalte) ?? ''} class:offen={spalte.offen}>
-								{zeile.wert(spalte)}
+								{#if zeile.knopf && spalte.id != null && spalte.zaehlprotokolle.length}
+									<button
+										type="button"
+										class="primary"
+										onclick={() => zeile.knopf?.(spalte)}
+									>
+										Bearbeiten
+									</button>
+								{:else}
+									{zeile.wert(spalte)}
+								{/if}
 							</td>
 						{/each}
 					</tr>
@@ -582,7 +645,11 @@
 	</div>
 {/if}
 
-<Modal open={zaehlenOffen} title="Tagesabrechnung machen" onclose={() => (zaehlenOffen = false)}>
+<Modal
+	open={zaehlenOffen}
+	title={bearbeitenTagId == null ? 'Tagesabrechnung machen' : 'Bearbeitung des Kassenbestands'}
+	onclose={() => (zaehlenOffen = false)}
+>
 	{#if error}
 		<Alert severity="error">{error}</Alert>
 	{/if}
@@ -621,7 +688,9 @@
 		<textarea
 			rows="3"
 			bind:value={kommentar}
-			placeholder="Bitte eingeben: Was ist der Grund für die Differenz? Wenn die Differenz 0,00 € ist, dann einfach „Kasse stimmt“, „passt“ o.ä. eintragen"
+			placeholder={bearbeitenTagId == null
+				? 'Bitte eingeben: Was ist der Grund für die Differenz? Wenn die Differenz 0,00 € ist, dann einfach „Kasse stimmt“, „passt“ o.ä. eintragen'
+				: 'Bitte eingeben: Was ist der Grund für diese Änderung? Und ggf.: Was ist der Grund für die verbleibende Differenz?'}
 		></textarea>
 	</label>
 	<div class="modal-actions">
@@ -631,7 +700,7 @@
 			type="button"
 			class="primary"
 			disabled={busy || !kommentar.trim()}
-			onclick={tagesabrechnung}
+			onclick={bearbeitenTagId == null ? tagesabrechnung : zaehlprotokollSpeichern}
 		>
 			Speichern
 		</button>
