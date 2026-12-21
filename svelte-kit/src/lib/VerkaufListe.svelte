@@ -121,7 +121,9 @@
 		const name =
 			kind === 'gutschein' && row.gutschein_nr != null
 				? `Einlösung Gutschein Nr. ${row.gutschein_nr}`
-				: (row.aktionsname ?? row.artikel_name ?? '');
+				: row.artikel_nr === 'GUTSCHEIN' && row.gutschein_nr != null
+					? `Gutschein Nr. ${row.gutschein_nr}`
+					: (row.aktionsname ?? row.artikel_name ?? '');
 		return {
 			ref: `vd-${row.vd_id}`,
 			parent_ref: null,
