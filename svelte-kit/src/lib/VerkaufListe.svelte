@@ -142,7 +142,8 @@
 			rabatt_id: row.rabatt_id,
 			aktionsname: row.aktionsname,
 			rabatt_absolut: null,
-			hat_rabatt: false
+			hat_rabatt: false,
+			gutschein_nr: row.gutschein_nr
 		};
 	}
 

@@ -48,6 +48,8 @@ export type Position = {
 	aktionsname?: string | null;
 	rabatt_absolut: number | null;
 	hat_rabatt: boolean;
+	// Voucher number shown for a `GUTSCHEIN` row (claim for the sale payload).
+	gutschein_nr: number | null;
 	// client-only bookkeeping
 	rabatt_spec?: RabattSpec;
 	preis_override?: boolean;

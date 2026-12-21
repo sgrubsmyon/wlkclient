@@ -169,6 +169,15 @@ export class WarenkorbStore {
 		});
 	}
 
+	/** Voucher rows before `ref` (all of them without `ref`): its number offset. */
+	private gutscheinOffset(ref?: string) {
+		const rows = this.positionen.filter(
+			(row) => !row.parent_ref && row.artikel_nr === 'GUTSCHEIN'
+		);
+		const index = ref ? rows.findIndex((row) => row.ref === ref) : -1;
+		return index < 0 ? rows.length : index;
+	}
+
 	private async ensureTse() {
 		if (this.tseTransactionId != null) return;
 		try {
@@ -204,7 +213,8 @@ export class WarenkorbStore {
 					artikel_id: artikel.artikel_id,
 					stueckzahl: 1,
 					preis: preis ?? null,
-					ref
+					ref,
+					gutschein_offset: this.gutscheinOffset()
 				})
 			}
 		);
@@ -282,7 +292,8 @@ export class WarenkorbStore {
 					artikel_id: source.artikel_id,
 					stueckzahl,
 					preis: preis ?? null,
-					ref: source.ref
+					ref: source.ref,
+					gutschein_offset: this.gutscheinOffset(source.ref)
 				})
 			}
 		);
@@ -447,7 +458,8 @@ export class WarenkorbStore {
 				variabler_preis: false,
 				rabatt_id: null,
 				rabatt_absolut: null,
-				hat_rabatt: false
+				hat_rabatt: false,
+				gutschein_nr: nr
 			}
 		];
 	}
@@ -471,6 +483,11 @@ export class WarenkorbStore {
 				}
 				if (row.rabatt_absolut != null) detail.rabatt_absolut = row.rabatt_absolut;
 				if (row.rabatt_id != null) detail.rabatt_id = row.rabatt_id;
+				// The number the cashier wrote on the paper voucher; the booking
+				// fails if it is no longer free.
+				if (row.artikel_nr === 'GUTSCHEIN' && row.gutschein_nr != null) {
+					detail.gutschein_nr = row.gutschein_nr;
+				}
 				return detail;
 			});
 	}

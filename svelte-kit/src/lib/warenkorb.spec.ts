@@ -40,6 +40,7 @@ function row(overrides: Partial<Position> = {}): Position {
 		rabatt_id: null,
 		rabatt_absolut: null,
 		hat_rabatt: false,
+		gutschein_nr: null,
 		...overrides
 	};
 }
@@ -198,6 +199,28 @@ describe('WarenkorbStore', () => {
 		expect(verkauf.beleg_nr).toBe(42);
 		expect(store.positionen).toHaveLength(0);
 		expect(store.gutschein).toBeNull();
+	});
+
+	it('claims the shown voucher number and offsets a second voucher', async () => {
+		responses['warenkorb/hinzufuegen'] = [
+			row({ artikel_nr: 'GUTSCHEIN', variabler_preis: true, gutschein_nr: 200 })
+		];
+		const store = new WarenkorbStore();
+		await store.add(artikel, 'normal');
+		responses['warenkorb/hinzufuegen'] = [
+			row({ ref: 'r2', artikel_nr: 'GUTSCHEIN', variabler_preis: true, gutschein_nr: 201 })
+		];
+		await store.add(artikel, 'normal');
+
+		const calls2 = calls.filter((call) => call.url.endsWith('/hinzufuegen'));
+		expect(calls2.map((call) => call.body)).toMatchObject([
+			{ gutschein_offset: 0 },
+			{ gutschein_offset: 1 }
+		]);
+		expect(store.saleDetails()).toMatchObject([
+			{ artikel_id: 1, gutschein_nr: 200 },
+			{ artikel_id: 1, gutschein_nr: 201 }
+		]);
 	});
 
 	it('cancels a voucher redemption by removing its row', async () => {
