@@ -61,5 +61,5 @@ PORT=3000 HOST=127.0.0.1 ORIGIN=https://wlk.example.lan API_URL=http://127.0.0.1
 ```
 
 `ORIGIN` must be the public URL of the site; `API_URL` is the address of the
-`wlkserver` API. Deployment details and the nginx config live in
-`../wlkserver/deployment/README.md`.
+`wlkserver` API. Deployment details, the systemd unit and the nginx config live
+in `../deployment/README.md`.

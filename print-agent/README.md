@@ -108,22 +108,13 @@ pip install pyserial
 
 ## Auto-start (optional)
 
-A user service keeps the agent running while the cashier is logged in:
-
-```ini
-# ~/.config/systemd/user/wlk-print-agent.service
-[Unit]
-Description=Weltladenkasse print agent
-
-[Service]
-ExecStart=/usr/bin/python3 %h/wlkclient/print-agent/print_agent.py
-Restart=on-failure
-
-[Install]
-WantedBy=default.target
-```
+A user service keeps the agent running while the cashier is logged in. The unit
+is `deployment/wlk-print-agent.service` in the repository root:
 
 ```sh
+mkdir -p ~/.config/systemd/user
+cp ../deployment/wlk-print-agent.service ~/.config/systemd/user/
+# adjust the paths in the unit if the checkout is not ~/wlkclient
 systemctl --user daemon-reload
 systemctl --user enable --now wlk-print-agent.service
 ```

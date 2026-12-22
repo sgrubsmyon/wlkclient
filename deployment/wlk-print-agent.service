@@ -1,0 +1,21 @@
+# Run the print agent as a systemd user service on each POS PC:
+#
+#   mkdir -p ~/.config/systemd/user
+#   cp deployment/wlk-print-agent.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now wlk-print-agent.service
+#
+# Adjust the path if the checkout is not ~/wlkclient. See print-agent/README.md.
+
+[Unit]
+Description=Weltladenkasse print agent
+
+[Service]
+Type=simple
+WorkingDirectory=%h/wlkclient/print-agent
+ExecStart=/usr/bin/python3 %h/wlkclient/print-agent/print_agent.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
