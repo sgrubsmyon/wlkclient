@@ -130,7 +130,7 @@
 	const zahlungsart = $derived(ecZahlung ? 'karte' : 'bar');
 	const kundeGibtWert = $derived(parseDecimal(kundeGibt));
 	const abschlussMoeglich = $derived(
-		store.staged && !store.isEmpty && (ecZahlung || kundeGibtWert != null)
+		store.staged && store.displayPositionen.length > 0 && (ecZahlung || kundeGibtWert != null)
 	);
 
 	// On small screens the rarely used sections start collapsed and move above
@@ -826,7 +826,12 @@
 				<div class="kassieren-status">
 					<strong>Zwischensumme: {euro(store.summen?.zwischensumme)}</strong>
 					<span>Artikel: {anzahlArtikel}</span>
-					<button type="button" class="zur-zahlung" disabled={store.isEmpty} onclick={zurZahlung}>
+					<button
+						type="button"
+						class="zur-zahlung"
+						disabled={!store.displayPositionen.length}
+						onclick={zurZahlung}
+					>
 						<CreditCard size={20} /> Zur Zahlung
 					</button>
 				</div>
