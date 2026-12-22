@@ -99,7 +99,9 @@
 	let preisEingabe = $state('');
 	let anzahlungModal = $state<'neu' | 'aufloesen' | null>(null);
 	let anzahlungEingabe = $state('');
-	let offeneAnzahlungen = $state<{ nr: number; datum: string; betrag: number }[]>([]);
+	let offeneAnzahlungen = $state<
+		{ anzahlung_id: number; nr: number; datum: string; betrag: number }[]
+	>([]);
 	let anzahlungLaden = $state(false);
 	let ecZahlung = $state(false);
 	let kundeGibt = $state('');
@@ -304,7 +306,9 @@
 		error = null;
 		try {
 			const offen =
-				await api<{ anzahlung_in_beleg_nr: number; datum: string }[]>('anzahlung/offen');
+				await api<{ anzahlung_id: number; anzahlung_in_beleg_nr: number; datum: string }[]>(
+					'anzahlung/offen'
+				);
 			offeneAnzahlungen = await Promise.all(
 				offen.map(async (eintrag) => {
 					const verkauf = await api<{ verkauf_details?: { ges_preis: number }[] }>(
@@ -314,7 +318,12 @@
 						(summe, detail) => summe + detail.ges_preis,
 						0
 					);
-					return { nr: eintrag.anzahlung_in_beleg_nr, datum: eintrag.datum, betrag };
+					return {
+						anzahlung_id: eintrag.anzahlung_id,
+						nr: eintrag.anzahlung_in_beleg_nr,
+						datum: eintrag.datum,
+						betrag
+					};
 				})
 			);
 		} catch (caught) {
@@ -889,7 +898,7 @@
 		<p class="hint">Es gibt keine offenen Anzahlungen.</p>
 	{:else}
 		<ul class="anzahlung-liste">
-			{#each offeneAnzahlungen as eintrag (eintrag.nr)}
+			{#each offeneAnzahlungen as eintrag (eintrag.anzahlung_id)}
 				<li>
 					<button type="button" onclick={() => anzahlungAufloesen(eintrag.nr)}>
 						<span>Beleg Nr. {eintrag.nr}</span>
