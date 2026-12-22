@@ -21,24 +21,21 @@
 
 	type Entry = { href: string; label: string; icon: Component<{ size?: number }>; admin?: boolean };
 
-	// Order and labels follow the implementation plan; pages are added as they are built.
-	const entries: (Entry | 'theme' | 'logout')[] = [
+	// Sidebar order: theme, profile, logout, day-to-day pages, admin pages.
+	const entries: (Entry | 'logout')[] = [
 		'logout',
+		{ href: '/kassieren', label: 'Kassieren', icon: Euro },
+		{ href: '/verkaeufe', label: 'Verkäufe', icon: TableOfContents },
+		{ href: '/abrechnungen', label: 'Abrechnungen', icon: Grid3x3 },
+		{ href: '/kassenstand', label: 'Kassenstand', icon: ScrollText },
+		{ href: '/bestellen', label: 'Bestellen', icon: Package },
 		{ href: '/benutzer', label: 'Benutzer', icon: Users, admin: true },
 		{ href: '/terminaldaten', label: 'Terminaldaten', icon: Computer, admin: true },
-		'theme',
-		{ href: '/kassieren', label: 'Kassieren', icon: Euro },
-		{ href: '/bestellen', label: 'Bestellen', icon: Package },
-		{ href: '/verkaeufe', label: 'Verkäufe', icon: TableOfContents },
-		{ href: '/kassenstand', label: 'Kassenstand', icon: ScrollText },
-		{ href: '/abrechnungen', label: 'Abrechnungen', icon: Grid3x3 },
 		{ href: '/tse/status', label: 'TSE', icon: CardSim }
 	];
 
 	const visible = $derived(
-		entries.filter(
-			(entry) => entry === 'theme' || entry === 'logout' || !entry.admin || user.role === 'admin'
-		)
+		entries.filter((entry) => entry === 'logout' || !entry.admin || user.role === 'admin')
 	);
 
 	const initial = $derived(Array.from(user.username)[0]?.toUpperCase() ?? '?');
@@ -110,18 +107,18 @@
 		{#if collapsed}<ChevronRight size={24} />{:else}<ChevronLeft size={24} />{/if}
 	</button>
 
+	<button type="button" title="Theme wechseln" onclick={toggleTheme}>
+		{#if dark}<Sun size={24} />{:else}<Moon size={24} />{/if}
+		<span class="label">{dark ? 'Hell' : 'Dunkel'}</span>
+	</button>
+
 	<a class="profile" href={resolve('/me')} title={`Eingeloggt als ${user.username}`}>
 		<span class="avatar" style:background-color={color}>{initial}</span>
 		<span class="label username">{user.username}</span>
 	</a>
 
 	{#each visible as entry, index (index)}
-		{#if entry === 'theme'}
-			<button type="button" title="Theme wechseln" onclick={toggleTheme}>
-				{#if dark}<Sun size={24} />{:else}<Moon size={24} />{/if}
-				<span class="label">{dark ? 'Hell' : 'Dunkel'}</span>
-			</button>
-		{:else if entry === 'logout'}
+		{#if entry === 'logout'}
 			<form method="POST" action="/logout">
 				<button type="submit" title="Abmelden">
 					<LogOut size={24} />
