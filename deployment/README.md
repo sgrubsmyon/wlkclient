@@ -66,6 +66,11 @@ sudo -u wlkclient sh -c 'cd /opt/wlkclient/svelte-kit && /usr/local/bin/bun inst
 `/opt/wlkclient/svelte-kit/build`. `node_modules` must stay in place, so the
 runtime can resolve the dependencies.
 
+Vite 8 uses Rolldown's native binding. Rolldown 1.2.18 crashes with `SIGILL`
+("Illegal instruction") on x86-64 CPUs without AVX2/BMI2 (older Xeons,
+Celerons); the committed `bun.lock` pins 1.2.19, which fixes this. Keep the
+lockfile and do not downgrade Rolldown.
+
 ## 3. Configure
 
 The unit sets the environment; edit it directly or use a systemd drop-in
@@ -189,6 +194,11 @@ A rebuild is required after every change to the client code or to
   handled by the Bun server, which adds the bearer token.
 - **Service fails with `bun: No such file or directory`** — `ExecStart` does not
   match `command -v bun`; create the symlink from step 0 or edit the unit.
+- **`SIGILL` / "Illegal instruction" in
+  `rolldown-binding.linux-x64-gnu.node`** — the CPU lacks AVX2/BMI2 and
+  Rolldown is older than 1.2.19. Update the checkout and run `bun install` again
+  (the lockfile pins 1.2.19), or build on a machine with a newer CPU. The Bun
+  runtime itself is fine.
 - **Printing fails** — the print agent is not running, or its
   `allowed_origins` does not contain the public origin. `GET /health` shows the
   active mode and target.
