@@ -678,6 +678,7 @@
 					<div class="anzahlung-buttons">
 						<button
 							type="button"
+							disabled={store.isEmpty || store.depositActive}
 							onclick={() => {
 								anzahlungModal = 'neu';
 								anzahlungEingabe = '';
@@ -1378,9 +1379,14 @@
 		cursor: pointer;
 	}
 
-	.anzahlung-buttons button:hover {
+	.anzahlung-buttons button:hover:not(:disabled) {
 		background-color: var(--primary);
 		color: #000;
+	}
+
+	.anzahlung-buttons button:disabled {
+		opacity: 0.4;
+		cursor: default;
 	}
 
 	.anzahlung-info {
