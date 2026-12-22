@@ -159,7 +159,7 @@ export class WarenkorbStore {
 	}
 
 	async refresh(kundeGibt: number | null = null) {
-		if (this.isEmpty) {
+		if (!this.displayPositionen.length) {
 			this.summen = null;
 			return;
 		}

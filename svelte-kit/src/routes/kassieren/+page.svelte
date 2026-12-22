@@ -168,6 +168,12 @@
 		return zeilen;
 	});
 
+	// Rows of the real cart; deposit rows only exist in the display preview.
+	const eigeneRefs = $derived(new Set(store.positionen.map((row) => row.ref)));
+	const anzahlArtikel = $derived(
+		store.displayPositionen.filter((row) => !row.parent_ref && row.kind !== 'beleg_rabatt').length
+	);
+
 	// Positionsnummern der Warenkorbzeilen; Unterzeilen (Pfand, Rabatt) bleiben leer.
 	const nummern = $derived.by(() => {
 		const map: Record<string, number> = {};
@@ -400,7 +406,7 @@
 	}
 
 	async function zurZahlung() {
-		if (store.isEmpty) {
+		if (!store.displayPositionen.length) {
 			error = 'Der Warenkorb ist leer.';
 			return;
 		}
@@ -788,14 +794,15 @@
 					</button>
 				</div>
 				<div class="positionen" bind:this={positionenEl}>
-					{#if store.isEmpty}
+					{#if !store.displayPositionen.length}
 						<p class="leer">Der Warenkorb ist leer.</p>
 					{/if}
-					{#each store.positionen as position (position.ref)}
+					{#each store.displayPositionen as position (position.ref)}
 						<KassierArtikel
 							{position}
 							nummer={nummern[position.ref] ?? null}
 							selected={store.isSelected(position.ref)}
+							readonly={!eigeneRefs.has(position.ref)}
 							onselect={() => {
 								if (position.kind === 'artikel') store.toggleSelected(position.ref);
 							}}
@@ -818,7 +825,7 @@
 			{#if !store.staged}
 				<div class="kassieren-status">
 					<strong>Zwischensumme: {euro(store.summen?.zwischensumme)}</strong>
-					<span>Artikel: {store.sources.length}</span>
+					<span>Artikel: {anzahlArtikel}</span>
 					<button type="button" class="zur-zahlung" disabled={store.isEmpty} onclick={zurZahlung}>
 						<CreditCard size={20} /> Zur Zahlung
 					</button>
