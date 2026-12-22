@@ -118,14 +118,14 @@
 		input?.focus();
 	}
 
-	function onEnter() {
+	async function onEnter() {
 		if (items.length && active >= 0) {
 			void select(items[active]);
-		} else if (items.length === 1) {
-			void select(items[0]);
-		} else {
-			void searchNow();
+			return;
 		}
+		await searchNow();
+		// Barcode scanner: an unambiguous hit goes straight into the cart.
+		if (trigger === 'enter' && items.length === 1) void select(items[0]);
 	}
 
 	function onKeydown(event: KeyboardEvent) {
