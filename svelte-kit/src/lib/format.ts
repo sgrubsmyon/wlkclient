@@ -1,9 +1,19 @@
 const euroFormat = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
 const numberFormat = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
+const datumFormat = new Intl.DateTimeFormat('de-DE', {
+	day: '2-digit',
+	month: '2-digit',
+	year: 'numeric'
+});
 
 /** Parse a DB timestamp: strings without offset are UTC (the DB's zone). */
 export function parseTimestamp(value: string): Date {
 	return new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(value) ? value : `${value.replace(' ', 'T')}Z`);
+}
+
+/** DD.MM.YYYY, e.g. 01.12.2026. */
+export function datum(value: string) {
+	return datumFormat.format(parseTimestamp(value));
 }
 
 export function euro(value: number | null | undefined) {

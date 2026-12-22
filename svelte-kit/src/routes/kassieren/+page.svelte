@@ -28,7 +28,7 @@
 	import { api } from '#lib/api.js';
 	import { matchesShortcut } from '#lib/shortcut.js';
 	import { transaktionFertig, zeigeArtikel, zeigeKundeGibt, zeigeZuZahlen } from '#lib/display.js';
-	import { euro, parseDecimal, vatSeverity } from '#lib/format.js';
+	import { datum, euro, parseDecimal, vatSeverity } from '#lib/format.js';
 	import { printReceipt } from '#lib/print.js';
 	import { thumbnailSize } from '#lib/theme.js';
 	import config from '#lib/config.json';
@@ -977,7 +977,7 @@
 							onclick={() => void waehleAnzahlung(eintrag)}
 						>
 							<span>Beleg Nr. {eintrag.nr}</span>
-							<span>{new Date(eintrag.datum).toLocaleDateString('de-DE')}</span>
+							<span>{datum(eintrag.datum)}</span>
 							<span>{euro(eintrag.betrag)}</span>
 						</button>
 					</li>
