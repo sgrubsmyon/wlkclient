@@ -6,11 +6,13 @@
 		open,
 		title,
 		onclose,
+		wide = false,
 		children
 	}: {
 		open: boolean;
 		title: string;
 		onclose: () => void;
+		wide?: boolean;
 		children: Snippet;
 	} = $props();
 
@@ -35,7 +37,7 @@
 			if (event.key === 'Escape') onclose();
 		}}
 	>
-		<div class="dialog" role="dialog" aria-modal="true" aria-label={title}>
+		<div class="dialog" class:wide role="dialog" aria-modal="true" aria-label={title}>
 			<header>
 				<h2>{title}</h2>
 				<button type="button" title="Schließen" onclick={onclose}><X size={20} /></button>
@@ -66,6 +68,10 @@
 		background-color: var(--surface);
 		color: var(--text);
 		box-shadow: 0 10px 40px rgb(0 0 0 / 0.4);
+	}
+
+	.dialog.wide {
+		max-width: min(70rem, 95vw);
 	}
 
 	header {

@@ -102,6 +102,17 @@
 	let offeneAnzahlungen = $state<
 		{ anzahlung_id: number; nr: number; datum: string; betrag: number }[]
 	>([]);
+	let anzahlungAuswahl = $state<{
+		nr: number;
+		positionen: {
+			artikel_name: string;
+			stueckzahl: number;
+			einzelpreis: number;
+			ges_preis: number;
+		}[];
+		summe: number;
+	} | null>(null);
+	let anzahlungAuswahlLaden = $state(false);
 	let anzahlungLaden = $state(false);
 	let ecZahlung = $state(false);
 	let kundeGibt = $state('');
@@ -334,13 +345,58 @@
 	}
 
 	async function anzahlungAufloesen(nr: number) {
-		anzahlungModal = null;
+		closeAnzahlungModal();
 		await run(() => store.previewAnzahlung(null, nr));
+	}
+
+	/** Cart of one open deposit: the booked sale with its original prices. */
+	async function waehleAnzahlung(eintrag: { anzahlung_id: number; nr: number }) {
+		anzahlungAuswahlLaden = true;
+		error = null;
+		try {
+			const [verkauf, original] = await Promise.all([
+				api<{
+					verkauf_details?: {
+						vd_id: number;
+						artikel_name: string;
+						artikel_nr: string;
+						stueckzahl: number;
+						ges_preis: number;
+					}[];
+				}>(`verkauf/${eintrag.nr}`),
+				api<{ vd_id: number; ges_preis: number }[]>(`anzahlung/${eintrag.anzahlung_id}/details`)
+			]);
+			// The booking zeroes the article rows and adds ANZAHLUNG lines; their
+			// original prices live in anzahlung_details.
+			const originalPreise = new Map(original.map((row) => [row.vd_id, row.ges_preis]));
+			const positionen = (verkauf.verkauf_details ?? [])
+				.filter((row) => row.artikel_nr !== 'ANZAHLUNG' && row.artikel_nr !== 'ANZAHLAUFLOES')
+				.map((row) => {
+					const stueckzahl = row.stueckzahl || 1;
+					const gesPreis = originalPreise.get(row.vd_id) ?? row.ges_preis;
+					return {
+						artikel_name: row.artikel_name,
+						stueckzahl,
+						einzelpreis: gesPreis / stueckzahl,
+						ges_preis: gesPreis
+					};
+				});
+			anzahlungAuswahl = {
+				nr: eintrag.nr,
+				positionen,
+				summe: positionen.reduce((summe, position) => summe + position.ges_preis, 0)
+			};
+		} catch (caught) {
+			error = caught instanceof Error ? caught.message : String(caught);
+		} finally {
+			anzahlungAuswahlLaden = false;
+		}
 	}
 
 	function closeAnzahlungModal() {
 		anzahlungModal = null;
 		anzahlungEingabe = '';
+		anzahlungAuswahl = null;
 	}
 
 	async function zurZahlung() {
@@ -699,6 +755,7 @@
 							type="button"
 							onclick={() => {
 								anzahlungModal = 'aufloesen';
+								anzahlungAuswahl = null;
 								offeneAnzahlungen = [];
 								void openAnzahlungenLaden();
 							}}
@@ -890,25 +947,63 @@
 <Modal
 	open={anzahlungModal === 'aufloesen'}
 	title="Anzahlung auflösen"
-	onclose={() => (anzahlungModal = null)}
+	wide
+	onclose={closeAnzahlungModal}
 >
 	{#if anzahlungLaden}
 		<p class="hint">Lade offene Anzahlungen…</p>
 	{:else if !offeneAnzahlungen.length}
 		<p class="hint">Es gibt keine offenen Anzahlungen.</p>
 	{:else}
-		<ul class="anzahlung-liste">
-			{#each offeneAnzahlungen as eintrag (eintrag.anzahlung_id)}
-				<li>
-					<button type="button" onclick={() => anzahlungAufloesen(eintrag.nr)}>
-						<span>Beleg Nr. {eintrag.nr}</span>
-						<span>{new Date(eintrag.datum).toLocaleDateString('de-DE')}</span>
-						<span>{euro(eintrag.betrag)}</span>
-					</button>
-				</li>
-			{/each}
-		</ul>
+		<div class="anzahlung-auswahl">
+			<ul class="anzahlung-liste">
+				{#each offeneAnzahlungen as eintrag (eintrag.anzahlung_id)}
+					<li>
+						<button
+							type="button"
+							class:aktiv={anzahlungAuswahl?.nr === eintrag.nr}
+							onclick={() => void waehleAnzahlung(eintrag)}
+						>
+							<span>Beleg Nr. {eintrag.nr}</span>
+							<span>{new Date(eintrag.datum).toLocaleDateString('de-DE')}</span>
+							<span>{euro(eintrag.betrag)}</span>
+						</button>
+					</li>
+				{/each}
+			</ul>
+			<div class="anzahlung-warenkorb">
+				{#if anzahlungAuswahlLaden}
+					<p class="hint">Lade Artikel…</p>
+				{:else if !anzahlungAuswahl}
+					<p class="hint">Anzahlung auswählen, um den Warenkorb zu sehen.</p>
+				{:else}
+					<h3>Artikel der Anzahlung Nr. {anzahlungAuswahl.nr}</h3>
+					<ul>
+						{#each anzahlungAuswahl.positionen as position, index (index)}
+							<li>
+								<span>{position.artikel_name}</span>
+								<span>{position.stueckzahl} ×</span>
+								<span>{euro(position.einzelpreis)}</span>
+								<span>{euro(position.ges_preis)}</span>
+							</li>
+						{/each}
+					</ul>
+					<strong class="summe">Summe: {euro(anzahlungAuswahl.summe)}</strong>
+				{/if}
+			</div>
+		</div>
 	{/if}
+	<div class="modal-actions">
+		<button type="button" class="secondary" onclick={closeAnzahlungModal}>Abbrechen</button>
+		<button
+			type="button"
+			class="primary"
+			disabled={!anzahlungAuswahl}
+			onclick={() => anzahlungAuswahl && anzahlungAufloesen(anzahlungAuswahl.nr)}
+		>
+			OK
+		</button>
+	</div>
 </Modal>
 
 <Modal open={gutscheinModal} title="Gutschein einlösen" onclose={() => (gutscheinModal = false)}>
@@ -1419,10 +1514,48 @@
 		cursor: pointer;
 	}
 
+	.anzahlung-auswahl {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem;
+		margin-top: 0.75rem;
+	}
+
 	.anzahlung-liste {
-		margin: 0.75rem 0 0;
+		flex: 1 1 18rem;
+		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+
+	.anzahlung-warenkorb {
+		flex: 1 1 20rem;
+	}
+
+	.anzahlung-warenkorb h3 {
+		margin: 0 0 0.5rem;
+		font-size: 1rem;
+	}
+
+	.anzahlung-warenkorb ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.anzahlung-warenkorb li {
+		display: grid;
+		grid-template-columns: 1fr auto auto auto;
+		gap: 0.5rem;
+		padding: 0.25rem 0;
+		border-bottom: 1px solid var(--border);
+		font-size: 0.9rem;
+	}
+
+	.anzahlung-warenkorb .summe {
+		display: block;
+		margin-top: 0.5rem;
+		text-align: right;
 	}
 
 	.anzahlung-liste button {
@@ -1443,6 +1576,11 @@
 	.anzahlung-liste button:hover {
 		background-color: var(--primary);
 		color: #000;
+	}
+
+	.anzahlung-liste button.aktiv {
+		background-color: var(--selection);
+		color: #fff;
 	}
 
 	.zur-zahlung {
@@ -1614,6 +1752,11 @@
 	.modal-actions .primary {
 		background-color: var(--green);
 		color: #000;
+	}
+
+	.modal-actions .primary:disabled {
+		opacity: 0.4;
+		cursor: default;
 	}
 
 	.modal-actions .secondary {
