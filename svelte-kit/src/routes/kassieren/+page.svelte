@@ -26,6 +26,7 @@
 	import Thumbnail from '#lib/Thumbnail.svelte';
 	import Toast from '#lib/Toast.svelte';
 	import { api } from '#lib/api.js';
+	import { matchesShortcut } from '#lib/shortcut.js';
 	import { transaktionFertig, zeigeArtikel, zeigeKundeGibt, zeigeZuZahlen } from '#lib/display.js';
 	import { euro, parseDecimal, vatSeverity } from '#lib/format.js';
 	import { printReceipt } from '#lib/print.js';
@@ -75,18 +76,6 @@
 		leergut: () => (modus = 'leergut'),
 		rueckgabe: () => (modus = 'rueckgabe')
 	};
-
-	function matchesShortcut(event: KeyboardEvent, shortcut: string) {
-		const parts = shortcut.toLowerCase().split('+');
-		const key = parts.pop();
-		return (
-			event.ctrlKey === parts.includes('ctrl') &&
-			!event.altKey &&
-			!event.shiftKey &&
-			!event.metaKey &&
-			event.key.toLowerCase() === key
-		);
-	}
 
 	function onShortcut(event: KeyboardEvent) {
 		// Modals own the keyboard while they are open.

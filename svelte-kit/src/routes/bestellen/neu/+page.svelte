@@ -22,6 +22,7 @@
 		type BestellTyp
 	} from '#lib/bestellung.svelte.js';
 	import { api } from '#lib/api.js';
+	import { matchesShortcut } from '#lib/shortcut.js';
 	import { euro } from '#lib/format.js';
 	import { thumbnailSize } from '#lib/theme.js';
 	import config from '#lib/config.json';
@@ -160,6 +161,13 @@
 		zeigeInfo(`Bestellung wird jetzt als Typ ${neuerTyp} geführt.`);
 	}
 
+	function onShortcut(event: KeyboardEvent) {
+		if (typModal) return;
+		if (!config.shortcuts.barcode.some((kuerzel) => matchesShortcut(event, kuerzel))) return;
+		event.preventDefault();
+		barcodeFeld?.focus();
+	}
+
 	async function speichern() {
 		error = null;
 		if (!store.positionen.length) {
@@ -180,6 +188,8 @@
 		letzteAnzahl = anzahl;
 	});
 </script>
+
+<svelte:window onkeydown={onShortcut} />
 
 <main>
 	{#if error}
