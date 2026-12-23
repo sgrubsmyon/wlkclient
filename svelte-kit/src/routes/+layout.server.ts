@@ -60,5 +60,10 @@ export async function load({ url, cookies, fetch, locals }) {
 		// keep the inaccessible default
 	}
 
-	return { user, tse, terminal: locals.terminal };
+	return {
+		user,
+		tse,
+		terminal: locals.terminal,
+		sidebarCollapsed: cookies.get('sidebar') === 'collapsed'
+	};
 }

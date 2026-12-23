@@ -15,9 +15,16 @@
 	import TableOfContents from '@lucide/svelte/icons/table-of-contents';
 	import Users from '@lucide/svelte/icons/users';
 	import type { Component } from 'svelte';
+	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
 
-	let { user }: { user: NonNullable<App.Locals['user']> } = $props();
+	let {
+		user,
+		collapsed: initialCollapsed = false
+	}: {
+		user: NonNullable<App.Locals['user']>;
+		collapsed?: boolean;
+	} = $props();
 
 	type Entry = { href: string; label: string; icon: Component<{ size?: number }>; admin?: boolean };
 
@@ -41,36 +48,18 @@
 	const initial = $derived(Array.from(user.username)[0]?.toUpperCase() ?? '?');
 	const color = $derived(avatarColor(user.username));
 	let dark = $state(false);
-	let collapsed = $state(false);
-	let nav: HTMLElement | undefined = $state();
+	// The stored state comes from the server (cookie); a click overrides it.
+	let collapsedOverride = $state<boolean | null>(null);
+	const collapsed = $derived(collapsedOverride ?? initialCollapsed);
 
-	$effect(() => {
-		try {
-			collapsed = localStorage.getItem('sidebar') === 'collapsed';
-		} catch {
-			// keep the expanded default
-		}
+	onMount(() => {
 		dark = document.body.dataset.theme === 'dark';
 	});
 
-	// Keep the content offset in sync with the real (content-sized) sidebar width.
-	$effect(() => {
-		if (!nav) return;
-		const update = () =>
-			document.documentElement.style.setProperty('--sidebar-width', `${nav!.offsetWidth}px`);
-		update();
-		const observer = new ResizeObserver(update);
-		observer.observe(nav);
-		return () => observer.disconnect();
-	});
-
 	function toggleCollapsed() {
-		collapsed = !collapsed;
-		try {
-			localStorage.setItem('sidebar', collapsed ? 'collapsed' : 'expanded');
-		} catch {
-			// ignore unavailable storage
-		}
+		collapsedOverride = !collapsed;
+		// The cookie lets the server render the sidebar in the stored state.
+		document.cookie = `sidebar=${collapsed ? 'collapsed' : 'expanded'}; path=/; max-age=31536000; samesite=lax`;
 	}
 
 	function avatarColor(name: string) {
@@ -97,7 +86,7 @@
 	}
 </script>
 
-<nav class:collapsed bind:this={nav}>
+<nav class:collapsed>
 	<button
 		type="button"
 		class="toggle"
@@ -142,9 +131,11 @@
 
 <style>
 	nav {
-		position: fixed;
-		inset: 0 auto 0 0;
+		position: sticky;
+		top: 0;
 		z-index: 100;
+		flex: none;
+		height: 100vh;
 		width: max-content;
 		max-width: 220px;
 		display: flex;
@@ -176,6 +167,7 @@
 	@media (max-width: 800px) {
 		nav,
 		nav.collapsed {
+			position: fixed;
 			inset: auto 0 0 0;
 			box-sizing: border-box;
 			width: 100%;
