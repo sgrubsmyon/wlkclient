@@ -1535,13 +1535,18 @@
 
 	.anzahlung-liste {
 		flex: 1 1 18rem;
+		max-height: 60vh;
+		overflow-y: auto;
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 
 	.anzahlung-warenkorb {
+		display: flex;
 		flex: 1 1 20rem;
+		flex-direction: column;
+		max-height: 60vh;
 	}
 
 	.anzahlung-warenkorb h3 {
@@ -1550,6 +1555,9 @@
 	}
 
 	.anzahlung-warenkorb ul {
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
 		margin: 0;
 		padding: 0;
 		list-style: none;
