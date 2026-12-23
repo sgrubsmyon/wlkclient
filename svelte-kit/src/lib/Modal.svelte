@@ -71,7 +71,9 @@
 	}
 
 	.dialog.wide {
-		max-width: min(70rem, 95vw);
+		box-sizing: border-box;
+		width: min(70rem, 95vw);
+		max-width: none;
 	}
 
 	header {
