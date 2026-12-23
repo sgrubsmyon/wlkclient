@@ -53,11 +53,13 @@
 		let lastArticle: string | null = null;
 		return (details?.verkauf_details ?? []).map((row) => {
 			const position = toPosition(row);
-			const childKind = ['pfand', 'rabatt', 'preisanpassung'].includes(position.kind);
-			if (childKind && lastArticle) {
+			// The stored position number marks sub-lines (Pfand, Rabatt); a
+			// Leergut return uses the Pfand article but keeps its own number.
+			const child = row.position == null && position.kind !== 'beleg_rabatt';
+			if (child && lastArticle) {
 				position.parent_ref = lastArticle;
 			}
-			if (!childKind && position.kind === 'artikel') {
+			if (!child && position.kind === 'artikel') {
 				lastArticle = position.ref;
 			}
 			return position;
@@ -68,12 +70,11 @@
 		(details?.verkauf_details ?? []).reduce((total, row) => total + Number(row.ges_preis), 0)
 	);
 
-	// Positionsnummern der Belegzeilen; Unterzeilen (Pfand, Rabatt) bleiben leer.
+	// Positionsnummern kommen aus der DB; Unterzeilen (Pfand, Rabatt) haben keine.
 	const nummern = $derived.by(() => {
 		const map: Record<string, number> = {};
-		let nummer = 0;
-		for (const row of positionen) {
-			if (!row.parent_ref && row.kind !== 'beleg_rabatt') map[row.ref] = ++nummer;
+		for (const row of details?.verkauf_details ?? []) {
+			if (row.position != null) map[`vd-${row.vd_id}`] = row.position;
 		}
 		return map;
 	});
