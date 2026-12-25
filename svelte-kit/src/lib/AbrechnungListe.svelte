@@ -89,6 +89,8 @@
 	let exportAuftrag = $state<string | null>(null);
 	let exportHinweis = $state<string | null>(null);
 	let resetOffen = $state(false);
+	/** Settlement just created: its ODS is offered for printing once the reset dialog is done. */
+	let druckAuftragId = $state<number | null>(null);
 	let vorschlag = $state<KassenstandVorschlag | null>(null);
 	let neuerKassenstand = $state('');
 	let resetBusy = $state(false);
@@ -478,10 +480,11 @@
 				'kassenstand/zuruecksetzen/vorschau',
 				{ method: 'POST', body: JSON.stringify(details) }
 			);
-			await api('abrechnung/tag/', {
+			const abrechnung = await api<AbrechnungTag>('abrechnung/tag/', {
 				method: 'POST',
 				body: JSON.stringify({ zaehlprotokoll: { kommentar, details } })
 			});
+			druckAuftragId = abrechnung.id;
 			zaehlenOffen = false;
 			meldung = 'Tagesabrechnung gespeichert.';
 			seite = 1;
@@ -517,11 +520,33 @@
 			resetOffen = false;
 			meldung = `Kassenstand auf ${euro(wert)} gesetzt.`;
 			await ladeVorschau();
+			void abrechnungDrucken();
 		} catch (caught) {
 			resetError = caught instanceof Error ? caught.message : String(caught);
 		} finally {
 			resetBusy = false;
 		}
+	}
+
+	/** Offer the new settlement's ODS for printing, like the Java POS export. */
+	async function abrechnungDrucken() {
+		const id = druckAuftragId;
+		if (id == null) return;
+		druckAuftragId = null;
+		exportAuftrag = 'Tagesabrechnung';
+		try {
+			await downloadExport(`export/abrechnung/tag/${id}/ods`);
+			exportHinweis = 'Tagesabrechnung zum Drucken heruntergeladen.';
+		} catch (caught) {
+			error = caught instanceof Error ? caught.message : String(caught);
+		} finally {
+			exportAuftrag = null;
+		}
+	}
+
+	function resetSchliessen() {
+		resetOffen = false;
+		void abrechnungDrucken();
 	}
 
 	onMount(() => {
@@ -707,7 +732,7 @@
 	</div>
 </Modal>
 
-<Modal open={resetOffen} title="Kassenstand zurücksetzen" onclose={() => (resetOffen = false)}>
+<Modal open={resetOffen} title="Kassenstand zurücksetzen" onclose={resetSchliessen}>
 	{#if resetError}
 		<Alert severity="error">{resetError}</Alert>
 	{/if}
@@ -755,7 +780,7 @@
 		<input type="text" inputmode="decimal" bind:value={neuerKassenstand} />
 	</label>
 	<div class="modal-actions">
-		<button type="button" class="secondary" onclick={() => (resetOffen = false)}>Abbrechen</button>
+		<button type="button" class="secondary" onclick={resetSchliessen}>Abbrechen</button>
 		<button type="button" class="primary" disabled={resetBusy} onclick={kassenstandSpeichern}>
 			Speichern
 		</button>
