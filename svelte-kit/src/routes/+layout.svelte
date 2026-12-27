@@ -1,6 +1,8 @@
 <script lang="ts">
 	import Alert from '#lib/Alert.svelte';
 	import Sidebar from '#lib/Sidebar.svelte';
+	import Toast from '#lib/Toast.svelte';
+	import { onDestroy } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { api } from '#lib/api.js';
@@ -24,10 +26,18 @@
 		void api('auth/me', { method: 'PATCH', body: JSON.stringify(patch) }).catch(() => {});
 	}
 
+	let fontInfo = $state<string | null>(null);
+	let fontInfoTimer: ReturnType<typeof setTimeout> | undefined;
+
 	function setFontscale(value: number) {
 		fontscaleOverride = Math.round(Math.min(2, Math.max(0.8, value)) * 10) / 10;
 		savePrefs({ fontscale: fontscaleOverride });
+		fontInfo = `Schriftgröße: ${Math.round(fontscaleOverride * 100)} %`;
+		clearTimeout(fontInfoTimer);
+		fontInfoTimer = setTimeout(() => (fontInfo = null), 10000);
 	}
+
+	onDestroy(() => clearTimeout(fontInfoTimer));
 
 	function setCollapsed(value: boolean) {
 		collapsedOverride = value;
@@ -200,6 +210,9 @@
 
 			{@render children()}
 		</div>
+		{#if fontInfo}
+			<Toast onclose={() => (fontInfo = null)}>{fontInfo}</Toast>
+		{/if}
 	</div>
 {/if}
 
