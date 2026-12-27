@@ -63,7 +63,6 @@ export async function load({ url, cookies, fetch, locals }) {
 	return {
 		user,
 		tse,
-		terminal: locals.terminal,
-		sidebarCollapsed: cookies.get('sidebar') === 'collapsed'
+		terminal: locals.terminal
 	};
 }

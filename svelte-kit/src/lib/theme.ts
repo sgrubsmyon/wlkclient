@@ -21,3 +21,8 @@ export function themeCss() {
 		`:root { ${alerts} }`
 	].join('\n');
 }
+
+/** Scales every rem-based font size with the user's accessibility factor. */
+export function fontScaleCss(scale: number) {
+	return `:root { font-size: calc(100% * ${scale}); }`;
+}

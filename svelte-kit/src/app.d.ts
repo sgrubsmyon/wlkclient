@@ -22,6 +22,8 @@ declare global {
 				active: boolean;
 				full_name?: string | null;
 				pref_theme?: string | null;
+				fontscale?: number;
+				sidebar_collapsed?: boolean;
 			};
 			/** This browser's device token (also sent to the API as `X-Terminal-Token`). */
 			terminalToken: string;

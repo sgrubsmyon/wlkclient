@@ -6,11 +6,33 @@
 	import { api } from '#lib/api.js';
 	import { willkommen } from '#lib/display.js';
 	import { printReceipt } from '#lib/print.js';
-	import { themeCss } from '#lib/theme.js';
+	import { fontScaleCss, themeCss } from '#lib/theme.js';
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
+
+	// Accessibility settings of the logged-in user; a click overrides the stored
+	// value until the server answers with the next load.
+	let fontscaleOverride = $state<number | null>(null);
+	let collapsedOverride = $state<boolean | null>(null);
+	const fontscale = $derived(fontscaleOverride ?? data.user?.fontscale ?? 1);
+	const collapsed = $derived(collapsedOverride ?? data.user?.sidebar_collapsed ?? false);
+
+	/** Preferences live on the user row, so they survive a logout. */
+	function savePrefs(patch: { fontscale?: number; sidebar_collapsed?: boolean }) {
+		void api('auth/me', { method: 'PATCH', body: JSON.stringify(patch) }).catch(() => {});
+	}
+
+	function setFontscale(value: number) {
+		fontscaleOverride = Math.round(Math.min(2, Math.max(0.8, value)) * 10) / 10;
+		savePrefs({ fontscale: fontscaleOverride });
+	}
+
+	function setCollapsed(value: boolean) {
+		collapsedOverride = value;
+		savePrefs({ sidebar_collapsed: value });
+	}
 
 	const LCS_NAMES: Record<number, string> = {
 		0: 'unbekannt',
@@ -65,6 +87,7 @@
 <svelte:head>
 	<link rel="icon" href={favicon} />
 	<svelte:element this={"style"}>{themeCss()}</svelte:element>
+	<svelte:element this={"style"}>{fontScaleCss(fontscale)}</svelte:element>
 </svelte:head>
 
 {#if data.user && !data.terminal && data.user.role !== 'admin'}
@@ -82,7 +105,13 @@
 {:else}
 	<div class="shell">
 		{#if data.user}
-			<Sidebar user={data.user} collapsed={data.sidebarCollapsed} />
+			<Sidebar
+				user={data.user}
+				{collapsed}
+				{fontscale}
+				oncollapse={setCollapsed}
+				onfontscale={setFontscale}
+			/>
 		{/if}
 
 		<div

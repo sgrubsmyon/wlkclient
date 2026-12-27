@@ -14,16 +14,24 @@
 	import Sun from '@lucide/svelte/icons/sun';
 	import TableOfContents from '@lucide/svelte/icons/table-of-contents';
 	import Users from '@lucide/svelte/icons/users';
+	import ZoomIn from '@lucide/svelte/icons/zoom-in';
+	import ZoomOut from '@lucide/svelte/icons/zoom-out';
 	import type { Component } from 'svelte';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
 
 	let {
 		user,
-		collapsed: initialCollapsed = false
+		collapsed = false,
+		fontscale = 1,
+		oncollapse,
+		onfontscale
 	}: {
 		user: NonNullable<App.Locals['user']>;
 		collapsed?: boolean;
+		fontscale?: number;
+		oncollapse?: (collapsed: boolean) => void;
+		onfontscale?: (fontscale: number) => void;
 	} = $props();
 
 	type Entry = { href: string; label: string; icon: Component<{ size?: number }>; admin?: boolean };
@@ -48,18 +56,13 @@
 	const initial = $derived(Array.from(user.username)[0]?.toUpperCase() ?? '?');
 	const color = $derived(avatarColor(user.username));
 	let dark = $state(false);
-	// The stored state comes from the server (cookie); a click overrides it.
-	let collapsedOverride = $state<boolean | null>(null);
-	const collapsed = $derived(collapsedOverride ?? initialCollapsed);
 
 	onMount(() => {
 		dark = document.body.dataset.theme === 'dark';
 	});
 
 	function toggleCollapsed() {
-		collapsedOverride = !collapsed;
-		// The cookie lets the server render the sidebar in the stored state.
-		document.cookie = `sidebar=${collapsed ? 'collapsed' : 'expanded'}; path=/; max-age=31536000; samesite=lax`;
+		oncollapse?.(!collapsed);
 	}
 
 	function avatarColor(name: string) {
@@ -101,6 +104,15 @@
 		<span class="label">{dark ? 'Hell' : 'Dunkel'}</span>
 	</button>
 
+	<div class="zoom">
+		<button type="button" title="Schrift kleiner" onclick={() => onfontscale?.(fontscale - 0.1)}>
+			<ZoomOut size={24} />
+		</button>
+		<button type="button" title="Schrift größer" onclick={() => onfontscale?.(fontscale + 0.1)}>
+			<ZoomIn size={24} />
+		</button>
+	</div>
+
 	<a class="profile" href={resolve('/me')} title={`Eingeloggt als ${user.username}`}>
 		<span class="avatar" style:background-color={color}>{initial}</span>
 		<span class="label username">{user.username}</span>
@@ -137,13 +149,14 @@
 		flex: none;
 		height: 100vh;
 		width: max-content;
-		max-width: 220px;
+		max-width: 13.75rem;
 		display: flex;
 		flex-direction: column;
 		align-items: stretch;
 		gap: 5px;
 		padding: 5px;
-		overflow: hidden;
+		overflow-x: hidden;
+		overflow-y: auto;
 		background-color: var(--sidebar-bg);
 	}
 
@@ -192,8 +205,13 @@
 		nav button,
 		nav .profile,
 		nav .icon-link,
+		nav .zoom,
 		nav form {
 			flex-shrink: 0;
+		}
+
+		nav .zoom button {
+			flex: none;
 		}
 
 		nav .profile {
@@ -222,7 +240,7 @@
 		display: flex;
 		align-items: center;
 		gap: 0.6rem;
-		min-height: 50px;
+		min-height: 3.125rem;
 		padding: 0 0.8rem;
 		border: none;
 		border-radius: 20px;
@@ -254,8 +272,19 @@
 		color: var(--sidebar-fg, #ccc);
 	}
 
+	.zoom {
+		display: flex;
+		gap: 5px;
+	}
+
+	.zoom button {
+		flex: 1;
+		justify-content: center;
+		padding: 0;
+	}
+
 	.profile {
-		min-height: 50px;
+		min-height: 3.125rem;
 		padding: 0 0.8rem;
 	}
 
@@ -263,8 +292,8 @@
 		display: grid;
 		flex-shrink: 0;
 		place-items: center;
-		width: 38px;
-		height: 38px;
+		width: 2.375rem;
+		height: 2.375rem;
 		border-radius: 50%;
 		color: #fff;
 		font-size: 1.15rem;
