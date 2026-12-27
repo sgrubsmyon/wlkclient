@@ -123,12 +123,25 @@
 		return new Date(value).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
 	}
 
+	/** Column title of a day: "Mi, 23.12.2026, 10:51". */
+	function tagTitel(value: string) {
+		const zeitpunkt = parseTimestamp(value);
+		const wochentag = zeitpunkt.toLocaleDateString('de-DE', { weekday: 'short' }).slice(0, 2);
+		const datum = zeitpunkt.toLocaleDateString('de-DE', {
+			day: '2-digit',
+			month: '2-digit',
+			year: 'numeric'
+		});
+		const uhrzeit = zeitpunkt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+		return `${wochentag}, ${datum}, ${uhrzeit}`;
+	}
+
 	function spalteFuer(zeile: Zeile): Spalte {
 		if (kind === 'tag') {
 			const tag = zeile as AbrechnungTag;
 			return {
 				id: tag.id,
-				titel: zeitpunktText(tag.zeitpunkt),
+				titel: tagTitel(tag.zeitpunkt),
 				roh: [
 					String(tag.id),
 					zeitpunktText(tag.zeitpunkt),
@@ -349,8 +362,7 @@
 		// Cancelled receipts and returned articles; blue when the day has any.
 		for (const feld of ['storno', 'retouren'] as const) {
 			for (const satz of mwstSaetze) {
-				const wert = (spalte: Spalte) =>
-					spalte.mwst.find((m) => m.mwst_satz === satz)?.[feld] ?? 0;
+				const wert = (spalte: Spalte) => spalte.mwst.find((m) => m.mwst_satz === satz)?.[feld] ?? 0;
 				defs.push({
 					label: `${feld === 'storno' ? 'Storno' : 'Retouren'} (${vatLabel(satz)})`,
 					wert: (spalte) => euro(wert(spalte)),
@@ -438,7 +450,9 @@
 	const gezaehlt = $derived(
 		einheiten.reduce((summe, einheit, i) => summe + einheit * (anzahl[i] || 0), 0)
 	);
-	const soll = $derived(bearbeitenTagId == null ? (vorschau?.expected_balance ?? 0) : bearbeitenSoll);
+	const soll = $derived(
+		bearbeitenTagId == null ? (vorschau?.expected_balance ?? 0) : bearbeitenSoll
+	);
 
 	const zaehlDetails = $derived(
 		einheiten
@@ -651,11 +665,7 @@
 						{#each spalten as spalte (spalte.id ?? 'offen')}
 							<td class={zeile.zelle?.(spalte) ?? ''} class:offen={spalte.offen}>
 								{#if zeile.knopf && spalte.id != null && spalte.zaehlprotokolle.length}
-									<button
-										type="button"
-										class="primary"
-										onclick={() => zeile.knopf?.(spalte)}
-									>
+									<button type="button" class="primary" onclick={() => zeile.knopf?.(spalte)}>
 										Bearbeiten
 									</button>
 								{:else}
