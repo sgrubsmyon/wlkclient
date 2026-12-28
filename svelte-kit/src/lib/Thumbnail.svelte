@@ -3,7 +3,7 @@
 		artikelId,
 		size = 40,
 		vorschau = false,
-		version
+		version = Date.now()
 	}: {
 		artikelId: number | null | undefined;
 		size?: number;
@@ -13,11 +13,7 @@
 
 	let failed = $state(false);
 	let gross = $state<{ left: string; top: string; transform: string } | null>(null);
-	const src = $derived(
-		artikelId == null
-			? null
-			: `/api/artikel/${artikelId}/bild${version == null ? '' : `?v=${version}`}`
-	);
+	const src = $derived(artikelId == null ? null : `/api/artikel/${artikelId}/bild?v=${version}`);
 
 	$effect(() => {
 		void src;

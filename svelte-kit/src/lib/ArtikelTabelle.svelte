@@ -24,6 +24,8 @@
 	let error = $state<string | null>(null);
 	const startwerte = page.url.searchParams;
 	const zurueck = startwerte.get('zurueck');
+	// Fresh image URLs per page load, so a deleted picture cannot come from the cache.
+	const bildToken = Date.now();
 	let inaktive = $state(startwerte.get('inaktive') === '1');
 	let nurSortiment = $state(startwerte.get('sortiment') === '1');
 	let ausgewaehlt = $state<number[]>([]);
@@ -41,7 +43,7 @@
 			orderable: false,
 			className: 'bild-spalte',
 			render: (_data, _type, row: ArtikelDetail) =>
-				`<img class="artikel-bild" src="/api/artikel/${row.artikel_id}/bild" alt="" onerror="this.style.visibility='hidden'">`
+				`<img class="artikel-bild" src="/api/artikel/${row.artikel_id}/bild?v=${bildToken}" alt="" onerror="this.style.visibility='hidden'">`
 		},
 		{ data: 'artikel_id', title: 'ID', name: 'artikel_id' },
 		{ data: 'artikel_nr', title: 'Artikel-Nr.', name: 'artikel_nr' },
