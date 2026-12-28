@@ -332,6 +332,7 @@
 <style>
 	.steuerung {
 		display: flex;
+		flex-shrink: 0;
 		flex-wrap: wrap;
 		gap: 1.25rem;
 		margin-bottom: 0.75rem;
@@ -364,10 +365,12 @@
 	.tabelle {
 		flex: 1;
 		min-height: 0;
+		overflow: auto;
 	}
 
 	.fuss {
 		display: flex;
+		flex-shrink: 0;
 		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;

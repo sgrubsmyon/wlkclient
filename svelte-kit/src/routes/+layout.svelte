@@ -130,6 +130,8 @@
 			class:with-sidebar={data.user}
 			class:fit-height={page.url.pathname === '/kassieren' ||
 				page.url.pathname === '/artikel' ||
+				page.url.pathname.startsWith('/artikel/suche') ||
+				page.url.pathname.startsWith('/artikel/produktgruppe') ||
 				page.url.pathname.startsWith('/verkaeufe') ||
 				page.url.pathname.startsWith('/bestellen')}
 		>
