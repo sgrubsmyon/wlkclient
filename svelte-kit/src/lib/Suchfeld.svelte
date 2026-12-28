@@ -139,6 +139,7 @@
 		} else if (event.key === 'Escape') {
 			items = [];
 			active = -1;
+			searched = false;
 		}
 	}
 </script>
