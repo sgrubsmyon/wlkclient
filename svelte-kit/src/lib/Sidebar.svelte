@@ -19,6 +19,7 @@
 	import type { Component } from 'svelte';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
+	import { FONTSCALE_MAX, FONTSCALE_MIN } from '#lib/theme.js';
 
 	let {
 		user,
@@ -105,10 +106,20 @@
 	</button>
 
 	<div class="zoom">
-		<button type="button" title="Schrift kleiner" onclick={() => onfontscale?.(fontscale - 0.1)}>
+		<button
+			type="button"
+			title="Schrift kleiner"
+			disabled={fontscale <= FONTSCALE_MIN}
+			onclick={() => onfontscale?.(fontscale - 0.1)}
+		>
 			<ZoomOut size={24} />
 		</button>
-		<button type="button" title="Schrift größer" onclick={() => onfontscale?.(fontscale + 0.1)}>
+		<button
+			type="button"
+			title="Schrift größer"
+			disabled={fontscale >= FONTSCALE_MAX}
+			onclick={() => onfontscale?.(fontscale + 0.1)}
+		>
 			<ZoomIn size={24} />
 		</button>
 	</div>
@@ -281,6 +292,15 @@
 		flex: 1;
 		justify-content: center;
 		padding: 0;
+	}
+
+	.zoom button:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+
+	.zoom button:disabled:hover {
+		filter: none;
 	}
 
 	.profile {

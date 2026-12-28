@@ -26,3 +26,6 @@ export function themeCss() {
 export function fontScaleCss(scale: number) {
 	return `:root { font-size: calc(100% * ${scale}); }`;
 }
+
+export const FONTSCALE_MIN = 0.8;
+export const FONTSCALE_MAX = 2;

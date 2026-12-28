@@ -8,7 +8,7 @@
 	import { api } from '#lib/api.js';
 	import { willkommen } from '#lib/display.js';
 	import { printReceipt } from '#lib/print.js';
-	import { fontScaleCss, themeCss } from '#lib/theme.js';
+	import { FONTSCALE_MAX, FONTSCALE_MIN, fontScaleCss, themeCss } from '#lib/theme.js';
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
 
@@ -30,7 +30,8 @@
 	let fontInfoTimer: ReturnType<typeof setTimeout> | undefined;
 
 	function setFontscale(value: number) {
-		fontscaleOverride = Math.round(Math.min(2, Math.max(0.8, value)) * 10) / 10;
+		fontscaleOverride =
+			Math.round(Math.min(FONTSCALE_MAX, Math.max(FONTSCALE_MIN, value)) * 10) / 10;
 		savePrefs({ fontscale: fontscaleOverride });
 		fontInfo = `Schriftgröße: ${Math.round(fontscaleOverride * 100)} %`;
 		clearTimeout(fontInfoTimer);
