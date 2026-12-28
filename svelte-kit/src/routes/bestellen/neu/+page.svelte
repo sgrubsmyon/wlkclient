@@ -305,6 +305,30 @@
 					{/each}
 				</select>
 				<button type="button" onclick={openTypModal}>Typ ändern</button>
+				<label for="bestell-jahr">Jahr</label>
+				<input
+					id="bestell-jahr"
+					type="number"
+					min="2000"
+					max="2100"
+					step="1"
+					bind:value={store.jahr}
+					onchange={() =>
+						(store.jahr = Math.min(
+							2100,
+							Math.max(2000, Math.round(store.jahr) || new Date().getFullYear())
+						))}
+				/>
+				<label for="bestell-kw">KW</label>
+				<input
+					id="bestell-kw"
+					type="number"
+					min="1"
+					max="53"
+					step="1"
+					bind:value={store.kw}
+					onchange={() => (store.kw = Math.min(53, Math.max(1, Math.round(store.kw) || 1)))}
+				/>
 			</div>
 			<button
 				type="button"
@@ -510,6 +534,7 @@
 	}
 
 	.typ select,
+	.typ input,
 	.typ button,
 	.typ-form select {
 		padding: 0.3rem 0.5rem;

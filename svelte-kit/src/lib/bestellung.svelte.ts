@@ -91,6 +91,11 @@ function kalenderwoche(date: Date) {
 	return Math.ceil(((day.getTime() - start.getTime()) / 86400000 + 1) / 7);
 }
 
+/** Default delivery week like the Java POS: the following week, capped at 53. */
+function naechsteKw() {
+	return Math.min(53, kalenderwoche(new SvelteDate()) + 1);
+}
+
 function lesen(): Gespeichert {
 	try {
 		const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
@@ -138,7 +143,7 @@ export class BestellungStore {
 	/** Typ of the stored order; differs from `typ` after "Typ ändern". */
 	originalTyp = $state<BestellTyp | null>(null);
 	jahr = $state(new SvelteDate().getFullYear());
-	kw = $state(kalenderwoche(new SvelteDate()));
+	kw = $state(naechsteKw());
 	positionen = $state<BestellPosition[]>([]);
 	restored = $state(false);
 	busy = $state(false);
@@ -166,7 +171,7 @@ export class BestellungStore {
 		this.bestellNr = backup?.bestellNr ?? null;
 		this.originalTyp = backup?.bestellNr != null ? (backup.originalTyp ?? this.typ) : null;
 		this.jahr = backup?.jahr ?? new SvelteDate().getFullYear();
-		this.kw = backup?.kw ?? kalenderwoche(new SvelteDate());
+		this.kw = backup?.kw ?? naechsteKw();
 		this.positionen = (backup?.positionen ?? []).map((row) => ({ ...row }));
 	}
 
