@@ -159,6 +159,12 @@
 		markieren();
 	}
 
+	function markierungAufheben() {
+		ausgewaehlt = [];
+		letzterIndex = null;
+		markieren();
+	}
+
 	function zurueckGehen() {
 		if (!zurueck) {
 			goto(resolve('/artikel'));
@@ -315,11 +321,18 @@
 </div>
 
 <div class="fuss">
-	<span>
-		{ausgewaehlt.length
-			? `${ausgewaehlt.length} Artikel markiert`
-			: 'Artikel durch Anklicken markieren (Shift für einen Bereich)'}
-	</span>
+	<div class="auswahl-info">
+		<span>
+			{ausgewaehlt.length
+				? `${ausgewaehlt.length} Artikel markiert`
+				: 'Artikel durch Anklicken markieren (Shift für einen Bereich)'}
+		</span>
+		{#if ausgewaehlt.length}
+			<button type="button" class="zurueck" onclick={markierungAufheben}>
+				Markierung aufheben
+			</button>
+		{/if}
+	</div>
 	<button type="button" class="bearbeiten" disabled={!ausgewaehlt.length} onclick={bearbeiten}>
 		<Pencil size={18} />
 		Artikel bearbeiten
@@ -374,6 +387,13 @@
 		flex: 1;
 		min-height: 0;
 		overflow: auto;
+	}
+
+	.auswahl-info {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem;
 	}
 
 	.fuss {
