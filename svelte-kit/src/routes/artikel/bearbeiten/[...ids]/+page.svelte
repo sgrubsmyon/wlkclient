@@ -7,6 +7,7 @@
 	import Camera from '@lucide/svelte/icons/camera';
 	import Globe from '@lucide/svelte/icons/globe';
 	import ImageUp from '@lucide/svelte/icons/image-up';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import Alert from '#lib/Alert.svelte';
 	import Auswahl from '#lib/Auswahl.svelte';
 	import Thumbnail from '#lib/Thumbnail.svelte';
@@ -248,6 +249,28 @@
 		}
 	}
 
+	async function bildLoeschen() {
+		if (artikel.length !== 1) return;
+		bildBusy = true;
+		bildFehler = null;
+		meldung = null;
+		try {
+			try {
+				await api(`artikel/${artikel[0].artikel_id}/bild`, { method: 'DELETE' });
+			} catch (caught) {
+				// No picture on disk is the state the button should produce anyway.
+				if (!(caught instanceof ApiError && caught.status === 404)) throw caught;
+			}
+			// New URL, so the browser cannot show the deleted picture from its cache.
+			bildVersion += 1;
+			meldung = 'Bild gelöscht.';
+		} catch (caught) {
+			bildFehler = caught instanceof Error ? caught.message : String(caught);
+		} finally {
+			bildBusy = false;
+		}
+	}
+
 	function bildGewaehlt(event: Event) {
 		const input = event.currentTarget as HTMLInputElement;
 		const datei = input.files?.[0];
@@ -357,6 +380,15 @@
 								>
 									<Camera size={18} />
 									Bild aufnehmen
+								</button>
+								<button
+									type="button"
+									class="bild-button"
+									disabled={bildBusy}
+									onclick={bildLoeschen}
+								>
+									<Trash2 size={18} />
+									Bild löschen
 								</button>
 							</div>
 						</div>
