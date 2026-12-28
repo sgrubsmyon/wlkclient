@@ -303,7 +303,7 @@
 
 		{#if artikel.length === 1}
 			<div class="bildbereich">
-				<Thumbnail artikelId={artikel[0].artikel_id} size={300} version={bildVersion} />
+				<Thumbnail artikelId={artikel[0].artikel_id} size={300} version={bildVersion} vorschau />
 				<div class="bildaktionen">
 					<button type="button" class="bild-button" disabled={bildBusy} onclick={onlineSuchen}>
 						<Globe size={18} />
