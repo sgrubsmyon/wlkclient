@@ -7,7 +7,7 @@
 	import Camera from '@lucide/svelte/icons/camera';
 	import Globe from '@lucide/svelte/icons/globe';
 	import ImageUp from '@lucide/svelte/icons/image-up';
-	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Trash from '@lucide/svelte/icons/trash';
 	import Alert from '#lib/Alert.svelte';
 	import Auswahl from '#lib/Auswahl.svelte';
 	import Thumbnail from '#lib/Thumbnail.svelte';
@@ -387,7 +387,7 @@
 									disabled={bildBusy}
 									onclick={bildLoeschen}
 								>
-									<Trash2 size={18} />
+									<Trash size={18} />
 									Bild löschen
 								</button>
 							</div>
