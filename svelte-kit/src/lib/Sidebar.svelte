@@ -36,14 +36,20 @@
 		onfontscale?: (fontscale: number) => void;
 	} = $props();
 
-	type Entry = { href: string; label: string; icon: Component<{ size?: number }>; admin?: boolean };
+	type Entry = {
+		href: string;
+		label: string;
+		icon: Component<{ size?: number }>;
+		admin?: boolean;
+		tone?: 'green' | 'yellow' | 'purple';
+	};
 
 	// Sidebar order: theme, profile, logout, day-to-day pages, admin pages.
 	const entries: (Entry | 'logout')[] = [
 		'logout',
-		{ href: '/kassieren', label: 'Kassieren', icon: Euro },
-		{ href: '/verkaeufe', label: 'Verkäufe', icon: TableOfContents },
-		{ href: '/abrechnungen', label: 'Abrechnungen', icon: Grid3x3 },
+		{ href: '/kassieren', label: 'Kassieren', icon: Euro, tone: 'green' },
+		{ href: '/verkaeufe', label: 'Verkäufe', icon: TableOfContents, tone: 'yellow' },
+		{ href: '/abrechnungen', label: 'Abrechnungen', icon: Grid3x3, tone: 'purple' },
 		{ href: '/artikel', label: 'Artikel', icon: Tag },
 		{ href: '/kassenstand', label: 'Kassenstand', icon: ScrollText },
 		{ href: '/bestellen', label: 'Bestellen', icon: Package },
@@ -144,6 +150,7 @@
 			<a
 				class="icon-link"
 				class:active={page.url.pathname.startsWith(entry.href)}
+				data-tone={entry.tone}
 				href={resolve(entry.href as '/kassieren')}
 				title={entry.label}
 			>
@@ -270,6 +277,22 @@
 	.profile:hover,
 	.icon-link:hover {
 		filter: brightness(0.92);
+	}
+
+	/* Main day-to-day pages stand out with their own colours, in both themes. */
+	.icon-link[data-tone='green'] {
+		background-color: #c8e6c9;
+		color: #1b5e20;
+	}
+
+	.icon-link[data-tone='yellow'] {
+		background-color: #fff3c4;
+		color: #7a5b00;
+	}
+
+	.icon-link[data-tone='purple'] {
+		background-color: #e1bee7;
+		color: #4a148c;
 	}
 
 	.icon-link.active {
