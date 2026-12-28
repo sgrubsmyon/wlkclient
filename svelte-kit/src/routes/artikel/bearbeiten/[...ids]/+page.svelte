@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Alert from '#lib/Alert.svelte';
 	import Auswahl from '#lib/Auswahl.svelte';
 	import Toast from '#lib/Toast.svelte';
@@ -56,6 +59,17 @@
 			.map(Number)
 			.filter((id) => Number.isInteger(id) && id > 0)
 	);
+	const zurueck = $derived(page.url.searchParams.get('zurueck'));
+
+	/** Back to the table page and pagination the edit was started from. */
+	function zurueckGehen() {
+		if (!zurueck) {
+			goto(resolve('/artikel'));
+			return;
+		}
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		goto(zurueck);
+	}
 
 	function textOderNull(wert: string) {
 		const text = wert.trim();
@@ -210,7 +224,13 @@
 </script>
 
 <main>
-	<h1>Artikel bearbeiten</h1>
+	<div class="kopf">
+		<button type="button" class="zurueck" onclick={zurueckGehen}>
+			<ArrowLeft size={18} />
+			Zurück
+		</button>
+		<h1>Artikel bearbeiten</h1>
+	</div>
 
 	{#if error}
 		<Alert severity="error">{error}</Alert>
@@ -324,8 +344,32 @@
 		padding: 1rem;
 	}
 
+	.kopf {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		margin-bottom: 0.75rem;
+	}
+
 	h1 {
-		margin: 0 0 0.75rem;
+		margin: 0;
+	}
+
+	.zurueck {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.4rem 0.9rem;
+		border: 1px solid var(--border);
+		border-radius: 0.375rem;
+		background-color: var(--surface);
+		color: var(--text);
+		font: inherit;
+		cursor: pointer;
+	}
+
+	.zurueck:hover {
+		background-color: var(--border);
 	}
 
 	h2 {

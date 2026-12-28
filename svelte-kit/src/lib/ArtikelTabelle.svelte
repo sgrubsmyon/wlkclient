@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import 'datatables.net-dt/css/dataTables.dataTables.css';
@@ -16,8 +17,9 @@
 	let tableEl: HTMLTableElement | undefined = $state();
 	let dataTable: Api<ArtikelDetail> | undefined;
 	let error = $state<string | null>(null);
-	let inaktive = $state(false);
-	let nurSortiment = $state(false);
+	const startwerte = page.url.searchParams;
+	let inaktive = $state(startwerte.get('inaktive') === '1');
+	let nurSortiment = $state(startwerte.get('sortiment') === '1');
 	let ausgewaehlt = $state<number[]>([]);
 	let letzterIndex: number | null = null;
 	let vorschau = $state<{ src: string; left: string; top: string; transform: string } | null>(null);
@@ -147,6 +149,26 @@
 		dataTable?.ajax.reload();
 	}
 
+	/** Keep the current table state, so the edit page can lead back to it. */
+	function bearbeiten() {
+		if (!dataTable || !ausgewaehlt.length) return;
+		const info = dataTable.page.info();
+		const order = dataTable.order()[0] ?? [3, 'asc'];
+		const zurueck = new SvelteURLSearchParams(page.url.search);
+		zurueck.set('seite', String(info.page));
+		zurueck.set('laenge', String(info.length));
+		zurueck.set('sort', `${order[0]}:${order[1]}`);
+		zurueck.set('inaktive', inaktive ? '1' : '0');
+		zurueck.set('sortiment', nurSortiment ? '1' : '0');
+		const tabellensuche = String(dataTable.search());
+		if (tabellensuche) zurueck.set('suche', tabellensuche);
+		else zurueck.delete('suche');
+		const url = `${page.url.pathname}?${zurueck.toString()}`;
+		const ziel = resolve('/artikel/bearbeiten/[...ids]', { ids: ausgewaehlt.join(',') });
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		goto(`${ziel}?zurueck=${encodeURIComponent(url)}`);
+	}
+
 	// Fixed-position preview at the cursor, flipped near the viewport edges.
 	function zeigeVorschau(event: MouseEvent) {
 		const bild = (event.target as HTMLElement).closest<HTMLImageElement>('img.artikel-bild');
@@ -170,11 +192,27 @@
 		if (!tableEl) return;
 		const { default: DataTable } = await import('datatables.net-dt');
 		dataTable?.destroy();
+		const laenge = Number(startwerte.get('laenge'));
+		const seite = Number(startwerte.get('seite'));
+		const sortierung = startwerte.get('sort')?.split(':') ?? [];
+		const sortierspalte = Number(sortierung[0]);
+		const gueltigeSortierung =
+			sortierung.length === 2 &&
+			(sortierung[1] === 'asc' || sortierung[1] === 'desc') &&
+			sortierspalte >= 0 &&
+			sortierspalte < (columns?.length ?? 0) &&
+			columns?.[sortierspalte]?.orderable !== false;
+		const tabellensuche = startwerte.get('suche') ?? '';
 		dataTable = new DataTable(tableEl, {
 			serverSide: true,
 			processing: true,
-			order: [[3, 'asc']],
-			pageLength: 25,
+			order: gueltigeSortierung ? [[sortierspalte, sortierung[1] as 'asc' | 'desc']] : [[3, 'asc']],
+			search: { search: tabellensuche },
+			displayStart:
+				Number.isInteger(seite) && seite > 0 && [10, 25, 50, 100].includes(laenge)
+					? seite * laenge
+					: 0,
+			pageLength: [10, 25, 50, 100].includes(laenge) ? laenge : 25,
 			lengthMenu: [10, 25, 50, 100],
 			searchDelay: 300,
 			columns,
@@ -252,12 +290,7 @@
 			? `${ausgewaehlt.length} Artikel markiert`
 			: 'Artikel durch Anklicken markieren (Shift für einen Bereich)'}
 	</span>
-	<button
-		type="button"
-		class="bearbeiten"
-		disabled={!ausgewaehlt.length}
-		onclick={() => goto(resolve('/artikel/bearbeiten/[...ids]', { ids: ausgewaehlt.join(',') }))}
-	>
+	<button type="button" class="bearbeiten" disabled={!ausgewaehlt.length} onclick={bearbeiten}>
 		<Pencil size={18} />
 		Artikel bearbeiten
 	</button>
