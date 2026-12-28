@@ -1,8 +1,26 @@
 <script lang="ts">
-	let { artikelId, size = 40 }: { artikelId: number | null | undefined; size?: number } = $props();
+	let {
+		artikelId,
+		size = 40,
+		vorschau = false
+	}: { artikelId: number | null | undefined; size?: number; vorschau?: boolean } = $props();
 
 	let failed = $state(false);
+	let gross = $state<{ left: string; top: string; transform: string } | null>(null);
 	const src = $derived(artikelId == null ? null : `/api/artikel/${artikelId}/bild`);
+
+	// Fixed-position preview at the cursor, flipped near the viewport edges.
+	function zeigeVorschau(event: MouseEvent) {
+		if (!vorschau) return;
+		const { clientX: x, clientY: y } = event;
+		const xFlip = x > window.innerWidth / 2;
+		const yFlip = y > window.innerHeight / 2;
+		gross = {
+			left: `${x}px`,
+			top: `${y}px`,
+			transform: `translate(${xFlip ? 'calc(-100% - 1rem)' : '1rem'}, ${yFlip ? 'calc(-100% - 1rem)' : '1rem'})`
+		};
+	}
 </script>
 
 {#if src && !failed}
@@ -14,9 +32,22 @@
 		style:width="{size}px"
 		style:height="{size}px"
 		onerror={() => (failed = true)}
+		onmouseenter={zeigeVorschau}
+		onmouseleave={() => (gross = null)}
 	/>
 {:else}
 	<div class="placeholder" style:width="{size}px" style:height="{size}px">N/A</div>
+{/if}
+
+{#if gross}
+	<img
+		class="vorschau"
+		{src}
+		alt=""
+		style:left={gross.left}
+		style:top={gross.top}
+		style:transform={gross.transform}
+	/>
 {/if}
 
 <style>
@@ -33,5 +64,15 @@
 		background-color: #bdbdbd;
 		color: #555;
 		font-size: 0.65rem;
+	}
+
+	.vorschau {
+		position: fixed;
+		z-index: 100;
+		max-width: 40vw;
+		max-height: 70vh;
+		object-fit: contain;
+		pointer-events: none;
+		box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.4);
 	}
 </style>

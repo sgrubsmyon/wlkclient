@@ -2,7 +2,6 @@
 	import Minus from '@lucide/svelte/icons/minus';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
-	import Modal from '#lib/Modal.svelte';
 	import Thumbnail from '#lib/Thumbnail.svelte';
 	import { euro, parseDecimal, vatLabel, vatSeverity } from '#lib/format.js';
 	import { cartThumbnailSize } from '#lib/theme.js';
@@ -43,34 +42,25 @@
 	const removable = $derived(
 		!readonly &&
 			(position.kind === 'rabatt' ||
-				(!indented && (interactive || position.kind === 'gutschein' || position.kind === 'beleg_rabatt')))
+				(!indented &&
+					(interactive || position.kind === 'gutschein' || position.kind === 'beleg_rabatt')))
 	);
 	const total = $derived(euro(position.ges_preis));
 	// The cart API returns Pfand returns as `leergut`; sales-list rows built from
 	// the DB keep `pfand` and mark the return with a negative amount.
 	const istLeergut = $derived(
-		position.kind === 'leergut' ||
-			(position.kind === 'pfand' && position.ges_preis < 0)
+		position.kind === 'leergut' || (position.kind === 'pfand' && position.ges_preis < 0)
 	);
 	const istRetour = $derived(
 		position.kind === 'leergut' ||
 			position.kind === 'rueckgabe' ||
-			(['artikel', 'pfand'].includes(position.kind) &&
-				position.ges_preis < 0)
+			(['artikel', 'pfand'].includes(position.kind) && position.ges_preis < 0)
 	);
 	const name = $derived(
 		istLeergut
 			? `Leergutrückgabe ${position.aktionsname || position.artikel_name}`
 			: position.aktionsname || position.artikel_name
 	);
-
-	let bildOffen = $state(false);
-	let bildFehler = $state(false);
-
-	function zeigeBild() {
-		bildFehler = false;
-		bildOffen = true;
-	}
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -90,18 +80,7 @@
 		<span class="nummer">{nummer}</span>
 	{/if}
 	{#if hasImage}
-		<button
-			type="button"
-			class="bild"
-			title="Bild vergrößern"
-			onclick={(event) => {
-				event.stopPropagation();
-				zeigeBild();
-			}}
-			onkeydown={(event) => event.stopPropagation()}
-		>
-			<Thumbnail artikelId={position.artikel_id} size={cartThumbnailSize} />
-		</button>
+		<Thumbnail artikelId={position.artikel_id} size={cartThumbnailSize} vorschau />
 	{/if}
 
 	<div class="main">
@@ -198,19 +177,6 @@
 	{/if}
 </div>
 
-<Modal open={bildOffen} title={name} onclose={() => (bildOffen = false)}>
-	{#if bildFehler}
-		<p class="kein-bild">Kein Bild vorhanden.</p>
-	{:else}
-		<img
-			class="gross"
-			src={`/api/artikel/${position.artikel_id}/bild`}
-			alt={name}
-			onerror={() => (bildFehler = true)}
-		/>
-	{/if}
-</Modal>
-
 <style>
 	.row {
 		display: flex;
@@ -246,27 +212,6 @@
 		flex-direction: column;
 		gap: 0.35rem;
 		min-width: 0;
-	}
-
-	.bild {
-		align-self: flex-start;
-		padding: 0;
-		border: none;
-		background: none;
-		line-height: 0;
-		cursor: zoom-in;
-	}
-
-	.gross {
-		display: block;
-		max-width: 100%;
-		max-height: 70vh;
-		border-radius: 0.25rem;
-	}
-
-	.kein-bild {
-		margin: 0;
-		opacity: 0.7;
 	}
 
 	.top {

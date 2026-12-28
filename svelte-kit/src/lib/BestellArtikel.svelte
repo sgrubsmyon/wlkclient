@@ -51,7 +51,7 @@
 	{#if nummer != null}
 		<span class="nummer">{nummer}</span>
 	{/if}
-	<Thumbnail artikelId={position.artikel_id} size={cartThumbnailSize} />
+	<Thumbnail artikelId={position.artikel_id} size={cartThumbnailSize} vorschau />
 
 	<div class="main">
 		<div class="top">
