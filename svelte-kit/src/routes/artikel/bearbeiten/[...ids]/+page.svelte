@@ -65,7 +65,8 @@
 	let busy = $state(false);
 	let error = $state<string | null>(null);
 	let meldung = $state<string | null>(null);
-	let bildVersion = $state(0);
+	let bildVersion = $state(Date.now());
+	let bildGeloescht = $state(false);
 	let bildBusy = $state(false);
 	let bildFehler = $state<string | null>(null);
 	let uploadInput: HTMLInputElement | undefined = $state();
@@ -222,6 +223,7 @@
 		meldung = null;
 		try {
 			await api(`artikel/${artikel[0].artikel_id}/bild/online`, { method: 'POST' });
+			bildGeloescht = false;
 			bildVersion += 1;
 			meldung = 'Bild gespeichert.';
 		} catch (caught) {
@@ -240,6 +242,7 @@
 			const formular = new FormData();
 			formular.append('bild', datei);
 			await api(`artikel/${artikel[0].artikel_id}/bild`, { method: 'PUT', body: formular });
+			bildGeloescht = false;
 			bildVersion += 1;
 			meldung = 'Bild gespeichert.';
 		} catch (caught) {
@@ -261,8 +264,8 @@
 				// No picture on disk is the state the button should produce anyway.
 				if (!(caught instanceof ApiError && caught.status === 404)) throw caught;
 			}
-			// New URL, so the browser cannot show the deleted picture from its cache.
-			bildVersion += 1;
+			// Stop showing the picture immediately, independent of HTTP caches.
+			bildGeloescht = true;
 			meldung = 'Bild gelöscht.';
 		} catch (caught) {
 			bildFehler = caught instanceof Error ? caught.message : String(caught);
@@ -348,7 +351,7 @@
 						<h2>Artikelbild</h2>
 						<div class="bildinhalt">
 							<Thumbnail
-								artikelId={artikel[0].artikel_id}
+								artikelId={bildGeloescht ? null : artikel[0].artikel_id}
 								size={300}
 								version={bildVersion}
 								vorschau
