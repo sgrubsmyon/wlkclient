@@ -223,3 +223,34 @@ export type AbrechnungVorschau = {
 	entnahmen: number;
 	expected_balance: number;
 };
+
+/** Full article record incl. the joined display fields and version dates. */
+export type ArtikelDetail = Artikel & {
+	produktgruppen_id: number;
+	lieferant_id: number;
+	menge: number | null;
+	einheit: string | null;
+	herkunft: string | null;
+	setgroesse: number;
+	empf_vk_preis: number | null;
+	ek_rabatt: number | null;
+	ek_preis: number | null;
+	lieferbar: boolean;
+	bestand: number | null;
+	bio: boolean | null;
+	vegan: boolean | null;
+	von: string | null;
+	bis: string | null;
+	aktiv: boolean;
+};
+
+export type Produktgruppe = {
+	produktgruppen_id: number;
+	toplevel_id: number | null;
+	sub_id: number | null;
+	subsub_id: number | null;
+	produktgruppen_name: string;
+	aktiv: boolean;
+	n_artikel: number | null;
+	n_artikel_rekursiv: number | null;
+};

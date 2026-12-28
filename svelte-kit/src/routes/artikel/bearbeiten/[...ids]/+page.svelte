@@ -1,0 +1,406 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { page } from '$app/state';
+	import Alert from '#lib/Alert.svelte';
+	import Auswahl from '#lib/Auswahl.svelte';
+	import Toast from '#lib/Toast.svelte';
+	import { ApiError, api } from '#lib/api.js';
+	import type { ArtikelDetail, Produktgruppe } from '#lib/types.js';
+
+	type Werte = Record<string, string | boolean | null>;
+
+	type Feld = {
+		key: string;
+		label: string;
+		art: 'text' | 'zahl' | 'bool' | 'textbereich';
+	};
+
+	const felder: Feld[] = [
+		{ key: 'artikel_nr', label: 'Artikel-Nr.', art: 'text' },
+		{ key: 'artikel_name', label: 'Artikelname', art: 'text' },
+		{ key: 'kurzname', label: 'Kurzname', art: 'text' },
+		{ key: 'barcode', label: 'Barcode', art: 'text' },
+		{ key: 'herkunft', label: 'Herkunft', art: 'text' },
+		{ key: 'einheit', label: 'Einheit', art: 'text' },
+		{ key: 'menge', label: 'Menge', art: 'zahl' },
+		{ key: 'vpe', label: 'VPE', art: 'zahl' },
+		{ key: 'setgroesse', label: 'Setgröße', art: 'zahl' },
+		{ key: 'vk_preis', label: 'VK-Preis (€)', art: 'zahl' },
+		{ key: 'empf_vk_preis', label: 'Empf. VK-Preis (€)', art: 'zahl' },
+		{ key: 'ek_preis', label: 'EK-Preis (€)', art: 'zahl' },
+		{ key: 'ek_rabatt', label: 'EK-Rabatt (0–1)', art: 'zahl' },
+		{ key: 'beliebtheit', label: 'Beliebtheit', art: 'zahl' },
+		{ key: 'bestand', label: 'Bestand', art: 'zahl' },
+		{ key: 'variabler_preis', label: 'Variabler Preis', art: 'bool' },
+		{ key: 'sortiment', label: 'Sortiment', art: 'bool' },
+		{ key: 'lieferbar', label: 'Lieferbar', art: 'bool' }
+	];
+
+	let artikel = $state<ArtikelDetail[]>([]);
+	let gruppen = $state<Produktgruppe[]>([]);
+	let lieferanten = $state<{ lieferant_id: number; lieferant_name: string }[]>([]);
+	let form = $state<Werte>({});
+	let initial = $state<Werte>({});
+	let produktgruppenId = $state<number | null>(null);
+	let lieferantId = $state<number | null>(null);
+	let initialGruppe = $state<number | null>(null);
+	let initialLieferant = $state<number | null>(null);
+	let loading = $state(true);
+	let busy = $state(false);
+	let error = $state<string | null>(null);
+	let meldung = $state<string | null>(null);
+
+	const ids = $derived(
+		(page.params.ids ?? '')
+			.split(',')
+			.map(Number)
+			.filter((id) => Number.isInteger(id) && id > 0)
+	);
+
+	function textOderNull(wert: string) {
+		const text = wert.trim();
+		return text === '' ? null : text;
+	}
+
+	/** Value common to all selected articles, or a neutral default. */
+	function gemeinsam<T>(werte: T[], leer: T): T {
+		return werte.every((wert) => wert === werte[0]) ? werte[0] : leer;
+	}
+
+	function startWerte(auswahl: ArtikelDetail[]): Werte {
+		const werte: Werte = {
+			kommentare: gemeinsam(
+				auswahl.map((a) => a.kommentare ?? ''),
+				''
+			),
+			bio: gemeinsam(
+				auswahl.map((a) => (a.bio == null ? '' : String(a.bio))),
+				''
+			),
+			vegan: gemeinsam(
+				auswahl.map((a) => (a.vegan == null ? '' : String(a.vegan))),
+				''
+			)
+		};
+		for (const feld of felder) {
+			if (feld.art === 'bool') {
+				werte[feld.key] = gemeinsam(
+					auswahl.map((a) => Boolean(a[feld.key as keyof ArtikelDetail])),
+					false
+				);
+			} else {
+				werte[feld.key] = gemeinsam(
+					auswahl.map((a) =>
+						a[feld.key as keyof ArtikelDetail] == null
+							? ''
+							: String(a[feld.key as keyof ArtikelDetail])
+					),
+					''
+				);
+			}
+		}
+		return werte;
+	}
+
+	function geaenderteWerte(): Record<string, unknown> {
+		const patch: Record<string, unknown> = {};
+		if (produktgruppenId !== initialGruppe && produktgruppenId != null) {
+			patch.produktgruppen_id = produktgruppenId;
+		}
+		if (lieferantId !== initialLieferant && lieferantId != null) {
+			patch.lieferant_id = lieferantId;
+		}
+		if (form.kommentare !== initial.kommentare) {
+			patch.kommentare = textOderNull(String(form.kommentare ?? ''));
+		}
+		if (form.bio !== initial.bio) patch.bio = form.bio === '' ? null : form.bio === 'true';
+		if (form.vegan !== initial.vegan)
+			patch.vegan = form.vegan === '' ? null : form.vegan === 'true';
+		for (const feld of felder) {
+			if (form[feld.key] === initial[feld.key]) continue;
+			if (feld.art === 'bool') {
+				patch[feld.key] = Boolean(form[feld.key]);
+			} else if (feld.art === 'zahl') {
+				const text = String(form[feld.key] ?? '').trim();
+				patch[feld.key] = text === '' ? null : Number(text.replace(',', '.'));
+			} else {
+				patch[feld.key] = textOderNull(String(form[feld.key] ?? ''));
+			}
+		}
+		return patch;
+	}
+
+	async function speichern(event: SubmitEvent) {
+		event.preventDefault();
+		const patch = geaenderteWerte();
+		if (!Object.keys(patch).length) {
+			error = 'Keine Änderungen.';
+			return;
+		}
+		if (Object.values(patch).some((wert) => typeof wert === 'number' && Number.isNaN(wert))) {
+			error = 'Bitte gültige Zahlen eingeben.';
+			return;
+		}
+		busy = true;
+		error = null;
+		meldung = null;
+		try {
+			const gespeichert: ArtikelDetail[] = [];
+			for (const alt of artikel) {
+				try {
+					gespeichert.push(
+						await api<ArtikelDetail>(`artikel/${alt.artikel_id}`, {
+							method: 'PATCH',
+							body: JSON.stringify(patch)
+						})
+					);
+				} catch (caught) {
+					// A batch patch may already match some articles exactly.
+					if (
+						caught instanceof ApiError &&
+						caught.status === 400 &&
+						caught.message === 'No changes to artikel'
+					) {
+						gespeichert.push(alt);
+					} else {
+						throw caught;
+					}
+				}
+			}
+			artikel = gespeichert;
+			initial = { ...form };
+			initialGruppe = produktgruppenId;
+			initialLieferant = lieferantId;
+			meldung = `${gespeichert.length} Artikel gespeichert.`;
+		} catch (caught) {
+			error = caught instanceof Error ? caught.message : String(caught);
+		} finally {
+			busy = false;
+		}
+	}
+
+	onMount(async () => {
+		try {
+			const [geladen, produktgruppen, lieferantListe] = await Promise.all([
+				Promise.all(ids.map((id) => api<ArtikelDetail>(`artikel/${id}`))),
+				api<Produktgruppe[]>('produktgruppe/?limit=500'),
+				api<{ lieferant_id: number; lieferant_name: string }[]>('lieferant/?limit=100')
+			]);
+			artikel = geladen;
+			gruppen = produktgruppen;
+			lieferanten = lieferantListe;
+			form = startWerte(geladen);
+			initial = { ...form };
+			produktgruppenId = gemeinsam(
+				geladen.map((a) => a.produktgruppen_id),
+				null
+			);
+			lieferantId = gemeinsam(
+				geladen.map((a) => a.lieferant_id),
+				null
+			);
+			initialGruppe = produktgruppenId;
+			initialLieferant = lieferantId;
+		} catch (caught) {
+			error = caught instanceof Error ? caught.message : String(caught);
+		} finally {
+			loading = false;
+		}
+	});
+</script>
+
+<main>
+	<h1>Artikel bearbeiten</h1>
+
+	{#if error}
+		<Alert severity="error">{error}</Alert>
+	{/if}
+	{#if meldung}
+		<Toast onclose={() => (meldung = null)}>{meldung}</Toast>
+	{/if}
+
+	{#if loading}
+		<p>Lade Artikel…</p>
+	{:else if artikel.length}
+		<p class="hinweis">
+			{artikel.length === 1
+				? `${artikel[0].artikel_name} (Nr. ${artikel[0].artikel_nr})`
+				: `${artikel.length} Artikel: Nur geänderte Felder werden auf alle angewendet.`}
+		</p>
+
+		<form onsubmit={speichern}>
+			<div class="bereich">
+				<h2>Zuordnung</h2>
+				<label>
+					<span>Produktgruppe</span>
+					<Auswahl
+						bind:value={produktgruppenId}
+						options={gruppen.map((gruppe) => ({
+							id: gruppe.produktgruppen_id,
+							label: gruppe.produktgruppen_name
+						}))}
+						placeholder="(unterschiedlich)"
+					/>
+				</label>
+				<label>
+					<span>Lieferant</span>
+					<Auswahl
+						bind:value={lieferantId}
+						options={lieferanten.map((lieferant) => ({
+							id: lieferant.lieferant_id,
+							label: lieferant.lieferant_name
+						}))}
+						placeholder="(unterschiedlich)"
+					/>
+				</label>
+			</div>
+
+			<div class="bereich">
+				<h2>Artikeldaten</h2>
+				{#each felder as feld (feld.key)}
+					{#if feld.art === 'bool'}
+						<label class="kontrollkasten">
+							<input
+								type="checkbox"
+								checked={Boolean(form[feld.key])}
+								onchange={(event) => (form[feld.key] = event.currentTarget.checked)}
+							/>
+							{feld.label}
+						</label>
+					{:else}
+						<label>
+							<span>{feld.label}</span>
+							<input
+								type="text"
+								inputmode={feld.art === 'zahl' ? 'decimal' : 'text'}
+								value={String(form[feld.key] ?? '')}
+								oninput={(event) => (form[feld.key] = event.currentTarget.value)}
+							/>
+						</label>
+					{/if}
+				{/each}
+				<label>
+					<span>Bio</span>
+					<select
+						value={String(form.bio ?? '')}
+						onchange={(event) => (form.bio = event.currentTarget.value)}
+					>
+						<option value="">unbekannt</option>
+						<option value="true">Ja</option>
+						<option value="false">Nein</option>
+					</select>
+				</label>
+				<label>
+					<span>Vegan</span>
+					<select
+						value={String(form.vegan ?? '')}
+						onchange={(event) => (form.vegan = event.currentTarget.value)}
+					>
+						<option value="">unbekannt</option>
+						<option value="true">Ja</option>
+						<option value="false">Nein</option>
+					</select>
+				</label>
+				<label class="breit">
+					<span>Kommentare</span>
+					<textarea
+						rows="3"
+						value={String(form.kommentare ?? '')}
+						oninput={(event) => (form.kommentare = event.currentTarget.value)}></textarea>
+				</label>
+			</div>
+
+			<div class="aktionen">
+				<button type="submit" class="speichern" disabled={busy}>Speichern</button>
+			</div>
+		</form>
+	{:else}
+		<p>Keine Artikel geladen.</p>
+	{/if}
+</main>
+
+<style>
+	main {
+		padding: 1rem;
+	}
+
+	h1 {
+		margin: 0 0 0.75rem;
+	}
+
+	h2 {
+		grid-column: 1 / -1;
+		margin: 0;
+		font-size: 1.05rem;
+	}
+
+	.hinweis {
+		margin: 0 0 1rem;
+	}
+
+	.bereich {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+		gap: 0.75rem 1rem;
+		margin-bottom: 1.25rem;
+	}
+
+	label {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+
+	label > span {
+		font-size: 0.85rem;
+		font-weight: 600;
+	}
+
+	.breit {
+		grid-column: 1 / -1;
+	}
+
+	.kontrollkasten {
+		flex-direction: row;
+		align-items: center;
+		gap: 0.35rem;
+	}
+
+	input[type='text'],
+	select,
+	textarea {
+		box-sizing: border-box;
+		width: 100%;
+		padding: 0.4rem 0.5rem;
+		border: 1px solid var(--border);
+		border-radius: 0.375rem;
+		background-color: var(--input-bg);
+		color: var(--text);
+		font: inherit;
+	}
+
+	textarea {
+		resize: vertical;
+	}
+
+	.aktionen {
+		display: flex;
+		gap: 1rem;
+	}
+
+	.speichern {
+		padding: 0.45rem 1.25rem;
+		border: none;
+		border-radius: 0.375rem;
+		background-color: var(--green);
+		color: #000;
+		font: inherit;
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.speichern:disabled {
+		opacity: 0.5;
+		cursor: default;
+	}
+</style>
