@@ -301,76 +301,91 @@
 				: `${artikel.length} Artikel: Nur geänderte Felder werden auf alle angewendet.`}
 		</p>
 
-		{#if artikel.length === 1}
-			<div class="bildbereich">
-				<Thumbnail artikelId={artikel[0].artikel_id} size={300} version={bildVersion} vorschau />
-				<div class="bildaktionen">
-					<button type="button" class="bild-button" disabled={bildBusy} onclick={onlineSuchen}>
-						<Globe size={18} />
-						Bild online suchen
-					</button>
-					<button
-						type="button"
-						class="bild-button"
-						disabled={bildBusy}
-						onclick={() => uploadInput?.click()}
-					>
-						<ImageUp size={18} />
-						Bild hochladen
-					</button>
-					<button
-						type="button"
-						class="bild-button"
-						disabled={bildBusy}
-						onclick={() => kameraInput?.click()}
-					>
-						<Camera size={18} />
-						Bild aufnehmen
-					</button>
-				</div>
-				<input
-					hidden
-					type="file"
-					accept="image/jpeg,image/png,image/webp"
-					bind:this={uploadInput}
-					onchange={bildGewaehlt}
-				/>
-				<input
-					hidden
-					type="file"
-					accept="image/*"
-					capture="environment"
-					bind:this={kameraInput}
-					onchange={bildGewaehlt}
-				/>
-			</div>
-		{/if}
-
 		<form onsubmit={speichern}>
-			<div class="bereich">
-				<h2>Zuordnung</h2>
-				<label>
-					<span>Produktgruppe</span>
-					<Auswahl
-						bind:value={produktgruppenId}
-						options={gruppen.map((gruppe) => ({
-							id: gruppe.produktgruppen_id,
-							label: gruppe.produktgruppen_name
-						}))}
-						placeholder="(unterschiedlich)"
-					/>
-				</label>
-				<label>
-					<span>Lieferant</span>
-					<Auswahl
-						bind:value={lieferantId}
-						options={lieferanten.map((lieferant) => ({
-							id: lieferant.lieferant_id,
-							label: lieferant.lieferant_name
-						}))}
-						placeholder="(unterschiedlich)"
-					/>
-				</label>
+			<div class="oben">
+				{#if artikel.length === 1}
+					<div class="bildbereich">
+						<h2>Artikelbild</h2>
+						<div class="bildinhalt">
+							<Thumbnail
+								artikelId={artikel[0].artikel_id}
+								size={300}
+								version={bildVersion}
+								vorschau
+							/>
+							<div class="bildaktionen">
+								<button
+									type="button"
+									class="bild-button"
+									disabled={bildBusy}
+									onclick={onlineSuchen}
+								>
+									<Globe size={18} />
+									Bild online suchen
+								</button>
+								<button
+									type="button"
+									class="bild-button"
+									disabled={bildBusy}
+									onclick={() => uploadInput?.click()}
+								>
+									<ImageUp size={18} />
+									Bild hochladen
+								</button>
+								<button
+									type="button"
+									class="bild-button"
+									disabled={bildBusy}
+									onclick={() => kameraInput?.click()}
+								>
+									<Camera size={18} />
+									Bild aufnehmen
+								</button>
+							</div>
+						</div>
+						<input
+							hidden
+							type="file"
+							accept="image/jpeg,image/png,image/webp"
+							bind:this={uploadInput}
+							onchange={bildGewaehlt}
+						/>
+						<input
+							hidden
+							type="file"
+							accept="image/*"
+							capture="environment"
+							bind:this={kameraInput}
+							onchange={bildGewaehlt}
+						/>
+					</div>
+				{/if}
+
+				<div class="bereich zuordnung">
+					<h2>Zuordnung</h2>
+					<label>
+						<span>Produktgruppe</span>
+						<Auswahl
+							bind:value={produktgruppenId}
+							options={gruppen.map((gruppe) => ({
+								id: gruppe.produktgruppen_id,
+								label: gruppe.produktgruppen_name
+							}))}
+							placeholder="(unterschiedlich)"
+						/>
+					</label>
+					<label>
+						<span>Lieferant</span>
+						<Auswahl
+							bind:value={lieferantId}
+							options={lieferanten.map((lieferant) => ({
+								id: lieferant.lieferant_id,
+								label: lieferant.lieferant_name
+							}))}
+							placeholder="(unterschiedlich)"
+						/>
+					</label>
+				</div>
 			</div>
 
 			<div class="bereich">
@@ -480,19 +495,37 @@
 		margin: 0 0 1rem;
 	}
 
+	.oben {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: 1.25rem;
+		margin-bottom: 1.25rem;
+	}
+
 	.bildbereich {
 		display: flex;
+		flex: 0 0 auto;
 		flex-direction: column;
-		align-items: flex-start;
 		gap: 0.5rem;
-		margin-bottom: 1.25rem;
+	}
+
+	.bildinhalt {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: 0.75rem;
 	}
 
 	.bildaktionen {
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
-		width: 300px;
+	}
+
+	.zuordnung {
+		flex: 1 1 18rem;
+		margin-bottom: 0;
 	}
 
 	.bild-button {
