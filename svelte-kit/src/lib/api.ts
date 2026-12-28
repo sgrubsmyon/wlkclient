@@ -10,7 +10,9 @@ export class ApiError extends Error {
 /** Call the API through the authenticated `/api` proxy. */
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 	const headers = new Headers(init.headers);
-	if (init.body && !headers.has('content-type')) headers.set('content-type', 'application/json');
+	if (init.body && !(init.body instanceof FormData) && !headers.has('content-type')) {
+		headers.set('content-type', 'application/json');
+	}
 	const response = await fetch(`/api/${path.replace(/^\//, '')}`, { ...init, headers });
 	if (!response.ok) {
 		let message = `Fehler ${response.status}`;

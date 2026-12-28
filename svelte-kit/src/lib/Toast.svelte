@@ -2,11 +2,19 @@
 	import type { Snippet } from 'svelte';
 	import Alert from './Alert.svelte';
 
-	let { onclose, children }: { onclose: () => void; children: Snippet } = $props();
+	let {
+		severity = 'success',
+		onclose,
+		children
+	}: {
+		severity?: 'success' | 'info' | 'warn' | 'error' | 'fatal';
+		onclose: () => void;
+		children: Snippet;
+	} = $props();
 </script>
 
 <div class="toast">
-	<Alert severity="success" {onclose}>{@render children()}</Alert>
+	<Alert {severity} {onclose}>{@render children()}</Alert>
 </div>
 
 <style>

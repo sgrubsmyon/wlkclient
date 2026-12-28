@@ -4,8 +4,12 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+	import Camera from '@lucide/svelte/icons/camera';
+	import Globe from '@lucide/svelte/icons/globe';
+	import ImageUp from '@lucide/svelte/icons/image-up';
 	import Alert from '#lib/Alert.svelte';
 	import Auswahl from '#lib/Auswahl.svelte';
+	import Thumbnail from '#lib/Thumbnail.svelte';
 	import Toast from '#lib/Toast.svelte';
 	import { ApiError, api } from '#lib/api.js';
 	import type { ArtikelDetail, Produktgruppe } from '#lib/types.js';
@@ -52,6 +56,11 @@
 	let busy = $state(false);
 	let error = $state<string | null>(null);
 	let meldung = $state<string | null>(null);
+	let bildVersion = $state(0);
+	let bildBusy = $state(false);
+	let bildFehler = $state<string | null>(null);
+	let uploadInput: HTMLInputElement | undefined = $state();
+	let kameraInput: HTMLInputElement | undefined = $state();
 
 	const ids = $derived(
 		(page.params.ids ?? '')
@@ -193,6 +202,47 @@
 		}
 	}
 
+	async function onlineSuchen() {
+		if (artikel.length !== 1) return;
+		bildBusy = true;
+		bildFehler = null;
+		meldung = null;
+		try {
+			await api(`artikel/${artikel[0].artikel_id}/bild/online`, { method: 'POST' });
+			bildVersion += 1;
+			meldung = 'Bild gespeichert.';
+		} catch (caught) {
+			bildFehler = caught instanceof Error ? caught.message : String(caught);
+		} finally {
+			bildBusy = false;
+		}
+	}
+
+	async function bildHochladen(datei: File) {
+		if (artikel.length !== 1) return;
+		bildBusy = true;
+		bildFehler = null;
+		meldung = null;
+		try {
+			const formular = new FormData();
+			formular.append('bild', datei);
+			await api(`artikel/${artikel[0].artikel_id}/bild`, { method: 'PUT', body: formular });
+			bildVersion += 1;
+			meldung = 'Bild gespeichert.';
+		} catch (caught) {
+			bildFehler = caught instanceof Error ? caught.message : String(caught);
+		} finally {
+			bildBusy = false;
+		}
+	}
+
+	function bildGewaehlt(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const datei = input.files?.[0];
+		input.value = '';
+		if (datei) void bildHochladen(datei);
+	}
+
 	onMount(async () => {
 		try {
 			const [geladen, produktgruppen, lieferantListe] = await Promise.all([
@@ -238,6 +288,9 @@
 	{#if meldung}
 		<Toast onclose={() => (meldung = null)}>{meldung}</Toast>
 	{/if}
+	{#if bildFehler}
+		<Toast severity="error" onclose={() => (bildFehler = null)}>{bildFehler}</Toast>
+	{/if}
 
 	{#if loading}
 		<p>Lade Artikel…</p>
@@ -247,6 +300,51 @@
 				? `${artikel[0].artikel_name} (Nr. ${artikel[0].artikel_nr})`
 				: `${artikel.length} Artikel: Nur geänderte Felder werden auf alle angewendet.`}
 		</p>
+
+		{#if artikel.length === 1}
+			<div class="bildbereich">
+				<Thumbnail artikelId={artikel[0].artikel_id} size={300} version={bildVersion} />
+				<div class="bildaktionen">
+					<button type="button" class="bild-button" disabled={bildBusy} onclick={onlineSuchen}>
+						<Globe size={18} />
+						Bild online suchen
+					</button>
+					<button
+						type="button"
+						class="bild-button"
+						disabled={bildBusy}
+						onclick={() => uploadInput?.click()}
+					>
+						<ImageUp size={18} />
+						Bild hochladen
+					</button>
+					<button
+						type="button"
+						class="bild-button"
+						disabled={bildBusy}
+						onclick={() => kameraInput?.click()}
+					>
+						<Camera size={18} />
+						Bild aufnehmen
+					</button>
+				</div>
+				<input
+					hidden
+					type="file"
+					accept="image/jpeg,image/png,image/webp"
+					bind:this={uploadInput}
+					onchange={bildGewaehlt}
+				/>
+				<input
+					hidden
+					type="file"
+					accept="image/*"
+					capture="environment"
+					bind:this={kameraInput}
+					onchange={bildGewaehlt}
+				/>
+			</div>
+		{/if}
 
 		<form onsubmit={speichern}>
 			<div class="bereich">
@@ -380,6 +478,43 @@
 
 	.hinweis {
 		margin: 0 0 1rem;
+	}
+
+	.bildbereich {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.5rem;
+		margin-bottom: 1.25rem;
+	}
+
+	.bildaktionen {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		width: 300px;
+	}
+
+	.bild-button {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.3rem 0.75rem;
+		border: 1px solid var(--border);
+		border-radius: 0.375rem;
+		background-color: var(--surface);
+		color: var(--text);
+		font: inherit;
+		cursor: pointer;
+	}
+
+	.bild-button:hover:not(:disabled) {
+		background-color: var(--border);
+	}
+
+	.bild-button:disabled {
+		opacity: 0.5;
+		cursor: default;
 	}
 
 	.bereich {

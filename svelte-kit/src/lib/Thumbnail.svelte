@@ -2,12 +2,27 @@
 	let {
 		artikelId,
 		size = 40,
-		vorschau = false
-	}: { artikelId: number | null | undefined; size?: number; vorschau?: boolean } = $props();
+		vorschau = false,
+		version
+	}: {
+		artikelId: number | null | undefined;
+		size?: number;
+		vorschau?: boolean;
+		version?: number;
+	} = $props();
 
 	let failed = $state(false);
 	let gross = $state<{ left: string; top: string; transform: string } | null>(null);
-	const src = $derived(artikelId == null ? null : `/api/artikel/${artikelId}/bild`);
+	const src = $derived(
+		artikelId == null
+			? null
+			: `/api/artikel/${artikelId}/bild${version == null ? '' : `?v=${version}`}`
+	);
+
+	$effect(() => {
+		void src;
+		failed = false;
+	});
 
 	// Fixed-position preview at the cursor, flipped near the viewport edges.
 	function zeigeVorschau(event: MouseEvent) {
