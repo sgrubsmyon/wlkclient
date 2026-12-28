@@ -359,7 +359,7 @@
 		display: flex;
 		align-items: center;
 		gap: 0.35rem;
-		padding: 0.4rem 0.9rem;
+		padding: 0.3rem 0.75rem;
 		border: 1px solid var(--border);
 		border-radius: 0.375rem;
 		background-color: var(--surface);
