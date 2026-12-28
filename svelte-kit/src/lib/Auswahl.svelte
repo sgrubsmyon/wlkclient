@@ -74,6 +74,9 @@
 		value={offen ? text : label}
 		placeholder={label ? '' : placeholder}
 		onfocus={oeffnen}
+		onclick={() => {
+			if (!offen) void oeffnen();
+		}}
 		oninput={(event) => {
 			text = event.currentTarget.value;
 			aktiv = 0;
