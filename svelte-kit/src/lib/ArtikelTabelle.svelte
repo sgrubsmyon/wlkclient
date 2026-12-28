@@ -129,6 +129,13 @@
 		}
 	}
 
+	// Shift-click marks a range; keep the browser from selecting the row text.
+	function unterdrueckeShiftAuswahl(event: MouseEvent) {
+		if (event.shiftKey && (event.target as HTMLElement).closest('tbody tr')) {
+			event.preventDefault();
+		}
+	}
+
 	async function zeileGeklickt(event: MouseEvent) {
 		const row = (event.target as HTMLElement).closest('tbody tr');
 		if (!row || !dataTable) return;
@@ -269,6 +276,7 @@
 
 	onMount(() => {
 		tableEl?.addEventListener('click', zeileGeklickt);
+		tableEl?.addEventListener('mousedown', unterdrueckeShiftAuswahl);
 		void initTable();
 	});
 </script>
