@@ -18,7 +18,8 @@
 	let text = $state('');
 	let aktiv = $state(-1);
 
-	const label = $derived(options.find((option) => option.id === value)?.label ?? '');
+	const gewaehlt = $derived(options.find((option) => option.id === value));
+	const label = $derived(gewaehlt?.label ?? '');
 	const gefiltert = $derived(
 		text.trim()
 			? options.filter((option) => option.label.toLowerCase().includes(text.trim().toLowerCase()))
@@ -63,9 +64,13 @@
 </script>
 
 <div class="auswahl">
+	{#if !offen && gewaehlt?.color}
+		<span class="kuller-eingabe" style:background-color={gewaehlt.color}></span>
+	{/if}
 	<input
 		bind:this={input}
 		type="text"
+		class:mit-kuller={Boolean(gewaehlt?.color)}
 		value={offen ? text : label}
 		placeholder={label ? '' : placeholder}
 		onfocus={oeffnen}
@@ -117,6 +122,21 @@
 		background-color: var(--input-bg);
 		color: var(--text);
 		font: inherit;
+	}
+
+	input.mit-kuller {
+		padding-left: 1.85rem;
+	}
+
+	.kuller-eingabe {
+		position: absolute;
+		top: 50%;
+		left: 0.5rem;
+		width: 0.9rem;
+		height: 0.9rem;
+		border-radius: 50%;
+		transform: translateY(-50%);
+		pointer-events: none;
 	}
 
 	ul {
