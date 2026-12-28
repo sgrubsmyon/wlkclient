@@ -588,7 +588,7 @@
 						onselect={addArtikel}
 					>
 						{#snippet children(artikel)}
-							<Thumbnail artikelId={artikel.artikel_id} size={thumbnailSize} />
+							<Thumbnail artikelId={artikel.artikel_id} size={thumbnailSize} vorschau />
 							<span>{artikel.barcode ?? artikel.artikel_nr}</span>
 						{/snippet}
 					</Suchfeld>
@@ -607,7 +607,7 @@
 						onselect={addArtikel}
 					>
 						{#snippet children(artikel)}
-							<Thumbnail artikelId={artikel.artikel_id} size={thumbnailSize} />
+							<Thumbnail artikelId={artikel.artikel_id} size={thumbnailSize} vorschau />
 							<em>{artikel.lieferant_kurzname ?? artikel.lieferant_name}</em>
 							<span>{artikel.artikel_nr}</span>
 						{/snippet}
@@ -628,7 +628,7 @@
 					>
 						{#snippet children(artikel)}
 							<span class="treffer-inhalt" class:ausverkauft={!artikel.sortiment}>
-								<Thumbnail artikelId={artikel.artikel_id} size={thumbnailSize} />
+								<Thumbnail artikelId={artikel.artikel_id} size={thumbnailSize} vorschau />
 								<span class="artikel-name">{artikel.artikel_name}</span>
 								<em class="kurzname">{artikel.lieferant_kurzname ?? artikel.lieferant_name}</em>
 								<strong class="preis">{euro(artikel.vk_preis)}</strong>
