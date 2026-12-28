@@ -12,6 +12,7 @@
 	import Thumbnail from '#lib/Thumbnail.svelte';
 	import Toast from '#lib/Toast.svelte';
 	import { ApiError, api } from '#lib/api.js';
+	import { BELIEBTHEIT } from '#lib/bestellung.svelte.js';
 	import type { ArtikelDetail, Produktgruppe } from '#lib/types.js';
 
 	type Werte = Record<string, string | boolean | null>;
@@ -36,7 +37,6 @@
 		{ key: 'empf_vk_preis', label: 'Empf. VK-Preis (€)', art: 'zahl' },
 		{ key: 'ek_preis', label: 'EK-Preis (€)', art: 'zahl' },
 		{ key: 'ek_rabatt', label: 'EK-Rabatt (0–1)', art: 'zahl' },
-		{ key: 'beliebtheit', label: 'Beliebtheit', art: 'zahl' },
 		{ key: 'bestand', label: 'Bestand', art: 'zahl' },
 		{ key: 'variabler_preis', label: 'Variabler Preis', art: 'bool' },
 		{ key: 'sortiment', label: 'Sortiment', art: 'bool' },
@@ -50,8 +50,16 @@
 	let initial = $state<Werte>({});
 	let produktgruppenId = $state<number | null>(null);
 	let lieferantId = $state<number | null>(null);
+	let beliebtheit = $state<number | null>(null);
 	let initialGruppe = $state<number | null>(null);
 	let initialLieferant = $state<number | null>(null);
+	let initialBeliebtheit = $state<number | null>(null);
+
+	const beliebtheitOptionen = Object.entries(BELIEBTHEIT).map(([wert, info]) => ({
+		id: Number(wert),
+		label: info.text,
+		color: info.color
+	}));
 	let loading = $state(true);
 	let busy = $state(false);
 	let error = $state<string | null>(null);
@@ -133,6 +141,9 @@
 		if (lieferantId !== initialLieferant && lieferantId != null) {
 			patch.lieferant_id = lieferantId;
 		}
+		if (beliebtheit !== initialBeliebtheit && beliebtheit != null) {
+			patch.beliebtheit = beliebtheit;
+		}
 		if (form.kommentare !== initial.kommentare) {
 			patch.kommentare = textOderNull(String(form.kommentare ?? ''));
 		}
@@ -194,6 +205,7 @@
 			initial = { ...form };
 			initialGruppe = produktgruppenId;
 			initialLieferant = lieferantId;
+			initialBeliebtheit = beliebtheit;
 			meldung = `${gespeichert.length} Artikel gespeichert.`;
 		} catch (caught) {
 			error = caught instanceof Error ? caught.message : String(caught);
@@ -265,6 +277,11 @@
 			);
 			initialGruppe = produktgruppenId;
 			initialLieferant = lieferantId;
+			beliebtheit = gemeinsam(
+				geladen.map((a) => a.beliebtheit),
+				null
+			);
+			initialBeliebtheit = beliebtheit;
 		} catch (caught) {
 			error = caught instanceof Error ? caught.message : String(caught);
 		} finally {
@@ -412,6 +429,14 @@
 						</label>
 					{/if}
 				{/each}
+				<label>
+					<span>Beliebtheit</span>
+					<Auswahl
+						bind:value={beliebtheit}
+						options={beliebtheitOptionen}
+						placeholder="(unterschiedlich)"
+					/>
+				</label>
 				<label>
 					<span>Bio</span>
 					<select

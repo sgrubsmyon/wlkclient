@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 
-	type AuswahlOption = { id: number; label: string };
+	type AuswahlOption = { id: number; label: string; color?: string };
 
 	let {
 		options,
@@ -89,6 +89,9 @@
 							waehlen(option);
 						}}
 					>
+						{#if option.color}
+							<span class="kuller" style:background-color={option.color}></span>
+						{/if}
 						{option.label}
 					</button>
 				</li>
@@ -134,7 +137,9 @@
 	}
 
 	button {
-		display: block;
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
 		width: 100%;
 		padding: 0.35rem 0.5rem;
 		border: none;
@@ -149,6 +154,13 @@
 	button.aktiv {
 		background-color: var(--primary);
 		color: #000;
+	}
+
+	.kuller {
+		flex-shrink: 0;
+		width: 0.9rem;
+		height: 0.9rem;
+		border-radius: 50%;
 	}
 
 	.leer {
