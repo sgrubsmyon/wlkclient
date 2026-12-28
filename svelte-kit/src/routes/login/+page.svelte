@@ -1,7 +1,10 @@
 <script lang="ts">
+	import Eye from '@lucide/svelte/icons/eye';
+	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import type { PageProps } from './$types';
 
 	let { form }: PageProps = $props();
+	let sichtbar = $state(false);
 </script>
 
 <main>
@@ -10,7 +13,23 @@
 			<label for="username">Benutzername:</label>
 			<input id="username" name="username" type="text" value={form?.username ?? ''} required />
 			<label for="password">Passwort:</label>
-			<input id="password" name="password" type="password" required />
+			<div class="passwort">
+				<input
+					id="password"
+					name="password"
+					type={sichtbar ? 'text' : 'password'}
+					autocomplete="current-password"
+					required
+				/>
+				<button
+					type="button"
+					class="anzeigen"
+					title={sichtbar ? 'Passwort verbergen' : 'Passwort anzeigen'}
+					onclick={() => (sichtbar = !sichtbar)}
+				>
+					{#if sichtbar}<EyeOff size={20} />{:else}<Eye size={20} />{/if}
+				</button>
+			</div>
 		</div>
 		{#if form?.error}
 			<p class="error">{form.error}</p>
@@ -39,6 +58,29 @@
 		border: 1px solid var(--border);
 		border-radius: 0.375rem;
 		font: inherit;
+	}
+
+	.passwort {
+		display: flex;
+		gap: 0.25rem;
+	}
+
+	.passwort input {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.anzeigen {
+		display: grid;
+		flex-shrink: 0;
+		place-items: center;
+		width: auto;
+		margin: 0;
+		padding: 0 0.5rem;
+		border: 1px solid var(--border);
+		border-radius: 0.375rem;
+		background-color: transparent;
+		color: var(--text);
 	}
 
 	button {
