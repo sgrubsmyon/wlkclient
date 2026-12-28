@@ -82,18 +82,23 @@ function newRef() {
 	return `best-${Date.now().toString(36)}-${refCounter}`;
 }
 
-/** ISO calendar week, matching the `kw` column of `bestellung`. */
-function kalenderwoche(date: Date) {
+/** ISO year and calendar week, matching the `jahr`/`kw` columns of `bestellung`. */
+function isoJahrUndKw(date: Date) {
 	const day = new SvelteDate(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
 	const weekday = day.getUTCDay() || 7;
 	day.setUTCDate(day.getUTCDate() + 4 - weekday);
 	const start = new SvelteDate(Date.UTC(day.getUTCFullYear(), 0, 1));
-	return Math.ceil(((day.getTime() - start.getTime()) / 86400000 + 1) / 7);
+	return {
+		jahr: day.getUTCFullYear(),
+		kw: Math.ceil(((day.getTime() - start.getTime()) / 86400000 + 1) / 7)
+	};
 }
 
-/** Default delivery week like the Java POS: the following week, capped at 53. */
-function naechsteKw() {
-	return Math.min(53, kalenderwoche(new SvelteDate()) + 1);
+/** Default delivery week: the following ISO week, which may already be in the next year. */
+function naechsteWoche() {
+	const date = new SvelteDate();
+	date.setDate(date.getDate() + 7);
+	return isoJahrUndKw(date);
 }
 
 function lesen(): Gespeichert {
@@ -142,8 +147,8 @@ export class BestellungStore {
 	bestellNr = $state<number | null>(null);
 	/** Typ of the stored order; differs from `typ` after "Typ ändern". */
 	originalTyp = $state<BestellTyp | null>(null);
-	jahr = $state(new SvelteDate().getFullYear());
-	kw = $state(naechsteKw());
+	jahr = $state(naechsteWoche().jahr);
+	kw = $state(naechsteWoche().kw);
 	positionen = $state<BestellPosition[]>([]);
 	restored = $state(false);
 	busy = $state(false);
@@ -170,8 +175,8 @@ export class BestellungStore {
 	private uebernehmen(backup?: BestellBackup) {
 		this.bestellNr = backup?.bestellNr ?? null;
 		this.originalTyp = backup?.bestellNr != null ? (backup.originalTyp ?? this.typ) : null;
-		this.jahr = backup?.jahr ?? new SvelteDate().getFullYear();
-		this.kw = backup?.kw ?? naechsteKw();
+		this.jahr = backup?.jahr ?? naechsteWoche().jahr;
+		this.kw = backup?.kw ?? naechsteWoche().kw;
 		this.positionen = (backup?.positionen ?? []).map((row) => ({ ...row }));
 	}
 
