@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Search from '@lucide/svelte/icons/search';
@@ -11,12 +12,15 @@
 	import { api } from '#lib/api.js';
 	import type { Produktgruppe } from '#lib/types.js';
 
-	let { q = '' }: { q?: string } = $props();
-
-	let eingabe = $state<string | null>(null);
-	const begriff = $derived(eingabe ?? q);
+	const start = page.url.searchParams;
+	let begriff = $state(start.get('q') ?? '');
+	let offen = $state(
+		(start.get('offen') ?? '')
+			.split(',')
+			.map(Number)
+			.filter((id) => Number.isInteger(id) && id > 0)
+	);
 	let gruppen = $state<Produktgruppe[]>([]);
-	let offen = $state<number[]>([]);
 	let error = $state<string | null>(null);
 
 	const wurzeln = $derived(
@@ -40,13 +44,37 @@
 		offen = offen.includes(id) ? offen.filter((other) => other !== id) : [...offen, id];
 	}
 
-	function suchen(event: SubmitEvent) {
-		event.preventDefault();
-		goto(resolve(`/artikel/suche?q=${encodeURIComponent(begriff.trim())}`));
+	/** Expanded groups count their own articles, collapsed ones include the subgroups. */
+	function anzahl(gruppe: Produktgruppe) {
+		return (
+			(offen.includes(gruppe.produktgruppen_id) ? gruppe.n_artikel : gruppe.n_artikel_rekursiv) ?? 0
+		);
 	}
 
-	function anzeigen(id: number) {
-		goto(resolve('/artikel/produktgruppe/[id]', { id: String(id) }));
+	/** The /artikel state to return to: search term and expanded groups. */
+	function zustandsUrl() {
+		const params = new SvelteURLSearchParams();
+		if (begriff.trim()) params.set('q', begriff.trim());
+		if (offen.length) params.set('offen', offen.join(','));
+		const query = params.toString();
+		return query ? `${resolve('/artikel')}?${query}` : resolve('/artikel');
+	}
+
+	function suchen(event: SubmitEvent) {
+		event.preventDefault();
+		const params = new SvelteURLSearchParams();
+		params.set('q', begriff.trim());
+		params.set('zurueck', zustandsUrl());
+		goto(resolve(`/artikel/suche?${params.toString()}`));
+	}
+
+	function anzeigen(gruppe: Produktgruppe) {
+		const params = new SvelteURLSearchParams();
+		if (!offen.includes(gruppe.produktgruppen_id)) params.set('rekursiv', 'true');
+		params.set('zurueck', zustandsUrl());
+		const ziel = resolve('/artikel/produktgruppe/[id]', { id: String(gruppe.produktgruppen_id) });
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		goto(`${ziel}?${params.toString()}`);
 	}
 
 	onMount(async () => {
@@ -63,119 +91,112 @@
 {/if}
 
 <form class="suche" onsubmit={suchen}>
-	<TextInput
-		value={begriff}
-		onchange={(wert) => (eingabe = wert)}
-		placeholder="Artikel durchsuchen…"
-	/>
+	<TextInput bind:value={begriff} placeholder="Artikel durchsuchen…" />
 	<button type="submit" class="suchen">
 		<Search size={18} />
 		Suchen
 	</button>
 </form>
 
-<ul class="baum">
-	{#each wurzeln as wurzel (wurzel.produktgruppen_id)}
-		{@const untergruppen = kinder(wurzel)}
-		<li>
-			<div
-				class="zeile"
-				class:aktiv={page.url.pathname === `/artikel/produktgruppe/${wurzel.produktgruppen_id}`}
-			>
-				{#if untergruppen.length}
-					<button
-						type="button"
-						class="klappen"
-						title={offen.includes(wurzel.produktgruppen_id) ? 'Einklappen' : 'Ausklappen'}
-						onclick={() => umschalten(wurzel.produktgruppen_id)}
-					>
-						{#if offen.includes(wurzel.produktgruppen_id)}
-							<ChevronDown size={16} />
-						{:else}
-							<ChevronRight size={16} />
-						{/if}
-					</button>
-				{:else}
-					<span class="platz"></span>
-				{/if}
-				<button type="button" class="name" onclick={() => anzeigen(wurzel.produktgruppen_id)}>
-					{wurzel.produktgruppen_name}
-				</button>
-				<span class="badge">{wurzel.n_artikel ?? 0}</span>
-			</div>
-			{#if offen.includes(wurzel.produktgruppen_id)}
-				<ul>
-					{#each untergruppen as gruppe (gruppe.produktgruppen_id)}
-						{@const unteruntergruppen = enkel(gruppe)}
-						<li>
-							<div
-								class="zeile"
-								class:aktiv={page.url.pathname ===
-									`/artikel/produktgruppe/${gruppe.produktgruppen_id}`}
-								style:padding-left="1.5rem"
-							>
-								{#if unteruntergruppen.length}
-									<button
-										type="button"
-										class="klappen"
-										title={offen.includes(gruppe.produktgruppen_id) ? 'Einklappen' : 'Ausklappen'}
-										onclick={() => umschalten(gruppe.produktgruppen_id)}
-									>
-										{#if offen.includes(gruppe.produktgruppen_id)}
-											<ChevronDown size={16} />
-										{:else}
-											<ChevronRight size={16} />
-										{/if}
-									</button>
-								{:else}
-									<span class="platz"></span>
-								{/if}
-								<button
-									type="button"
-									class="name"
-									onclick={() => anzeigen(gruppe.produktgruppen_id)}
-								>
-									{gruppe.produktgruppen_name}
-								</button>
-								<span class="badge">{gruppe.n_artikel ?? 0}</span>
-							</div>
-							{#if offen.includes(gruppe.produktgruppen_id)}
-								<ul>
-									{#each unteruntergruppen as untergruppe (untergruppe.produktgruppen_id)}
-										<li>
-											<div
-												class="zeile"
-												class:aktiv={page.url.pathname ===
-													`/artikel/produktgruppe/${untergruppe.produktgruppen_id}`}
-												style:padding-left="3rem"
-											>
-												<span class="platz"></span>
-												<button
-													type="button"
-													class="name"
-													onclick={() => anzeigen(untergruppe.produktgruppen_id)}
-												>
-													{untergruppe.produktgruppen_name}
-												</button>
-												<span class="badge">{untergruppe.n_artikel ?? 0}</span>
-											</div>
-										</li>
-									{/each}
-								</ul>
+<p>Alle Artikel einer Produktgruppe durch Klick auf die Produktgruppe anzeigen.</p>
+<h3>Produktgruppen</h3>
+
+<div class="baum-box">
+	<ul class="baum">
+		{#each wurzeln as wurzel (wurzel.produktgruppen_id)}
+			{@const untergruppen = kinder(wurzel)}
+			<li>
+				<div
+					class="zeile"
+					class:aktiv={page.url.pathname === `/artikel/produktgruppe/${wurzel.produktgruppen_id}`}
+				>
+					{#if untergruppen.length}
+						<button
+							type="button"
+							class="klappen"
+							title={offen.includes(wurzel.produktgruppen_id) ? 'Einklappen' : 'Ausklappen'}
+							onclick={() => umschalten(wurzel.produktgruppen_id)}
+						>
+							{#if offen.includes(wurzel.produktgruppen_id)}
+								<ChevronDown size={16} />
+							{:else}
+								<ChevronRight size={16} />
 							{/if}
-						</li>
-					{/each}
-				</ul>
-			{/if}
-		</li>
-	{/each}
-</ul>
+						</button>
+					{:else}
+						<span class="platz"></span>
+					{/if}
+					<button type="button" class="name" onclick={() => anzeigen(wurzel)}>
+						{wurzel.produktgruppen_name}
+					</button>
+					<span class="badge">{anzahl(wurzel)}</span>
+				</div>
+				{#if offen.includes(wurzel.produktgruppen_id)}
+					<ul>
+						{#each untergruppen as gruppe (gruppe.produktgruppen_id)}
+							{@const unteruntergruppen = enkel(gruppe)}
+							<li>
+								<div
+									class="zeile"
+									class:aktiv={page.url.pathname ===
+										`/artikel/produktgruppe/${gruppe.produktgruppen_id}`}
+									style:padding-left="1.5rem"
+								>
+									{#if unteruntergruppen.length}
+										<button
+											type="button"
+											class="klappen"
+											title={offen.includes(gruppe.produktgruppen_id) ? 'Einklappen' : 'Ausklappen'}
+											onclick={() => umschalten(gruppe.produktgruppen_id)}
+										>
+											{#if offen.includes(gruppe.produktgruppen_id)}
+												<ChevronDown size={16} />
+											{:else}
+												<ChevronRight size={16} />
+											{/if}
+										</button>
+									{:else}
+										<span class="platz"></span>
+									{/if}
+									<button type="button" class="name" onclick={() => anzeigen(gruppe)}>
+										{gruppe.produktgruppen_name}
+									</button>
+									<span class="badge">{anzahl(gruppe)}</span>
+								</div>
+								{#if offen.includes(gruppe.produktgruppen_id)}
+									<ul>
+										{#each unteruntergruppen as untergruppe (untergruppe.produktgruppen_id)}
+											<li>
+												<div
+													class="zeile"
+													class:aktiv={page.url.pathname ===
+														`/artikel/produktgruppe/${untergruppe.produktgruppen_id}`}
+													style:padding-left="3rem"
+												>
+													<span class="platz"></span>
+													<button type="button" class="name" onclick={() => anzeigen(untergruppe)}>
+														{untergruppe.produktgruppen_name}
+													</button>
+													<span class="badge">{anzahl(untergruppe)}</span>
+												</div>
+											</li>
+										{/each}
+									</ul>
+								{/if}
+							</li>
+						{/each}
+					</ul>
+				{/if}
+			</li>
+		{/each}
+	</ul>
+</div>
 
 <style>
 	.suche {
 		display: flex;
 		gap: 0.5rem;
-		margin-bottom: 1rem;
+		margin-bottom: 0.75rem;
 	}
 
 	.suchen {
@@ -195,6 +216,23 @@
 
 	.suchen:hover {
 		filter: brightness(0.92);
+	}
+
+	p {
+		margin: 0 0 0.75rem;
+	}
+
+	h3 {
+		margin: 0 0 0.5rem;
+	}
+
+	.baum-box {
+		flex: 1;
+		min-height: 0;
+		overflow: auto;
+		padding: 0.5rem;
+		border-radius: 0.5rem;
+		background-color: var(--gruppe-bg);
 	}
 
 	.baum,
@@ -238,7 +276,7 @@
 	}
 
 	.name {
-		flex: 1;
+		flex: 0 1 auto;
 		min-width: 0;
 		padding: 0.2rem 0;
 		border: none;
@@ -252,7 +290,7 @@
 	.badge {
 		flex-shrink: 0;
 		min-width: 2rem;
-		margin-right: 0.25rem;
+		margin-left: 1.25rem;
 		padding: 0.05rem 0.4rem;
 		border-radius: 0.75rem;
 		background-color: var(--sidebar-button);

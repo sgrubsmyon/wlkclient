@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import ArtikelSuche from '#lib/ArtikelSuche.svelte';
 	import ArtikelTabelle from '#lib/ArtikelTabelle.svelte';
 
 	const q = $derived(page.url.searchParams.get('q') ?? '');
@@ -8,7 +7,6 @@
 
 <main>
 	<h1>Artikel</h1>
-	<ArtikelSuche {q} />
 	{#key q}<ArtikelTabelle search={q} />{/key}
 </main>
 

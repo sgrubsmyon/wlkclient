@@ -4,6 +4,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
+	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import 'datatables.net-dt/css/dataTables.dataTables.css';
 	import Alert from '#lib/Alert.svelte';
@@ -12,12 +13,17 @@
 	import type { ArtikelDetail } from '#lib/types.js';
 	import type { Api, Config } from 'datatables.net';
 
-	let { search = '', produktgruppe = 0 }: { search?: string; produktgruppe?: number } = $props();
+	let {
+		search = '',
+		produktgruppe = 0,
+		rekursiv = false
+	}: { search?: string; produktgruppe?: number; rekursiv?: boolean } = $props();
 
 	let tableEl: HTMLTableElement | undefined = $state();
 	let dataTable: Api<ArtikelDetail> | undefined;
 	let error = $state<string | null>(null);
 	const startwerte = page.url.searchParams;
+	const zurueck = startwerte.get('zurueck');
 	let inaktive = $state(startwerte.get('inaktive') === '1');
 	let nurSortiment = $state(startwerte.get('sortiment') === '1');
 	let ausgewaehlt = $state<number[]>([]);
@@ -100,7 +106,10 @@
 			.map((term) => term.trim())
 			.filter(Boolean);
 		if (begriffe.length) params.set('search_string', begriffe.join(' '));
-		if (produktgruppe) params.set('produktgruppen_id', String(produktgruppe));
+		if (produktgruppe) {
+			params.set('produktgruppen_id', String(produktgruppe));
+			if (rekursiv) params.set('rekursiv', 'true');
+		}
 		const order = anfrage.order?.[0];
 		if (order) {
 			const spalte = columns?.[order.column];
@@ -141,6 +150,15 @@
 			letzterIndex = index;
 		}
 		markieren();
+	}
+
+	function zurueckGehen() {
+		if (!zurueck) {
+			goto(resolve('/artikel'));
+			return;
+		}
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		goto(zurueck);
 	}
 
 	function neuLaden() {
@@ -256,6 +274,10 @@
 </script>
 
 <div class="steuerung">
+	<button type="button" class="zurueck" onclick={zurueckGehen}>
+		<ArrowLeft size={18} />
+		Zurück
+	</button>
 	<label>
 		<input type="checkbox" bind:checked={inaktive} onchange={neuLaden} />
 		Inaktive Artikel anzeigen
@@ -320,6 +342,23 @@
 		align-items: center;
 		gap: 0.35rem;
 		cursor: pointer;
+	}
+
+	.zurueck {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.3rem 0.75rem;
+		border: 1px solid var(--border);
+		border-radius: 0.375rem;
+		background-color: var(--surface);
+		color: var(--text);
+		font: inherit;
+		cursor: pointer;
+	}
+
+	.zurueck:hover {
+		background-color: var(--border);
 	}
 
 	.tabelle {
