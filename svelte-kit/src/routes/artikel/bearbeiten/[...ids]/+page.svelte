@@ -10,6 +10,7 @@
 	import Trash from '@lucide/svelte/icons/trash';
 	import Alert from '#lib/Alert.svelte';
 	import Auswahl from '#lib/Auswahl.svelte';
+	import Modal from '#lib/Modal.svelte';
 	import Thumbnail from '#lib/Thumbnail.svelte';
 	import Toast from '#lib/Toast.svelte';
 	import { ApiError, api } from '#lib/api.js';
@@ -87,6 +88,7 @@
 	let bildVersion = $state(Date.now());
 	let bildGeloescht = $state(false);
 	let bildBusy = $state(false);
+	let verwerfenFrage = $state(false);
 	let bildFehler = $state<string | null>(null);
 	let uploadInput: HTMLInputElement | undefined = $state();
 	let kameraInput: HTMLInputElement | undefined = $state();
@@ -98,9 +100,18 @@
 			.filter((id) => Number.isInteger(id) && id > 0)
 	);
 	const zurueck = $derived(page.url.searchParams.get('zurueck'));
+	const aenderungen = $derived(Object.keys(geaenderteWerte()).length > 0);
 
 	/** Back to the table page and pagination the edit was started from. */
 	function zurueckGehen() {
+		if (aenderungen) {
+			verwerfenFrage = true;
+			return;
+		}
+		verlassen();
+	}
+
+	function verlassen() {
 		if (!zurueck) {
 			goto(resolve('/artikel'));
 			return;
@@ -562,13 +573,25 @@
 			</div>
 
 			<div class="aktionen">
-				<button type="submit" class="speichern" disabled={busy}>Speichern</button>
+				<button type="submit" class="speichern" disabled={busy || !aenderungen}>Speichern</button>
 				<button type="button" class="zurueck" onclick={zurueckGehen}>Abbrechen</button>
 			</div>
 		</form>
 	{:else}
 		<p>Keine Artikel geladen.</p>
 	{/if}
+
+	<Modal
+		open={verwerfenFrage}
+		title="Änderungen verwerfen?"
+		onclose={() => (verwerfenFrage = false)}
+	>
+		<p>Die Änderungen an den Artikeldaten werden nicht gespeichert.</p>
+		<div class="aktionen">
+			<button type="button" class="speichern" onclick={verlassen}>Ja</button>
+			<button type="button" class="zurueck" onclick={() => (verwerfenFrage = false)}> Nein </button>
+		</div>
+	</Modal>
 </main>
 
 <style>
