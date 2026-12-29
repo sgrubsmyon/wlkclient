@@ -24,13 +24,15 @@
 		art: 'text' | 'zahl' | 'ganzzahl' | 'bool' | 'jaNein';
 		/** Renders a dropdown with these values instead of a text input. */
 		optionen?: string[];
+		/** Maximum number of characters, matching the DB column. */
+		maxzeichen?: number;
 	};
 
 	/** One array per row of the form. */
 	const basisZeile: Feld[] = [
 		{ key: 'artikel_nr', label: 'Artikel-Nr.', art: 'text' },
-		{ key: 'artikel_name', label: 'Artikelname', art: 'text' },
-		{ key: 'kurzname', label: 'Kurzname', art: 'text' },
+		{ key: 'artikel_name', label: 'Artikelname', art: 'text', maxzeichen: 180 },
+		{ key: 'kurzname', label: 'Kurzname', art: 'text', maxzeichen: 50 },
 		{ key: 'barcode', label: 'Barcode', art: 'text' }
 	];
 
@@ -387,6 +389,7 @@
 					class="eingabe"
 					type="text"
 					inputmode={feld.art === 'zahl' ? 'decimal' : 'text'}
+					maxlength={feld.maxzeichen}
 					value={String(form[feld.key] ?? '')}
 					oninput={(event) => (form[feld.key] = event.currentTarget.value)}
 				/>
@@ -694,8 +697,15 @@
 		gap: 0.75rem 1rem;
 	}
 
+	/* Artikelname three times and Kurzname twice as wide as the other fields. */
 	.basis {
-		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+		grid-template-columns: 1fr 3fr 2fr 1fr;
+	}
+
+	@media (max-width: 60rem) {
+		.basis {
+			grid-template-columns: 1fr;
+		}
 	}
 
 	.masse {
