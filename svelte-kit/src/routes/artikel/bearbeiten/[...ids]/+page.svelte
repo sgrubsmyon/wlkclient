@@ -21,7 +21,9 @@
 	type Feld = {
 		key: string;
 		label: string;
-		art: 'text' | 'zahl' | 'bool' | 'textbereich';
+		art: 'text' | 'zahl' | 'bool' | 'jaNein';
+		/** Row the field is rendered in; unset fields share the top row. */
+		reihe?: 'masse' | 'preis';
 	};
 
 	const felder: Feld[] = [
@@ -30,27 +32,24 @@
 		{ key: 'kurzname', label: 'Kurzname', art: 'text' },
 		{ key: 'barcode', label: 'Barcode', art: 'text' },
 		{ key: 'herkunft', label: 'Herkunft', art: 'text' },
-		{ key: 'vpe', label: 'VPE', art: 'zahl' },
-		{ key: 'setgroesse', label: 'Setgröße', art: 'zahl' },
-		{ key: 'bestand', label: 'Bestand', art: 'zahl' },
 		{ key: 'variabler_preis', label: 'Variabler Preis', art: 'bool' },
 		{ key: 'sortiment', label: 'Sortiment', art: 'bool' },
-		{ key: 'lieferbar', label: 'Lieferbar', art: 'bool' }
+		{ key: 'lieferbar', label: 'Lieferbar', art: 'bool' },
+		{ key: 'vpe', label: 'VPE', art: 'zahl', reihe: 'masse' },
+		{ key: 'setgroesse', label: 'Setgröße', art: 'zahl', reihe: 'masse' },
+		{ key: 'menge', label: 'Menge', art: 'zahl', reihe: 'masse' },
+		{ key: 'einheit', label: 'Einheit', art: 'text', reihe: 'masse' },
+		{ key: 'bio', label: 'Bio', art: 'jaNein', reihe: 'masse' },
+		{ key: 'vegan', label: 'Vegan', art: 'jaNein', reihe: 'masse' },
+		{ key: 'bestand', label: 'Bestand', art: 'zahl', reihe: 'masse' },
+		{ key: 'vk_preis', label: 'VK-Preis (€)', art: 'zahl', reihe: 'preis' },
+		{ key: 'empf_vk_preis', label: 'Empf. VK-Preis (€)', art: 'zahl', reihe: 'preis' },
+		{ key: 'ek_preis', label: 'EK-Preis (€)', art: 'zahl', reihe: 'preis' },
+		{ key: 'ek_rabatt', label: 'EK-Rabatt (0–1)', art: 'zahl', reihe: 'preis' }
 	];
 
-	const mengeEinheit: Feld[] = [
-		{ key: 'menge', label: 'Menge', art: 'zahl' },
-		{ key: 'einheit', label: 'Einheit', art: 'text' }
-	];
-
-	const preise: Feld[] = [
-		{ key: 'vk_preis', label: 'VK-Preis (€)', art: 'zahl' },
-		{ key: 'empf_vk_preis', label: 'Empf. VK-Preis (€)', art: 'zahl' },
-		{ key: 'ek_preis', label: 'EK-Preis (€)', art: 'zahl' },
-		{ key: 'ek_rabatt', label: 'EK-Rabatt (0–1)', art: 'zahl' }
-	];
-
-	const alleFelder: Feld[] = [...felder, ...mengeEinheit, ...preise];
+	const felderDer = (reihe: Feld['reihe']) =>
+		reihe ? felder.filter((feld) => feld.reihe === reihe) : felder.filter((feld) => !feld.reihe);
 
 	let artikel = $state<ArtikelDetail[]>([]);
 	let gruppen = $state<Produktgruppe[]>([]);
@@ -113,17 +112,9 @@
 			kommentare: gemeinsam(
 				auswahl.map((a) => a.kommentare ?? ''),
 				''
-			),
-			bio: gemeinsam(
-				auswahl.map((a) => (a.bio == null ? '' : String(a.bio))),
-				''
-			),
-			vegan: gemeinsam(
-				auswahl.map((a) => (a.vegan == null ? '' : String(a.vegan))),
-				''
 			)
 		};
-		for (const feld of alleFelder) {
+		for (const feld of felder) {
 			if (feld.art === 'bool') {
 				werte[feld.key] = gemeinsam(
 					auswahl.map((a) => Boolean(a[feld.key as keyof ArtikelDetail])),
@@ -157,13 +148,13 @@
 		if (form.kommentare !== initial.kommentare) {
 			patch.kommentare = textOderNull(String(form.kommentare ?? ''));
 		}
-		if (form.bio !== initial.bio) patch.bio = form.bio === '' ? null : form.bio === 'true';
-		if (form.vegan !== initial.vegan)
-			patch.vegan = form.vegan === '' ? null : form.vegan === 'true';
-		for (const feld of alleFelder) {
+		for (const feld of felder) {
 			if (form[feld.key] === initial[feld.key]) continue;
 			if (feld.art === 'bool') {
 				patch[feld.key] = Boolean(form[feld.key]);
+			} else if (feld.art === 'jaNein') {
+				const text = String(form[feld.key] ?? '');
+				patch[feld.key] = text === '' ? null : text === 'true';
 			} else if (feld.art === 'zahl') {
 				const text = String(form[feld.key] ?? '').trim();
 				patch[feld.key] = text === '' ? null : Number(text.replace(',', '.'));
@@ -335,6 +326,18 @@
 				/>
 				{feld.label}
 			</label>
+		{:else if feld.art === 'jaNein'}
+			<label>
+				<span>{feld.label}</span>
+				<select
+					value={String(form[feld.key] ?? '')}
+					onchange={(event) => (form[feld.key] = event.currentTarget.value)}
+				>
+					<option value="">unbekannt</option>
+					<option value="true">Ja</option>
+					<option value="false">Nein</option>
+				</select>
+			</label>
 		{:else}
 			<label>
 				<span>{feld.label}</span>
@@ -473,39 +476,29 @@
 
 			<div class="bereich">
 				<h2>Artikeldaten</h2>
-				{#each felder as feld (feld.key)}
-					{@render feldEingabe(feld)}
-				{/each}
-				<label>
-					<span>Beliebtheit</span>
-					<Auswahl
-						bind:value={beliebtheit}
-						options={beliebtheitOptionen}
-						placeholder="(unterschiedlich)"
-					/>
-				</label>
-				<label>
-					<span>Bio</span>
-					<select
-						value={String(form.bio ?? '')}
-						onchange={(event) => (form.bio = event.currentTarget.value)}
-					>
-						<option value="">unbekannt</option>
-						<option value="true">Ja</option>
-						<option value="false">Nein</option>
-					</select>
-				</label>
-				<label>
-					<span>Vegan</span>
-					<select
-						value={String(form.vegan ?? '')}
-						onchange={(event) => (form.vegan = event.currentTarget.value)}
-					>
-						<option value="">unbekannt</option>
-						<option value="true">Ja</option>
-						<option value="false">Nein</option>
-					</select>
-				</label>
+				<div class="zeile basis">
+					{#each felderDer(undefined) as feld (feld.key)}
+						{@render feldEingabe(feld)}
+					{/each}
+					<label>
+						<span>Beliebtheit</span>
+						<Auswahl
+							bind:value={beliebtheit}
+							options={beliebtheitOptionen}
+							placeholder="(unterschiedlich)"
+						/>
+					</label>
+				</div>
+				<div class="zeile masse">
+					{#each felderDer('masse') as feld (feld.key)}
+						{@render feldEingabe(feld)}
+					{/each}
+				</div>
+				<div class="zeile preise">
+					{#each felderDer('preis') as feld (feld.key)}
+						{@render feldEingabe(feld)}
+					{/each}
+				</div>
 				<label class="breit">
 					<span>Kommentare</span>
 					<textarea
@@ -513,20 +506,6 @@
 						value={String(form.kommentare ?? '')}
 						oninput={(event) => (form.kommentare = event.currentTarget.value)}></textarea>
 				</label>
-			</div>
-
-			<div class="bereich">
-				<h2>Menge und Preise</h2>
-				<div class="zeile menge">
-					{#each mengeEinheit as feld (feld.key)}
-						{@render feldEingabe(feld)}
-					{/each}
-				</div>
-				<div class="zeile preise">
-					{#each preise as feld (feld.key)}
-						{@render feldEingabe(feld)}
-					{/each}
-				</div>
 			</div>
 
 			<div class="aktionen">
@@ -664,8 +643,12 @@
 		gap: 0.75rem 1rem;
 	}
 
-	.menge {
-		grid-template-columns: repeat(2, minmax(6rem, 10rem));
+	.basis {
+		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+	}
+
+	.masse {
+		grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
 	}
 
 	.preise {
