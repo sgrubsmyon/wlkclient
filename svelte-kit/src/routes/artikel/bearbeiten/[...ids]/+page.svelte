@@ -367,7 +367,7 @@
 			</select>
 		{:else if feld.art === 'ganzzahl'}
 			<input
-				class="eingabe zahl"
+				class="eingabe zahl spinner"
 				type="number"
 				min="0"
 				step="1"
@@ -767,6 +767,11 @@
 
 	.zahl {
 		text-align: right;
+	}
+
+	/* Keep the text clear of the browser's spin buttons. */
+	.eingabe.spinner {
+		padding-right: 1.7rem;
 	}
 
 	.suffix {
