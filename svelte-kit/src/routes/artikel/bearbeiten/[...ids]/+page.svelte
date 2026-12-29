@@ -340,6 +340,7 @@
 			<label>
 				<span>{feld.label}</span>
 				<select
+					class="eingabe"
 					value={String(form[feld.key] ?? '')}
 					onchange={(event) => (form[feld.key] = event.currentTarget.value)}
 				>
@@ -352,6 +353,7 @@
 			<label>
 				<span>{feld.label}</span>
 				<select
+					class="eingabe"
 					value={String(form[feld.key] ?? '')}
 					onchange={(event) => (form[feld.key] = event.currentTarget.value)}
 				>
@@ -370,6 +372,7 @@
 			<label>
 				<span>{feld.label}</span>
 				<input
+					class="eingabe"
 					type="number"
 					min="0"
 					step="1"
@@ -381,6 +384,7 @@
 			<label>
 				<span>{feld.label}</span>
 				<input
+					class="eingabe"
 					type="text"
 					inputmode={feld.art === 'zahl' ? 'decimal' : 'text'}
 					value={String(form[feld.key] ?? '')}
@@ -547,6 +551,7 @@
 				<label class="breit">
 					<span>Kommentare</span>
 					<textarea
+						class="eingabe"
 						rows="3"
 						value={String(form.kommentare ?? '')}
 						oninput={(event) => (form.kommentare = event.currentTarget.value)}></textarea>
@@ -718,10 +723,7 @@
 		gap: 0.35rem;
 	}
 
-	input[type='text'],
-	input[type='number'],
-	select,
-	textarea {
+	.eingabe {
 		box-sizing: border-box;
 		width: 100%;
 		padding: 0.4rem 0.5rem;
