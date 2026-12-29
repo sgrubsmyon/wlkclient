@@ -568,7 +568,6 @@
 		}
 
 		.tabelle {
-			overflow: auto;
 			min-height: 0;
 			padding-right: 1rem;
 		}
@@ -587,8 +586,15 @@
 	}
 
 	.tabelle {
+		display: flex;
 		flex: 1 1 50%;
+		flex-direction: column;
 		min-width: 0;
+	}
+
+	/* Filter and hints above the table keep their natural height. */
+	.tabelle > :global(*:not(.dt-container)) {
+		flex: none;
 	}
 
 	.details {
@@ -773,14 +779,39 @@
 		color: var(--text);
 	}
 
-	/* Only the table scrolls sideways, the filter above stays put. */
-	:global(.dt-container .dt-layout-full) {
-		overflow-x: auto;
+	/* The DataTables wrapper fills the remaining height; only the table body scrolls. */
+	:global(.dt-container) {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		box-sizing: border-box;
+		min-height: 0;
+		color: var(--text);
 	}
 
-	/* DataTables follows the theme colours. */
-	:global(.dt-container) {
+	:global(.dt-container > .dt-layout-row:not(.dt-layout-table)) {
+		flex: none;
+	}
+
+	:global(.dt-container .dt-layout-row.dt-layout-table) {
+		flex: 1 1 auto;
+		align-items: stretch;
+		min-height: 0;
+		margin: 0;
+	}
+
+	/* Both scroll directions live on the table cell, so the header can stick. */
+	:global(.dt-container .dt-layout-full) {
+		overflow: auto;
+		min-height: 0;
+	}
+
+	:global(table.dataTable thead th) {
+		position: sticky;
+		top: 0;
+		z-index: 1;
 		color: var(--text);
+		background-color: var(--bg);
 	}
 
 	:global(.dt-container .dt-search input),
