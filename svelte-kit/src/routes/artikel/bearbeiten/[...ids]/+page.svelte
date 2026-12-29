@@ -30,19 +30,27 @@
 		{ key: 'kurzname', label: 'Kurzname', art: 'text' },
 		{ key: 'barcode', label: 'Barcode', art: 'text' },
 		{ key: 'herkunft', label: 'Herkunft', art: 'text' },
-		{ key: 'einheit', label: 'Einheit', art: 'text' },
-		{ key: 'menge', label: 'Menge', art: 'zahl' },
 		{ key: 'vpe', label: 'VPE', art: 'zahl' },
 		{ key: 'setgroesse', label: 'Setgröße', art: 'zahl' },
-		{ key: 'vk_preis', label: 'VK-Preis (€)', art: 'zahl' },
-		{ key: 'empf_vk_preis', label: 'Empf. VK-Preis (€)', art: 'zahl' },
-		{ key: 'ek_preis', label: 'EK-Preis (€)', art: 'zahl' },
-		{ key: 'ek_rabatt', label: 'EK-Rabatt (0–1)', art: 'zahl' },
 		{ key: 'bestand', label: 'Bestand', art: 'zahl' },
 		{ key: 'variabler_preis', label: 'Variabler Preis', art: 'bool' },
 		{ key: 'sortiment', label: 'Sortiment', art: 'bool' },
 		{ key: 'lieferbar', label: 'Lieferbar', art: 'bool' }
 	];
+
+	const mengeEinheit: Feld[] = [
+		{ key: 'menge', label: 'Menge', art: 'zahl' },
+		{ key: 'einheit', label: 'Einheit', art: 'text' }
+	];
+
+	const preise: Feld[] = [
+		{ key: 'vk_preis', label: 'VK-Preis (€)', art: 'zahl' },
+		{ key: 'empf_vk_preis', label: 'Empf. VK-Preis (€)', art: 'zahl' },
+		{ key: 'ek_preis', label: 'EK-Preis (€)', art: 'zahl' },
+		{ key: 'ek_rabatt', label: 'EK-Rabatt (0–1)', art: 'zahl' }
+	];
+
+	const alleFelder: Feld[] = [...felder, ...mengeEinheit, ...preise];
 
 	let artikel = $state<ArtikelDetail[]>([]);
 	let gruppen = $state<Produktgruppe[]>([]);
@@ -115,7 +123,7 @@
 				''
 			)
 		};
-		for (const feld of felder) {
+		for (const feld of alleFelder) {
 			if (feld.art === 'bool') {
 				werte[feld.key] = gemeinsam(
 					auswahl.map((a) => Boolean(a[feld.key as keyof ArtikelDetail])),
@@ -152,7 +160,7 @@
 		if (form.bio !== initial.bio) patch.bio = form.bio === '' ? null : form.bio === 'true';
 		if (form.vegan !== initial.vegan)
 			patch.vegan = form.vegan === '' ? null : form.vegan === 'true';
-		for (const feld of felder) {
+		for (const feld of alleFelder) {
 			if (form[feld.key] === initial[feld.key]) continue;
 			if (feld.art === 'bool') {
 				patch[feld.key] = Boolean(form[feld.key]);
@@ -317,6 +325,29 @@
 </script>
 
 <main>
+	{#snippet feldEingabe(feld: Feld)}
+		{#if feld.art === 'bool'}
+			<label class="kontrollkasten">
+				<input
+					type="checkbox"
+					checked={Boolean(form[feld.key])}
+					onchange={(event) => (form[feld.key] = event.currentTarget.checked)}
+				/>
+				{feld.label}
+			</label>
+		{:else}
+			<label>
+				<span>{feld.label}</span>
+				<input
+					type="text"
+					inputmode={feld.art === 'zahl' ? 'decimal' : 'text'}
+					value={String(form[feld.key] ?? '')}
+					oninput={(event) => (form[feld.key] = event.currentTarget.value)}
+				/>
+			</label>
+		{/if}
+	{/snippet}
+
 	<div class="kopf">
 		<button type="button" class="zurueck" onclick={zurueckGehen}>
 			<ArrowLeft size={18} />
@@ -443,26 +474,7 @@
 			<div class="bereich">
 				<h2>Artikeldaten</h2>
 				{#each felder as feld (feld.key)}
-					{#if feld.art === 'bool'}
-						<label class="kontrollkasten">
-							<input
-								type="checkbox"
-								checked={Boolean(form[feld.key])}
-								onchange={(event) => (form[feld.key] = event.currentTarget.checked)}
-							/>
-							{feld.label}
-						</label>
-					{:else}
-						<label>
-							<span>{feld.label}</span>
-							<input
-								type="text"
-								inputmode={feld.art === 'zahl' ? 'decimal' : 'text'}
-								value={String(form[feld.key] ?? '')}
-								oninput={(event) => (form[feld.key] = event.currentTarget.value)}
-							/>
-						</label>
-					{/if}
+					{@render feldEingabe(feld)}
 				{/each}
 				<label>
 					<span>Beliebtheit</span>
@@ -501,6 +513,20 @@
 						value={String(form.kommentare ?? '')}
 						oninput={(event) => (form.kommentare = event.currentTarget.value)}></textarea>
 				</label>
+			</div>
+
+			<div class="bereich">
+				<h2>Menge und Preise</h2>
+				<div class="zeile menge">
+					{#each mengeEinheit as feld (feld.key)}
+						{@render feldEingabe(feld)}
+					{/each}
+				</div>
+				<div class="zeile preise">
+					{#each preise as feld (feld.key)}
+						{@render feldEingabe(feld)}
+					{/each}
+				</div>
 			</div>
 
 			<div class="aktionen">
@@ -630,6 +656,20 @@
 
 	.breit {
 		grid-column: 1 / -1;
+	}
+
+	.zeile {
+		display: grid;
+		grid-column: 1 / -1;
+		gap: 0.75rem 1rem;
+	}
+
+	.menge {
+		grid-template-columns: repeat(2, minmax(6rem, 10rem));
+	}
+
+	.preise {
+		grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
 	}
 
 	.kontrollkasten {
