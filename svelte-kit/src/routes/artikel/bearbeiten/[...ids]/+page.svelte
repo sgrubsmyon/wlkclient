@@ -226,11 +226,8 @@
 				}
 			}
 			artikel = gespeichert;
-			initial = { ...form };
-			initialGruppe = produktgruppenId;
-			initialLieferant = lieferantId;
-			initialBeliebtheit = beliebtheit;
 			meldung = `${gespeichert.length} Artikel gespeichert.`;
+			verlassen();
 		} catch (caught) {
 			error = caught instanceof Error ? caught.message : String(caught);
 		} finally {
@@ -573,7 +570,9 @@
 			</div>
 
 			<div class="aktionen">
-				<button type="submit" class="speichern" disabled={busy || !aenderungen}>Speichern</button>
+				<button type="submit" class="speichern" disabled={busy || !aenderungen}>
+					Speichern und schließen
+				</button>
 				<button type="button" class="zurueck" onclick={zurueckGehen}>Abbrechen</button>
 			</div>
 		</form>
