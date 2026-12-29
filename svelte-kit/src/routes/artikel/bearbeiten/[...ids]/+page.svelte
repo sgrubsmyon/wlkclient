@@ -52,7 +52,7 @@
 		{ key: 'einheit', label: 'Einheit', art: 'text', optionen: ['St.', 'kg', 'l'] },
 		{ key: 'bio', label: 'Bio', art: 'jaNein' },
 		{ key: 'vegan', label: 'Vegan', art: 'jaNein' },
-		{ key: 'bestand', label: 'Bestand', art: 'zahl' }
+		{ key: 'bestand', label: 'Bestand', art: 'ganzzahl' }
 	];
 
 	const preisZeile: Feld[] = [
