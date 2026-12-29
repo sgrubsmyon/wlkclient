@@ -169,6 +169,7 @@
 	</form>
 
 	<div class="filter">
+		<span class="filter-label">Filtern:</span>
 		<label for="von">Von:</label>
 		<input id="von" type="date" bind:value={von} onchange={() => load()} />
 		<label for="bis">Bis:</label>
@@ -290,6 +291,10 @@
 		align-items: center;
 		gap: 0.75rem;
 		margin-bottom: 1rem;
+	}
+
+	.filter-label {
+		font-weight: 700;
 	}
 
 	.setzen .entnahme {
