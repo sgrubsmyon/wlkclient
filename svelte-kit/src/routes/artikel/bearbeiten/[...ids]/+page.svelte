@@ -23,7 +23,7 @@
 		label: string;
 		art: 'text' | 'zahl' | 'bool' | 'jaNein';
 		/** Row the field is rendered in; unset fields share the top row. */
-		reihe?: 'masse' | 'preis';
+		reihe?: 'masse' | 'preis' | 'kontrollen';
 	};
 
 	const felder: Feld[] = [
@@ -32,9 +32,9 @@
 		{ key: 'kurzname', label: 'Kurzname', art: 'text' },
 		{ key: 'barcode', label: 'Barcode', art: 'text' },
 		{ key: 'herkunft', label: 'Herkunft', art: 'text' },
-		{ key: 'variabler_preis', label: 'Variabler Preis', art: 'bool' },
-		{ key: 'sortiment', label: 'Sortiment', art: 'bool' },
-		{ key: 'lieferbar', label: 'Lieferbar', art: 'bool' },
+		{ key: 'variabler_preis', label: 'Variabler Preis', art: 'bool', reihe: 'kontrollen' },
+		{ key: 'sortiment', label: 'Sortiment', art: 'bool', reihe: 'kontrollen' },
+		{ key: 'lieferbar', label: 'Lieferbar', art: 'bool', reihe: 'kontrollen' },
 		{ key: 'vpe', label: 'VPE', art: 'zahl', reihe: 'masse' },
 		{ key: 'setgroesse', label: 'Setgröße', art: 'zahl', reihe: 'masse' },
 		{ key: 'menge', label: 'Menge', art: 'zahl', reihe: 'masse' },
@@ -480,6 +480,11 @@
 					{#each felderDer(undefined) as feld (feld.key)}
 						{@render feldEingabe(feld)}
 					{/each}
+				</div>
+				<div class="zeile kontrollen">
+					{#each felderDer('kontrollen') as feld (feld.key)}
+						{@render feldEingabe(feld)}
+					{/each}
 					<label>
 						<span>Beliebtheit</span>
 						<Auswahl
@@ -649,6 +654,11 @@
 
 	.masse {
 		grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+	}
+
+	.kontrollen {
+		grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+		align-items: end;
 	}
 
 	.preise {
