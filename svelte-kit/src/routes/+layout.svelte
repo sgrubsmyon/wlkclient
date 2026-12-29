@@ -133,7 +133,8 @@
 				page.url.pathname.startsWith('/artikel/suche') ||
 				page.url.pathname.startsWith('/artikel/produktgruppe') ||
 				page.url.pathname.startsWith('/verkaeufe') ||
-				page.url.pathname.startsWith('/bestellen')}
+				page.url.pathname.startsWith('/bestellen') ||
+				page.url.pathname.startsWith('/kassenstand')}
 		>
 			{#if data.user && data.tse}
 				{#if !data.tse.accessible}
