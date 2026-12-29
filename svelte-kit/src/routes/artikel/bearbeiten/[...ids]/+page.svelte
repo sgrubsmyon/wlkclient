@@ -524,6 +524,7 @@
 
 			<div class="aktionen">
 				<button type="submit" class="speichern" disabled={busy}>Speichern</button>
+				<button type="button" class="zurueck" onclick={zurueckGehen}>Abbrechen</button>
 			</div>
 		</form>
 	{:else}
@@ -705,6 +706,7 @@
 
 	.aktionen {
 		display: flex;
+		align-items: center;
 		gap: 1rem;
 	}
 
