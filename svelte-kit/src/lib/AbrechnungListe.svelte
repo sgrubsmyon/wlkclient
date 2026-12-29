@@ -581,6 +581,7 @@
 
 <div class="kopf">
 	<div class="filter">
+		<span class="filter-label">Filtern:</span>
 		<label for="von">Von:</label>
 		<input id="von" type="date" bind:value={von} onchange={filterAnwenden} />
 		<label for="bis">Bis:</label>
@@ -818,6 +819,10 @@
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
+	}
+
+	.filter-label {
+		font-weight: 700;
 	}
 
 	.filter input {
