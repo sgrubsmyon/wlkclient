@@ -50,8 +50,8 @@
 	const masseZeile: Feld[] = [
 		{ key: 'vpe', label: 'VPE (Verpackungseinheit)', art: 'ganzzahl', suffix: 'Sets pro Packung' },
 		{ key: 'setgroesse', label: 'Setgröße', art: 'ganzzahl', suffix: 'Artikel pro Set' },
-		{ key: 'menge', label: 'Menge (pro Artikel)', art: 'zahl', suffix: 'St./kg/l' },
-		{ key: 'einheit', label: 'Einheit (St./kg/l)', art: 'text', optionen: ['St.', 'kg', 'l'] },
+		{ key: 'menge', label: 'Menge (pro Artikel)', art: 'zahl', suffix: 'St./g/ml' },
+		{ key: 'einheit', label: 'Einheit (St./g/ml)', art: 'text', optionen: ['St.', 'g', 'ml'] },
 		{ key: 'bio', label: 'Bio', art: 'jaNein' },
 		{ key: 'vegan', label: 'Vegan', art: 'jaNein' },
 		{ key: 'bestand', label: 'Bestand', art: 'ganzzahl' }
