@@ -21,7 +21,9 @@
 	type Feld = {
 		key: string;
 		label: string;
-		art: 'text' | 'zahl' | 'bool' | 'jaNein';
+		art: 'text' | 'zahl' | 'ganzzahl' | 'bool' | 'jaNein';
+		/** Renders a dropdown with these values instead of a text input. */
+		optionen?: string[];
 	};
 
 	/** One array per row of the form. */
@@ -41,10 +43,10 @@
 	];
 
 	const masseZeile: Feld[] = [
-		{ key: 'vpe', label: 'VPE', art: 'zahl' },
-		{ key: 'setgroesse', label: 'Setgröße', art: 'zahl' },
+		{ key: 'vpe', label: 'VPE', art: 'ganzzahl' },
+		{ key: 'setgroesse', label: 'Setgröße', art: 'ganzzahl' },
 		{ key: 'menge', label: 'Menge', art: 'zahl' },
-		{ key: 'einheit', label: 'Einheit', art: 'text' },
+		{ key: 'einheit', label: 'Einheit', art: 'text', optionen: ['St.', 'kg', 'l'] },
 		{ key: 'bio', label: 'Bio', art: 'jaNein' },
 		{ key: 'vegan', label: 'Vegan', art: 'jaNein' },
 		{ key: 'bestand', label: 'Bestand', art: 'zahl' }
@@ -163,7 +165,7 @@
 			} else if (feld.art === 'jaNein') {
 				const text = String(form[feld.key] ?? '');
 				patch[feld.key] = text === '' ? null : text === 'true';
-			} else if (feld.art === 'zahl') {
+			} else if (feld.art === 'zahl' || feld.art === 'ganzzahl') {
 				const text = String(form[feld.key] ?? '').trim();
 				patch[feld.key] = text === '' ? null : Number(text.replace(',', '.'));
 			} else {
@@ -345,6 +347,35 @@
 					<option value="true">Ja</option>
 					<option value="false">Nein</option>
 				</select>
+			</label>
+		{:else if feld.optionen}
+			<label>
+				<span>{feld.label}</span>
+				<select
+					value={String(form[feld.key] ?? '')}
+					onchange={(event) => (form[feld.key] = event.currentTarget.value)}
+				>
+					{#if !form[feld.key]}
+						<option value="">–</option>
+					{/if}
+					{#each feld.optionen as option (option)}
+						<option value={option}>{option}</option>
+					{/each}
+					{#if form[feld.key] && !feld.optionen.includes(String(form[feld.key]))}
+						<option value={String(form[feld.key])}>{String(form[feld.key])}</option>
+					{/if}
+				</select>
+			</label>
+		{:else if feld.art === 'ganzzahl'}
+			<label>
+				<span>{feld.label}</span>
+				<input
+					type="number"
+					min="0"
+					step="1"
+					value={String(form[feld.key] ?? '')}
+					oninput={(event) => (form[feld.key] = event.currentTarget.value)}
+				/>
 			</label>
 		{:else}
 			<label>
@@ -688,6 +719,7 @@
 	}
 
 	input[type='text'],
+	input[type='number'],
 	select,
 	textarea {
 		box-sizing: border-box;
