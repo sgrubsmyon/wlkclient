@@ -167,6 +167,7 @@
 		top: 0;
 		z-index: 100;
 		flex: none;
+		box-sizing: border-box;
 		height: 100vh;
 		width: max-content;
 		max-width: 13.75rem;

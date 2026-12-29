@@ -289,12 +289,14 @@
 
 	.badge {
 		flex-shrink: 0;
-		min-width: 2rem;
-		margin-left: 1.25rem;
+		min-width: 1rem;
+		margin-left: 0.5rem;
 		padding: 0.05rem 0.4rem;
 		border-radius: 0.75rem;
-		background-color: var(--sidebar-button);
-		color: #fff;
+		/* background-color: var(--sidebar-button);
+		   color: #fff; */
+		background-color: #98cfd3;
+		color: #3354af;
 		font-size: 0.8rem;
 		text-align: center;
 	}
