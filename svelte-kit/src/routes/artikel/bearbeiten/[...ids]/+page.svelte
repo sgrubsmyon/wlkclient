@@ -22,34 +22,42 @@
 		key: string;
 		label: string;
 		art: 'text' | 'zahl' | 'bool' | 'jaNein';
-		/** Row the field is rendered in; unset fields share the top row. */
-		reihe?: 'masse' | 'preis' | 'kontrollen';
 	};
 
-	const felder: Feld[] = [
+	/** One array per row of the form. */
+	const basisZeile: Feld[] = [
 		{ key: 'artikel_nr', label: 'Artikel-Nr.', art: 'text' },
 		{ key: 'artikel_name', label: 'Artikelname', art: 'text' },
 		{ key: 'kurzname', label: 'Kurzname', art: 'text' },
-		{ key: 'barcode', label: 'Barcode', art: 'text' },
-		{ key: 'herkunft', label: 'Herkunft', art: 'text' },
-		{ key: 'variabler_preis', label: 'Variabler Preis', art: 'bool', reihe: 'kontrollen' },
-		{ key: 'sortiment', label: 'Sortiment', art: 'bool', reihe: 'kontrollen' },
-		{ key: 'lieferbar', label: 'Lieferbar', art: 'bool', reihe: 'kontrollen' },
-		{ key: 'vpe', label: 'VPE', art: 'zahl', reihe: 'masse' },
-		{ key: 'setgroesse', label: 'Setgröße', art: 'zahl', reihe: 'masse' },
-		{ key: 'menge', label: 'Menge', art: 'zahl', reihe: 'masse' },
-		{ key: 'einheit', label: 'Einheit', art: 'text', reihe: 'masse' },
-		{ key: 'bio', label: 'Bio', art: 'jaNein', reihe: 'masse' },
-		{ key: 'vegan', label: 'Vegan', art: 'jaNein', reihe: 'masse' },
-		{ key: 'bestand', label: 'Bestand', art: 'zahl', reihe: 'masse' },
-		{ key: 'vk_preis', label: 'VK-Preis (€)', art: 'zahl', reihe: 'preis' },
-		{ key: 'empf_vk_preis', label: 'Empf. VK-Preis (€)', art: 'zahl', reihe: 'preis' },
-		{ key: 'ek_preis', label: 'EK-Preis (€)', art: 'zahl', reihe: 'preis' },
-		{ key: 'ek_rabatt', label: 'EK-Rabatt (0–1)', art: 'zahl', reihe: 'preis' }
+		{ key: 'barcode', label: 'Barcode', art: 'text' }
 	];
 
-	const felderDer = (reihe: Feld['reihe']) =>
-		reihe ? felder.filter((feld) => feld.reihe === reihe) : felder.filter((feld) => !feld.reihe);
+	const herkunft: Feld = { key: 'herkunft', label: 'Herkunft', art: 'text' };
+
+	const kontrollZeile: Feld[] = [
+		{ key: 'variabler_preis', label: 'Variabler Preis', art: 'bool' },
+		{ key: 'sortiment', label: 'Sortiment', art: 'bool' },
+		{ key: 'lieferbar', label: 'Lieferbar', art: 'bool' }
+	];
+
+	const masseZeile: Feld[] = [
+		{ key: 'vpe', label: 'VPE', art: 'zahl' },
+		{ key: 'setgroesse', label: 'Setgröße', art: 'zahl' },
+		{ key: 'menge', label: 'Menge', art: 'zahl' },
+		{ key: 'einheit', label: 'Einheit', art: 'text' },
+		{ key: 'bio', label: 'Bio', art: 'jaNein' },
+		{ key: 'vegan', label: 'Vegan', art: 'jaNein' },
+		{ key: 'bestand', label: 'Bestand', art: 'zahl' }
+	];
+
+	const preisZeile: Feld[] = [
+		{ key: 'vk_preis', label: 'VK-Preis (€)', art: 'zahl' },
+		{ key: 'empf_vk_preis', label: 'Empf. VK-Preis (€)', art: 'zahl' },
+		{ key: 'ek_preis', label: 'EK-Preis (€)', art: 'zahl' },
+		{ key: 'ek_rabatt', label: 'EK-Rabatt (0–1)', art: 'zahl' }
+	];
+
+	const felder: Feld[] = [...basisZeile, ...kontrollZeile, herkunft, ...masseZeile, ...preisZeile];
 
 	let artikel = $state<ArtikelDetail[]>([]);
 	let gruppen = $state<Produktgruppe[]>([]);
@@ -477,12 +485,12 @@
 			<div class="bereich">
 				<h2>Artikeldaten</h2>
 				<div class="zeile basis">
-					{#each felderDer(undefined) as feld (feld.key)}
+					{#each basisZeile as feld (feld.key)}
 						{@render feldEingabe(feld)}
 					{/each}
 				</div>
 				<div class="zeile kontrollen">
-					{#each felderDer('kontrollen') as feld (feld.key)}
+					{#each kontrollZeile as feld (feld.key)}
 						{@render feldEingabe(feld)}
 					{/each}
 					<label>
@@ -493,14 +501,15 @@
 							placeholder="(unterschiedlich)"
 						/>
 					</label>
+					{@render feldEingabe(herkunft)}
 				</div>
 				<div class="zeile masse">
-					{#each felderDer('masse') as feld (feld.key)}
+					{#each masseZeile as feld (feld.key)}
 						{@render feldEingabe(feld)}
 					{/each}
 				</div>
 				<div class="zeile preise">
-					{#each felderDer('preis') as feld (feld.key)}
+					{#each preisZeile as feld (feld.key)}
 						{@render feldEingabe(feld)}
 					{/each}
 				</div>
@@ -657,8 +666,14 @@
 	}
 
 	.kontrollen {
-		grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+		display: flex;
+		flex-wrap: wrap;
 		align-items: end;
+		gap: 0.75rem 1rem;
+	}
+
+	.kontrollen > label:not(.kontrollkasten) {
+		flex: 1 1 10rem;
 	}
 
 	.preise {
