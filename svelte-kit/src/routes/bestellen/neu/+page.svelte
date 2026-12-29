@@ -19,6 +19,7 @@
 		BestellungStore,
 		backupFuer,
 		beliebtheitInfo,
+		typName,
 		type BestellTyp
 	} from '#lib/bestellung.svelte.js';
 	import { api } from '#lib/api.js';
@@ -301,7 +302,7 @@
 					onchange={(event) => typWechseln(event.currentTarget.value)}
 				>
 					{#each BESTELL_TYPEN as typ (typ)}
-						<option value={typ}>{typ}</option>
+						<option value={typ}>{typName(typ)}</option>
 					{/each}
 				</select>
 				<button type="button" onclick={openTypModal}>Typ ändern</button>
@@ -381,13 +382,13 @@
 		<label for="neuer-typ">Neuer Typ:</label>
 		<select id="neuer-typ" bind:value={neuerTyp}>
 			{#each BESTELL_TYPEN as typ (typ)}
-				<option value={typ}>{typ}</option>
+				<option value={typ}>{typName(typ)}</option>
 			{/each}
 		</select>
 	</div>
 	{#if zielBackup && zielBackup.positionen.length}
 		<p class="warnung">
-			Für den Typ {neuerTyp} gibt es bereits eine begonnene Bestellung mit
+			Für den Typ {typName(neuerTyp)} gibt es bereits eine begonnene Bestellung mit
 			{zielBackup.positionen.length} Positionen. Sie wird überschrieben.
 		</p>
 	{/if}

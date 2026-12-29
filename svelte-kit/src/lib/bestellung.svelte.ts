@@ -6,6 +6,11 @@ export type BestellTyp = 'LM' | 'KHW' | 'IVT' | 'FHZ';
 
 export const BESTELL_TYPEN: BestellTyp[] = ['LM', 'KHW', 'IVT', 'FHZ'];
 
+/** Display name of a typ; only food articles can go into the FHZ template. */
+export function typName(typ: string) {
+	return typ === 'FHZ' ? 'LM FHZ' : typ;
+}
+
 export type BestellPosition = {
 	ref: string;
 	artikel_id: number;

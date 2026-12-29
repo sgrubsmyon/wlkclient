@@ -22,6 +22,7 @@
 		bearbeiten,
 		backupFuer,
 		gesPreis,
+		typName,
 		type BestellBackup,
 		type BestellPosition,
 		type BestellTyp
@@ -299,7 +300,7 @@
 		error = null;
 		try {
 			await api(`bestellung/${loeschen.bestell_nr}?typ=${loeschen.typ}`, { method: 'DELETE' });
-			hinweis = `Bestellung Nr. ${loeschen.bestell_nr} (${loeschen.typ}) gelöscht.`;
+			hinweis = `Bestellung Nr. ${loeschen.bestell_nr} (${typName(loeschen.typ)}) gelöscht.`;
 			loeschen = null;
 			selected = null;
 			details = null;
@@ -477,7 +478,7 @@
 								tabindex="0"
 							>
 								<td>{bestellung.bestell_nr}</td>
-								<td>{bestellung.typ}</td>
+								<td>{typName(bestellung.typ)}</td>
 								<td>{bestellung.jahr}</td>
 								<td>{bestellung.kw}</td>
 								<td>{datum(bestellung.bestell_datum)}</td>
@@ -535,7 +536,7 @@
 		{#if details}
 			<div class="kopf">
 				<strong>Bestellung Nr. {details.bestell_nr}</strong>
-				<span>Typ {details.typ}</span>
+				<span>Typ {typName(details.typ)}</span>
 				<span>{datum(details.bestell_datum)}</span>
 				<PillGroup options={ansichten} bind:value={ansicht} />
 			</div>
@@ -560,7 +561,9 @@
 </div>
 
 <Modal open={loeschen != null} title="Bestellung löschen" onclose={() => (loeschen = null)}>
-	<p>Bestellung Nr. {loeschen?.bestell_nr} (Typ {loeschen?.typ}) wirklich löschen?</p>
+	<p>
+		Bestellung Nr. {loeschen?.bestell_nr} (Typ {typName(loeschen?.typ ?? '')}) wirklich löschen?
+	</p>
 	<div class="modal-actions">
 		<button type="button" class="secondary" onclick={() => (loeschen = null)}>Nein</button>
 		<button type="button" class="primary" disabled={busy} onclick={loeschenBestaetigen}>Ja</button>
@@ -573,8 +576,8 @@
 	onclose={() => (bearbeitenAuftrag = null)}
 >
 	<p>
-		Es wird bereits an einer Bestellung vom Typ {bearbeitenAuftrag?.typ} gearbeitet. Um diese Bestellung
-		zu bearbeiten, muss die bisherige Bestellung gelöscht werden. Fortfahren?
+		Es wird bereits an einer Bestellung vom Typ {typName(bearbeitenAuftrag?.typ ?? '')} gearbeitet. Um
+		diese Bestellung zu bearbeiten, muss die bisherige Bestellung gelöscht werden. Fortfahren?
 	</p>
 	<div class="modal-actions">
 		<button type="button" class="secondary" onclick={() => (bearbeitenAuftrag = null)}>
