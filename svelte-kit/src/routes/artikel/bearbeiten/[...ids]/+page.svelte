@@ -122,6 +122,17 @@
 		goto(zurueck);
 	}
 
+	/** Steps the number field the clicked arrow belongs to. */
+	function schritt(event: MouseEvent, feld: Feld, richtung: number) {
+		const ziel = event.currentTarget as HTMLElement;
+		const input = ziel.closest('.zahlfeld')?.querySelector('input');
+		if (!input) return;
+		if (richtung > 0) input.stepUp();
+		else input.stepDown();
+		// stepUp/stepDown fire no input event, so sync the form value here.
+		form[feld.key] = input.value;
+	}
+
 	function textOderNull(wert: string) {
 		const text = wert.trim();
 		return text === '' ? null : text;
@@ -366,14 +377,26 @@
 				{/if}
 			</select>
 		{:else if feld.art === 'ganzzahl'}
-			<input
-				class="eingabe zahl spinner"
-				type="number"
-				min="0"
-				step="1"
-				value={String(form[feld.key] ?? '')}
-				oninput={(event) => (form[feld.key] = event.currentTarget.value)}
-			/>
+			<div class="zahlfeld">
+				<input
+					class="eingabe zahl"
+					type="number"
+					min="0"
+					step="1"
+					value={String(form[feld.key] ?? '')}
+					oninput={(event) => (form[feld.key] = event.currentTarget.value)}
+				/>
+				<div class="pfeile">
+					<button type="button" aria-label="Erhöhen" onclick={(event) => schritt(event, feld, 1)}
+						>▲</button
+					>
+					<button
+						type="button"
+						aria-label="Verringern"
+						onclick={(event) => schritt(event, feld, -1)}>▼</button
+					>
+				</div>
+			</div>
 		{:else}
 			<input
 				class="eingabe"
@@ -760,7 +783,8 @@
 		gap: 0.25rem 0.5rem;
 	}
 
-	.feldreihe .eingabe {
+	.feldreihe .eingabe,
+	.feldreihe .zahlfeld {
 		flex: 1 1 5rem;
 		min-width: 0;
 	}
@@ -769,9 +793,44 @@
 		text-align: right;
 	}
 
-	/* Keep the text clear of the browser's spin buttons. */
-	.eingabe.spinner {
-		padding-right: 1.7rem;
+	/* Own arrows: Firefox glues its native ones to the text, padding shifts both. */
+	.zahlfeld {
+		position: relative;
+	}
+
+	.zahlfeld .eingabe {
+		appearance: textfield;
+		padding-right: 1.9rem;
+	}
+
+	.zahlfeld .eingabe::-webkit-inner-spin-button,
+	.zahlfeld .eingabe::-webkit-outer-spin-button {
+		appearance: none;
+		margin: 0;
+	}
+
+	.pfeile {
+		position: absolute;
+		inset: 1px 1px 1px auto;
+		display: flex;
+		flex-direction: column;
+		width: 1.4rem;
+	}
+
+	.pfeile button {
+		flex: 1;
+		padding: 0;
+		border: none;
+		border-radius: 0.2rem;
+		background: transparent;
+		color: var(--text);
+		font-size: 0.5rem;
+		line-height: 1;
+		cursor: pointer;
+	}
+
+	.pfeile button:hover {
+		background-color: var(--border);
 	}
 
 	.suffix {
