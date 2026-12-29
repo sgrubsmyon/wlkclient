@@ -44,23 +44,23 @@
 	const kontrollZeile: Feld[] = [
 		{ key: 'variabler_preis', label: 'Variabler Preis', art: 'bool' },
 		{ key: 'sortiment', label: 'Sortiment', art: 'bool' },
-		{ key: 'lieferbar', label: 'Lieferbar', art: 'bool' }
+		{ key: 'lieferbar', label: 'Sofort lieferbar', art: 'bool' }
 	];
 
 	const masseZeile: Feld[] = [
 		{ key: 'vpe', label: 'VPE (Verpackungseinheit)', art: 'ganzzahl', suffix: 'Sets pro Packung' },
-		{ key: 'setgroesse', label: 'Setgröße', art: 'ganzzahl' },
-		{ key: 'menge', label: 'Menge (pro Artikel)', art: 'zahl' },
-		{ key: 'einheit', label: 'Einheit', art: 'text', optionen: ['St.', 'kg', 'l'] },
+		{ key: 'setgroesse', label: 'Setgröße', art: 'ganzzahl', suffix: 'Artikel pro Set' },
+		{ key: 'menge', label: 'Menge (pro Artikel)', art: 'zahl', suffix: 'St./kg/l' },
+		{ key: 'einheit', label: 'Einheit (St./kg/l)', art: 'text', optionen: ['St.', 'kg', 'l'] },
 		{ key: 'bio', label: 'Bio', art: 'jaNein' },
 		{ key: 'vegan', label: 'Vegan', art: 'jaNein' },
 		{ key: 'bestand', label: 'Bestand', art: 'ganzzahl' }
 	];
 
 	const preisZeile: Feld[] = [
-		{ key: 'vk_preis', label: 'VK-Preis (€)', art: 'zahl' },
-		{ key: 'empf_vk_preis', label: 'Empf. VK-Preis (€)', art: 'zahl' },
-		{ key: 'ek_preis', label: 'EK-Preis (€)', art: 'zahl' },
+		{ key: 'vk_preis', label: 'VK-Preis (für Artikel)', art: 'zahl', suffix: '€' },
+		{ key: 'empf_vk_preis', label: 'Empf. VK-Preis (für Set)', art: 'zahl', suffix: '€' },
+		{ key: 'ek_preis', label: 'EK-Preis (für Set)', art: 'zahl', suffix: '€' },
 		{ key: 'ek_rabatt', label: 'EK-Rabatt (0–1)', art: 'zahl' }
 	];
 
