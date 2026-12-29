@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 
 	type AuswahlOption = { id: number; label: string; color?: string };
 
@@ -85,6 +86,7 @@
 		onkeydown={onKeydown}
 		onblur={schliessen}
 	/>
+	<span class="chevron"><ChevronDown size={16} /></span>
 	{#if offen}
 		<ul>
 			{#each gefiltert as option, index (option.id)}
@@ -119,12 +121,21 @@
 	input {
 		width: 100%;
 		box-sizing: border-box;
-		padding: 0.4rem 0.5rem;
+		padding: 0.4rem 1.85rem 0.4rem 0.5rem;
 		border: 1px solid var(--border);
 		border-radius: 0.375rem;
 		background-color: var(--input-bg);
 		color: var(--text);
 		font: inherit;
+	}
+
+	.chevron {
+		position: absolute;
+		top: 50%;
+		right: 0.5rem;
+		display: flex;
+		transform: translateY(-50%);
+		pointer-events: none;
 	}
 
 	input.mit-kuller {
