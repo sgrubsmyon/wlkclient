@@ -367,7 +367,7 @@
 			</select>
 		{:else if feld.art === 'ganzzahl'}
 			<input
-				class="eingabe"
+				class="eingabe zahl"
 				type="number"
 				min="0"
 				step="1"
@@ -377,6 +377,7 @@
 		{:else}
 			<input
 				class="eingabe"
+				class:zahl={feld.art === 'zahl'}
 				type="text"
 				inputmode={feld.art === 'zahl' ? 'decimal' : 'text'}
 				maxlength={feld.maxzeichen}
@@ -762,6 +763,10 @@
 	.feldreihe .eingabe {
 		flex: 1 1 5rem;
 		min-width: 0;
+	}
+
+	.zahl {
+		text-align: right;
 	}
 
 	.suffix {
