@@ -753,6 +753,11 @@
 		flex-direction: row;
 		align-items: center;
 		gap: 0.35rem;
+		cursor: pointer;
+	}
+
+	.kontrollkasten input {
+		cursor: pointer;
 	}
 
 	.eingabe {
