@@ -27,17 +27,19 @@
 		optionen?: string[];
 		/** Maximum number of characters, matching the DB column. */
 		maxzeichen?: number;
+		/** Hint rendered right of the box. */
+		suffix?: string;
 	};
 
 	/** One array per row of the form. */
 	const basisZeile: Feld[] = [
-		{ key: 'artikel_nr', label: 'Artikel-Nr.', art: 'text' },
+		{ key: 'artikel_nr', label: 'Artikel-Nr.', art: 'text', maxzeichen: 30 },
 		{ key: 'artikel_name', label: 'Artikelname', art: 'text', maxzeichen: 180 },
 		{ key: 'kurzname', label: 'Kurzname', art: 'text', maxzeichen: 50 },
-		{ key: 'barcode', label: 'Barcode', art: 'text' }
+		{ key: 'barcode', label: 'Barcode', art: 'text', maxzeichen: 30 }
 	];
 
-	const herkunft: Feld = { key: 'herkunft', label: 'Herkunft', art: 'text' };
+	const herkunft: Feld = { key: 'herkunft', label: 'Herkunft', art: 'text', maxzeichen: 100 };
 
 	const kontrollZeile: Feld[] = [
 		{ key: 'variabler_preis', label: 'Variabler Preis', art: 'bool' },
@@ -46,9 +48,9 @@
 	];
 
 	const masseZeile: Feld[] = [
-		{ key: 'vpe', label: 'VPE', art: 'ganzzahl' },
+		{ key: 'vpe', label: 'VPE (Verpackungseinheit)', art: 'ganzzahl', suffix: 'Sets pro Packung' },
 		{ key: 'setgroesse', label: 'Setgröße', art: 'ganzzahl' },
-		{ key: 'menge', label: 'Menge', art: 'zahl' },
+		{ key: 'menge', label: 'Menge (pro Artikel)', art: 'zahl' },
 		{ key: 'einheit', label: 'Einheit', art: 'text', optionen: ['St.', 'kg', 'l'] },
 		{ key: 'bio', label: 'Bio', art: 'jaNein' },
 		{ key: 'vegan', label: 'Vegan', art: 'jaNein' },
@@ -336,6 +338,54 @@
 </script>
 
 <main>
+	{#snippet steuerung(feld: Feld)}
+		{#if feld.art === 'jaNein'}
+			<select
+				class="eingabe"
+				value={String(form[feld.key] ?? '')}
+				onchange={(event) => (form[feld.key] = event.currentTarget.value)}
+			>
+				<option value="">unbekannt</option>
+				<option value="true">Ja</option>
+				<option value="false">Nein</option>
+			</select>
+		{:else if feld.optionen}
+			<select
+				class="eingabe"
+				value={String(form[feld.key] ?? '')}
+				onchange={(event) => (form[feld.key] = event.currentTarget.value)}
+			>
+				{#if !form[feld.key]}
+					<option value="">–</option>
+				{/if}
+				{#each feld.optionen as option (option)}
+					<option value={option}>{option}</option>
+				{/each}
+				{#if form[feld.key] && !feld.optionen.includes(String(form[feld.key]))}
+					<option value={String(form[feld.key])}>{String(form[feld.key])}</option>
+				{/if}
+			</select>
+		{:else if feld.art === 'ganzzahl'}
+			<input
+				class="eingabe"
+				type="number"
+				min="0"
+				step="1"
+				value={String(form[feld.key] ?? '')}
+				oninput={(event) => (form[feld.key] = event.currentTarget.value)}
+			/>
+		{:else}
+			<input
+				class="eingabe"
+				type="text"
+				inputmode={feld.art === 'zahl' ? 'decimal' : 'text'}
+				maxlength={feld.maxzeichen}
+				value={String(form[feld.key] ?? '')}
+				oninput={(event) => (form[feld.key] = event.currentTarget.value)}
+			/>
+		{/if}
+	{/snippet}
+
 	{#snippet feldEingabe(feld: Feld)}
 		{#if feld.art === 'bool'}
 			<label class="kontrollkasten">
@@ -346,61 +396,15 @@
 				/>
 				{feld.label}
 			</label>
-		{:else if feld.art === 'jaNein'}
-			<label>
-				<span>{feld.label}</span>
-				<select
-					class="eingabe"
-					value={String(form[feld.key] ?? '')}
-					onchange={(event) => (form[feld.key] = event.currentTarget.value)}
-				>
-					<option value="">unbekannt</option>
-					<option value="true">Ja</option>
-					<option value="false">Nein</option>
-				</select>
-			</label>
-		{:else if feld.optionen}
-			<label>
-				<span>{feld.label}</span>
-				<select
-					class="eingabe"
-					value={String(form[feld.key] ?? '')}
-					onchange={(event) => (form[feld.key] = event.currentTarget.value)}
-				>
-					{#if !form[feld.key]}
-						<option value="">–</option>
-					{/if}
-					{#each feld.optionen as option (option)}
-						<option value={option}>{option}</option>
-					{/each}
-					{#if form[feld.key] && !feld.optionen.includes(String(form[feld.key]))}
-						<option value={String(form[feld.key])}>{String(form[feld.key])}</option>
-					{/if}
-				</select>
-			</label>
-		{:else if feld.art === 'ganzzahl'}
-			<label>
-				<span>{feld.label}</span>
-				<input
-					class="eingabe"
-					type="number"
-					min="0"
-					step="1"
-					value={String(form[feld.key] ?? '')}
-					oninput={(event) => (form[feld.key] = event.currentTarget.value)}
-				/>
-			</label>
 		{:else}
-			<label>
+			<label class:mit-suffix={Boolean(feld.suffix)}>
 				<span>{feld.label}</span>
-				<input
-					class="eingabe"
-					type="text"
-					inputmode={feld.art === 'zahl' ? 'decimal' : 'text'}
-					maxlength={feld.maxzeichen}
-					value={String(form[feld.key] ?? '')}
-					oninput={(event) => (form[feld.key] = event.currentTarget.value)}
-				/>
+				<div class="feldreihe">
+					{@render steuerung(feld)}
+					{#if feld.suffix}
+						<span class="suffix">{feld.suffix}</span>
+					{/if}
+				</div>
 			</label>
 		{/if}
 	{/snippet}
@@ -747,6 +751,28 @@
 
 	.preise {
 		grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+	}
+
+	.feldreihe {
+		display: flex;
+		align-items: center;
+		gap: 0.25rem 0.5rem;
+	}
+
+	.feldreihe .eingabe {
+		flex: 1 1 5rem;
+		min-width: 0;
+	}
+
+	.suffix {
+		flex: 0 0 auto;
+		font-size: 0.85rem;
+		white-space: nowrap;
+	}
+
+	/* Suffix fields need room for the hint next to the box. */
+	.masse label.mit-suffix {
+		grid-column: span 2;
 	}
 
 	.kontrollkasten {
