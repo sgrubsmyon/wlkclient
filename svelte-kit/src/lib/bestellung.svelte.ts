@@ -143,6 +143,34 @@ export function bearbeiten(typ: BestellTyp, backup: BestellBackup) {
 }
 
 /**
+ * Editing an article creates a new version with a new id and deactivates the
+ * old row, so open drafts must point to the new article instead.
+ */
+export function artikelErsetzen(altId: number, neu: Artikel) {
+	const data = lesen();
+	const vpe = neu.vpe && neu.vpe > 0 ? neu.vpe : null;
+	for (const backup of Object.values(data.bestellungen)) {
+		if (!backup) continue;
+		backup.positionen = backup.positionen.map((row) =>
+			row.artikel_id === altId
+				? {
+						...row,
+						artikel_id: neu.artikel_id,
+						artikel_name: neu.artikel_name,
+						artikel_nr: neu.artikel_nr,
+						lieferant_name: neu.lieferant_name,
+						lieferant_kurzname: neu.lieferant_kurzname,
+						vk_preis: neu.vk_preis,
+						vpe,
+						beliebtheit: neu.beliebtheit
+					}
+				: row
+		);
+	}
+	schreiben(data);
+}
+
+/**
  * Client state of a purchase order. Like the Java POS, every typ (LM/KHW/IVT)
  * has its own draft in `localStorage`, written on every change, so leaving the
  * page or closing the browser cannot lose a long order.

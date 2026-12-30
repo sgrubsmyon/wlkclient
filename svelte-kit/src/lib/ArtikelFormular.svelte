@@ -15,7 +15,7 @@
 	import Thumbnail from '#lib/Thumbnail.svelte';
 	import Toast from '#lib/Toast.svelte';
 	import { ApiError, api, apiBlob } from '#lib/api.js';
-	import { BELIEBTHEIT } from '#lib/bestellung.svelte.js';
+	import { BELIEBTHEIT, artikelErsetzen } from '#lib/bestellung.svelte.js';
 	import type { ArtikelDetail, Produktgruppe } from '#lib/types.js';
 
 	/** Ids of the articles to edit; empty creates a new one. */
@@ -287,12 +287,13 @@
 			const gespeichert: ArtikelDetail[] = [];
 			for (const alt of artikel) {
 				try {
-					gespeichert.push(
-						await api<ArtikelDetail>(`artikel/${alt.artikel_id}`, {
-							method: 'PATCH',
-							body: JSON.stringify(patch)
-						})
-					);
+					const result = await api<ArtikelDetail>(`artikel/${alt.artikel_id}`, {
+						method: 'PATCH',
+						body: JSON.stringify(patch)
+					});
+					// A changed article is a new row; open orders must point to it.
+					if (result.artikel_id !== alt.artikel_id) artikelErsetzen(alt.artikel_id, result);
+					gespeichert.push(result);
 				} catch (caught) {
 					// A batch patch may already match some articles exactly.
 					if (

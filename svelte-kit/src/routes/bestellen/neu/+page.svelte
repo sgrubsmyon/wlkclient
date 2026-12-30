@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import Barcode from '@lucide/svelte/icons/barcode';
 	import Hash from '@lucide/svelte/icons/hash';
 	import Package from '@lucide/svelte/icons/package';
@@ -133,6 +135,12 @@
 			selektierterInfo = null;
 			infoArtikel = null;
 		}
+	}
+
+	function bearbeiten(artikelId: number) {
+		const ziel = resolve('/artikel/bearbeiten/[...ids]', { ids: String(artikelId) });
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		goto(`${ziel}?zurueck=${encodeURIComponent(resolve('/bestellen/neu'))}`);
 	}
 
 	function entfernen(ref: string) {
@@ -363,6 +371,7 @@
 						onselect={() => waehleZeile(position.ref)}
 						onstueckzahl={(ref, stueckzahl) => store.changeStueckzahl(ref, stueckzahl)}
 						onvpe={(ref, anzahl) => store.changeVpe(ref, anzahl)}
+						onedit={bearbeiten}
 						onremove={entfernen}
 					/>
 				{/each}

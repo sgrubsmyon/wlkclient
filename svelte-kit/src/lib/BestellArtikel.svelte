@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Minus from '@lucide/svelte/icons/minus';
+	import Pencil from '@lucide/svelte/icons/pencil';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import TriangleExclamationPoint from '@lucide/svelte/icons/triangle-exclamation-point';
@@ -17,6 +18,7 @@
 		onselect,
 		onstueckzahl,
 		onvpe,
+		onedit,
 		onremove
 	}: {
 		position: BestellPosition;
@@ -27,6 +29,7 @@
 		onselect?: () => void;
 		onstueckzahl?: (ref: string, stueckzahl: number) => void;
 		onvpe?: (ref: string, anzahl: number) => void;
+		onedit?: (artikelId: number) => void;
 		onremove?: (ref: string) => void;
 	} = $props();
 
@@ -159,6 +162,20 @@
 			{/if}
 		</div>
 	</div>
+
+	{#if onedit}
+		<button
+			type="button"
+			class="edit"
+			title="Artikel bearbeiten"
+			onclick={(event) => {
+				event.stopPropagation();
+				onedit(position.artikel_id);
+			}}
+		>
+			<Pencil size={18} />
+		</button>
+	{/if}
 
 	{#if onremove}
 		<button
@@ -307,6 +324,20 @@
 		display: grid;
 		place-items: center;
 		color: var(--alert-error);
+	}
+
+	.edit {
+		display: grid;
+		flex-shrink: 0;
+		place-items: center;
+		align-self: center;
+		width: 2rem;
+		height: 2rem;
+		border: 1px solid var(--border);
+		border-radius: 0.25rem;
+		background-color: var(--surface);
+		color: var(--text);
+		cursor: pointer;
 	}
 
 	.remove {
