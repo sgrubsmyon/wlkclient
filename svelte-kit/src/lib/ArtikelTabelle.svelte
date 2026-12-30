@@ -217,6 +217,16 @@
 		goto(`${resolve('/artikel/neu')}?${params}`);
 	}
 
+	/** Same form, prefilled with the marked articles as a template. */
+	function aehnlicherArtikel() {
+		if (!ausgewaehlt.length) return;
+		const params = new SvelteURLSearchParams();
+		params.set('vorlage', ausgewaehlt.join(','));
+		params.set('zurueck', `${page.url.pathname}${page.url.search}`);
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		goto(`${resolve('/artikel/neu')}?${params}`);
+	}
+
 	// Fixed-position preview next to the cursor, vertically centred so it always fits.
 	function zeigeVorschau(event: MouseEvent) {
 		const bild = (event.target as HTMLElement).closest<HTMLImageElement>('img.artikel-bild');
@@ -358,6 +368,14 @@
 			<TagPlus size={18} />
 			Neuer Artikel
 		</button>
+		<button
+			type="button"
+			class="zurueck"
+			disabled={!ausgewaehlt.length}
+			onclick={aehnlicherArtikel}
+		>
+			Ähnlichen Artikel eingeben
+		</button>
 	</div>
 </div>
 
@@ -403,6 +421,11 @@
 
 	.zurueck:hover {
 		background-color: var(--border);
+	}
+
+	.zurueck:disabled {
+		opacity: 0.5;
+		cursor: default;
 	}
 
 	.tabelle {

@@ -106,12 +106,19 @@
 	let kameraInput: HTMLInputElement | undefined = $state();
 
 	const zurueck = $derived(page.url.searchParams.get('zurueck'));
+	/** Articles whose values prefill the new-article form ("ähnlichen Artikel"). */
+	const vorlage = $derived(
+		(page.url.searchParams.get('vorlage') ?? '')
+			.split(',')
+			.map(Number)
+			.filter((id) => Number.isInteger(id) && id > 0)
+	);
 	const aenderungen = $derived(
 		neu
 			? produktgruppenId !== initialGruppe ||
 					lieferantId !== initialLieferant ||
 					beliebtheit !== initialBeliebtheit ||
-					Object.keys(form).length > 0 ||
+					Object.keys(form).some((key) => form[key] !== initial[key]) ||
 					neuesBild != null
 			: Object.keys(geaenderteWerte()).length > 0
 	);
@@ -413,20 +420,43 @@
 
 	onMount(async () => {
 		try {
+			const quelle = neu ? vorlage : ids;
 			const [geladen, produktgruppen, lieferantListe] = await Promise.all([
-				neu ? [] : Promise.all(ids.map((id) => api<ArtikelDetail>(`artikel/${id}`))),
+				Promise.all(quelle.map((id) => api<ArtikelDetail>(`artikel/${id}`))),
 				api<Produktgruppe[]>('produktgruppe/?limit=500'),
 				api<{ lieferant_id: number; lieferant_name: string }[]>('lieferant/?limit=100')
 			]);
 			gruppen = produktgruppen;
 			lieferanten = lieferantListe;
 			if (neu) {
+				if (geladen.length) {
+					// Prefilled from the marked articles; number and barcode must stay
+					// unique, so they are the only fields left empty.
+					form = startWerte(geladen);
+					delete form.artikel_nr;
+					delete form.barcode;
+					initial = { ...form };
+					produktgruppenId = gemeinsam(
+						geladen.map((a) => a.produktgruppen_id),
+						null
+					);
+					lieferantId = gemeinsam(
+						geladen.map((a) => a.lieferant_id),
+						null
+					);
+					beliebtheit = gemeinsam(
+						geladen.map((a) => a.beliebtheit),
+						null
+					);
+				}
 				// Coming from a product group page, that group is preselected.
 				const vorgabe = Number(page.url.searchParams.get('produktgruppe'));
-				if (gruppen.some((gruppe) => gruppe.produktgruppen_id === vorgabe)) {
+				if (produktgruppenId == null && gruppen.some((g) => g.produktgruppen_id === vorgabe)) {
 					produktgruppenId = vorgabe;
 				}
 				initialGruppe = produktgruppenId;
+				initialLieferant = lieferantId;
+				initialBeliebtheit = beliebtheit;
 				return;
 			}
 			artikel = geladen;
