@@ -64,7 +64,6 @@
 				title={beliebtheitInfo(position.beliebtheit).text}
 			></span>
 			<span class="name" title={position.artikel_name}>{position.artikel_name}</span>
-			<span class="gesamt">{euro(gesPreis(position))}</span>
 		</div>
 
 		<div class="bottom">
@@ -163,6 +162,8 @@
 		</div>
 	</div>
 
+	<span class="gesamt">{euro(gesPreis(position))}</span>
+
 	{#if onedit}
 		<button
 			type="button"
@@ -249,8 +250,10 @@
 
 	.gesamt {
 		flex-shrink: 0;
+		align-self: center;
 		font-size: 1.1rem;
 		font-weight: 700;
+		white-space: nowrap;
 	}
 
 	.kuller {
