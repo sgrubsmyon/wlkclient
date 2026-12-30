@@ -8,7 +8,7 @@ export class ApiError extends Error {
 }
 
 /** Call the API through the authenticated `/api` proxy. */
-export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function anfrage(path: string, init: RequestInit = {}): Promise<Response> {
 	const headers = new Headers(init.headers);
 	if (init.body && !(init.body instanceof FormData) && !headers.has('content-type')) {
 		headers.set('content-type', 'application/json');
@@ -26,6 +26,17 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 		}
 		throw new ApiError(response.status, message);
 	}
+	return response;
+}
+
+/** JSON response of an API call. */
+export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+	const response = await anfrage(path, init);
 	if (response.status === 204) return undefined as T;
 	return (await response.json()) as T;
+}
+
+/** Binary response of an API call, e.g. a picture. */
+export async function apiBlob(path: string, init: RequestInit = {}): Promise<Blob> {
+	return (await anfrage(path, init)).blob();
 }

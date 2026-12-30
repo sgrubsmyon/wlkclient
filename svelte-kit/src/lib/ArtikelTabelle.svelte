@@ -6,6 +6,7 @@
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Pencil from '@lucide/svelte/icons/pencil';
+	import TagPlus from '@lucide/svelte/icons/tag-plus';
 	import 'datatables.net-dt/css/dataTables.dataTables.css';
 	import Alert from '#lib/Alert.svelte';
 	import { api } from '#lib/api.js';
@@ -202,6 +203,15 @@
 		goto(`${ziel}?zurueck=${encodeURIComponent(url)}`);
 	}
 
+	/** Open the empty article form, preselecting the group of this table. */
+	function neuerArtikel() {
+		const params = new SvelteURLSearchParams();
+		if (produktgruppe) params.set('produktgruppe', String(produktgruppe));
+		params.set('zurueck', `${page.url.pathname}${page.url.search}`);
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		goto(`${resolve('/artikel/neu')}?${params}`);
+	}
+
 	// Fixed-position preview at the cursor, flipped near the viewport edges.
 	function zeigeVorschau(event: MouseEvent) {
 		const bild = (event.target as HTMLElement).closest<HTMLImageElement>('img.artikel-bild');
@@ -335,10 +345,16 @@
 			</button>
 		{/if}
 	</div>
-	<button type="button" class="bearbeiten" disabled={!ausgewaehlt.length} onclick={bearbeiten}>
-		<Pencil size={18} />
-		Artikel bearbeiten
-	</button>
+	<div class="aktionen">
+		<button type="button" class="bearbeiten" disabled={!ausgewaehlt.length} onclick={bearbeiten}>
+			<Pencil size={18} />
+			Markierte Artikel bearbeiten
+		</button>
+		<button type="button" class="zurueck" onclick={neuerArtikel}>
+			<TagPlus size={18} />
+			Neuer Artikel
+		</button>
+	</div>
 </div>
 
 {#if vorschau}
@@ -405,6 +421,12 @@
 		justify-content: space-between;
 		gap: 1rem;
 		margin-top: 0.75rem;
+	}
+
+	.aktionen {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
 	}
 
 	.bearbeiten {

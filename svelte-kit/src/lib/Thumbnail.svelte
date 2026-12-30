@@ -3,17 +3,22 @@
 		artikelId,
 		size = 40,
 		vorschau = false,
-		version = Date.now()
+		version = Date.now(),
+		src: eigeneSrc = null
 	}: {
 		artikelId: number | null | undefined;
 		size?: number;
 		vorschau?: boolean;
 		version?: number;
+		/** Overrides the API picture, e.g. a local preview of an unsaved article. */
+		src?: string | null;
 	} = $props();
 
 	let failed = $state(false);
 	let gross = $state<{ left: string; top: string; transform: string } | null>(null);
-	const src = $derived(artikelId == null ? null : `/api/artikel/${artikelId}/bild?v=${version}`);
+	const src = $derived(
+		eigeneSrc ?? (artikelId == null ? null : `/api/artikel/${artikelId}/bild?v=${version}`)
+	);
 
 	$effect(() => {
 		void src;
