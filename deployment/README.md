@@ -171,6 +171,8 @@ same file.
 From the `wlkclient` repository root:
 
 ```
+cd ~/wlkclient
+git pull
 sudo systemctl stop wlkclient
 sudo rsync -a --delete --exclude .git --exclude svelte-kit/node_modules \
     --exclude svelte-kit/build ./ /opt/wlkclient/
