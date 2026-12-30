@@ -253,17 +253,18 @@
 		display: flex;
 		align-items: center;
 		gap: 0.35rem;
-		padding: 0.3rem 0.75rem;
-		border: 1px solid var(--border);
+		padding: 0.4rem 1rem;
+		border: none;
 		border-radius: 0.375rem;
-		background-color: var(--surface);
-		color: var(--text);
+		background-color: var(--primary);
+		color: #000;
 		font: inherit;
+		font-weight: 700;
 		cursor: pointer;
 	}
 
 	.neu:hover {
-		background-color: var(--border);
+		filter: brightness(0.92);
 	}
 
 	.baum-box {

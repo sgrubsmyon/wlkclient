@@ -350,7 +350,7 @@
 			<Pencil size={18} />
 			Markierte Artikel bearbeiten
 		</button>
-		<button type="button" class="zurueck" onclick={neuerArtikel}>
+		<button type="button" class="bearbeiten" onclick={neuerArtikel}>
 			<TagPlus size={18} />
 			Neuer Artikel
 		</button>
