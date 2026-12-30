@@ -7,6 +7,7 @@
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Search from '@lucide/svelte/icons/search';
+	import TagPlus from '@lucide/svelte/icons/tag-plus';
 	import Alert from '#lib/Alert.svelte';
 	import TextInput from '#lib/TextInput.svelte';
 	import { api } from '#lib/api.js';
@@ -75,6 +76,14 @@
 		const ziel = resolve('/artikel/produktgruppe/[id]', { id: String(gruppe.produktgruppen_id) });
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		goto(`${ziel}?${params.toString()}`);
+	}
+
+	/** Open the empty article form; back returns to this tree state. */
+	function neuerArtikel() {
+		const params = new SvelteURLSearchParams();
+		params.set('zurueck', zustandsUrl());
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		goto(`${resolve('/artikel/neu')}?${params.toString()}`);
 	}
 
 	onMount(async () => {
@@ -192,6 +201,13 @@
 	</ul>
 </div>
 
+<div class="fuss">
+	<button type="button" class="neu" onclick={neuerArtikel}>
+		<TagPlus size={18} />
+		Neuer Artikel
+	</button>
+</div>
+
 <style>
 	.suche {
 		display: flex;
@@ -224,6 +240,30 @@
 
 	h3 {
 		margin: 0 0 0.5rem;
+	}
+
+	.fuss {
+		display: flex;
+		flex-shrink: 0;
+		justify-content: flex-end;
+		margin-top: 0.75rem;
+	}
+
+	.neu {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.3rem 0.75rem;
+		border: 1px solid var(--border);
+		border-radius: 0.375rem;
+		background-color: var(--surface);
+		color: var(--text);
+		font: inherit;
+		cursor: pointer;
+	}
+
+	.neu:hover {
+		background-color: var(--border);
 	}
 
 	.baum-box {
