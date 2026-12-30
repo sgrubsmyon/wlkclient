@@ -458,7 +458,7 @@
 
 	.info {
 		display: flex;
-		flex: 0 0 20rem;
+		flex: 0 0 40rem;
 		flex-direction: column;
 		gap: 0.4rem;
 		min-width: 0;
