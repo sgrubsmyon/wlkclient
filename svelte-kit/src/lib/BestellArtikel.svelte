@@ -16,6 +16,7 @@
 		readonly = false,
 		selected = false,
 		onselect,
+		onhover,
 		onstueckzahl,
 		onvpe,
 		onedit,
@@ -27,6 +28,7 @@
 		readonly?: boolean;
 		selected?: boolean;
 		onselect?: () => void;
+		onhover?: (ref: string | null) => void;
 		onstueckzahl?: (ref: string, stueckzahl: number) => void;
 		onvpe?: (ref: string, anzahl: number) => void;
 		onedit?: (artikelId: number) => void;
@@ -44,6 +46,8 @@
 	role={onselect ? 'button' : undefined}
 	tabindex={onselect ? 0 : undefined}
 	onclick={() => onselect?.()}
+	onmouseenter={() => onhover?.(position.ref)}
+	onmouseleave={() => onhover?.(null)}
 	onkeydown={(event) => {
 		if (onselect && (event.key === 'Enter' || event.key === ' ')) {
 			event.preventDefault();

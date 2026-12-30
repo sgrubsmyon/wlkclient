@@ -5,6 +5,7 @@
 	import Barcode from '@lucide/svelte/icons/barcode';
 	import Hash from '@lucide/svelte/icons/hash';
 	import Package from '@lucide/svelte/icons/package';
+	import Pencil from '@lucide/svelte/icons/pencil';
 	import Save from '@lucide/svelte/icons/save';
 	import Type from '@lucide/svelte/icons/type';
 	import Alert from '#lib/Alert.svelte';
@@ -58,6 +59,7 @@
 	let positionenEl = $state<HTMLDivElement>();
 	let infoArtikel = $state<Artikel | null>(null);
 	let selectedRef = $state<string | null>(null);
+	let hoverRef = $state<string | null>(null);
 	let selektierterInfo = $state<Artikel | null>(null);
 	let typModal = $state(false);
 	let neuerTyp = $state<BestellTyp>('LM');
@@ -115,11 +117,40 @@
 		infoArtikel = artikel ?? selektierterInfo;
 	}
 
+	/** Article of a row for the info box; `null` shows nothing. */
+	async function zeigeZeile(ref: string | null) {
+		if (ref == null) {
+			infoArtikel = null;
+			return;
+		}
+		if (ref === selectedRef && selektierterInfo) {
+			infoArtikel = selektierterInfo;
+			return;
+		}
+		const row = store.positionen.find((position) => position.ref === ref);
+		if (!row) return;
+		try {
+			const artikel = await api<Artikel>(`artikel/${row.artikel_id}`);
+			if (ref !== (hoverRef ?? selectedRef)) return;
+			infoArtikel = artikel;
+		} catch {
+			if (ref !== (hoverRef ?? selectedRef)) return;
+			infoArtikel = null;
+		}
+	}
+
+	/** Hovering previews a row; the clicked row stays when the mouse leaves. */
+	function hoverZeile(ref: string | null) {
+		hoverRef = ref;
+		void zeigeZeile(ref ?? selectedRef);
+	}
+
 	async function waehleZeile(ref: string) {
 		if (selectedRef === ref) {
 			selectedRef = null;
 			selektierterInfo = null;
 			infoArtikel = null;
+			void zeigeZeile(hoverRef);
 			return;
 		}
 		selectedRef = ref;
@@ -137,13 +168,18 @@
 		}
 	}
 
-	function bearbeiten(artikelId: number) {
+	function bearbeiten(artikelId: number, fokus?: string) {
 		const ziel = resolve('/artikel/bearbeiten/[...ids]', { ids: String(artikelId) });
+		const zurueck = encodeURIComponent(resolve('/bestellen/neu'));
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		goto(`${ziel}?zurueck=${encodeURIComponent(resolve('/bestellen/neu'))}`);
+		goto(`${ziel}?zurueck=${zurueck}${fokus ? `&fokus=${fokus}` : ''}`);
 	}
 
 	function entfernen(ref: string) {
+		if (hoverRef === ref) {
+			hoverRef = null;
+			infoArtikel = selektierterInfo;
+		}
 		if (selectedRef === ref) {
 			selectedRef = null;
 			selektierterInfo = null;
@@ -154,6 +190,7 @@
 
 	function typWechseln(typ: string) {
 		store.wechselTyp(typ as BestellTyp);
+		hoverRef = null;
 		selectedRef = null;
 		selektierterInfo = null;
 		infoArtikel = null;
@@ -278,11 +315,22 @@
 
 		<section class="info">
 			{#if infoArtikel && beliebt}
+				{@const gezeigt = infoArtikel}
 				<div class="beliebt" title={beliebt.text}>
 					<span class="kuller" style:background-color={beliebt.color}></span>
 					<span>{beliebt.name}</span>
 				</div>
-				<label class="info-label" for="artikel-kommentare">Kommentare</label>
+				<div class="kommentar-kopf">
+					<label class="info-label" for="artikel-kommentare">Kommentare</label>
+					<button
+						type="button"
+						class="edit"
+						title="Artikel bearbeiten"
+						onclick={() => bearbeiten(gezeigt.artikel_id, 'kommentare')}
+					>
+						<Pencil size={16} />
+					</button>
+				</div>
 				<textarea
 					id="artikel-kommentare"
 					class="kommentare"
@@ -290,7 +338,9 @@
 					value={infoArtikel.kommentare ?? ''}
 					placeholder="Keine Kommentare"></textarea>
 			{:else}
-				<p class="hint">Artikel auswählen, um Beliebtheit und Kommentare zu sehen.</p>
+				<p class="hint">
+					Artikel überfahren oder anklicken, um Beliebtheit und Kommentare zu sehen.
+				</p>
 			{/if}
 		</section>
 	</div>
@@ -369,6 +419,7 @@
 						nummer={index + 1}
 						selected={selectedRef === position.ref}
 						onselect={() => waehleZeile(position.ref)}
+						onhover={hoverZeile}
 						onstueckzahl={(ref, stueckzahl) => store.changeStueckzahl(ref, stueckzahl)}
 						onvpe={(ref, anzahl) => store.changeVpe(ref, anzahl)}
 						onedit={bearbeiten}
@@ -489,6 +540,29 @@
 
 	.info-label {
 		font-size: 0.9rem;
+	}
+
+	.kommentar-kopf {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.edit {
+		display: grid;
+		place-items: center;
+		width: 1.75rem;
+		height: 1.75rem;
+		border: 1px solid var(--border);
+		border-radius: 0.25rem;
+		background-color: var(--surface);
+		color: var(--text);
+		cursor: pointer;
+	}
+
+	.edit:hover {
+		background-color: var(--primary);
+		color: #000;
 	}
 
 	.kommentare {

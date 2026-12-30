@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -104,6 +104,7 @@
 	let erstellt = $state<number | null>(null);
 	let uploadInput: HTMLInputElement | undefined = $state();
 	let kameraInput: HTMLInputElement | undefined = $state();
+	let kommentarFeld = $state<HTMLTextAreaElement>();
 
 	const zurueck = $derived(page.url.searchParams.get('zurueck'));
 	/** Articles whose values prefill the new-article form ("ähnlichen Artikel"). */
@@ -483,6 +484,12 @@
 		} finally {
 			loading = false;
 		}
+		// Arriving from an order, the comment box is where the work continues.
+		if (page.url.searchParams.get('fokus') === 'kommentare') {
+			await tick();
+			kommentarFeld?.scrollIntoView({ block: 'center' });
+			kommentarFeld?.focus();
+		}
 	});
 </script>
 
@@ -733,6 +740,7 @@
 					<textarea
 						class="eingabe"
 						rows="3"
+						bind:this={kommentarFeld}
 						value={String(form.kommentare ?? '')}
 						oninput={(event) => (form.kommentare = event.currentTarget.value)}></textarea>
 				</label>
