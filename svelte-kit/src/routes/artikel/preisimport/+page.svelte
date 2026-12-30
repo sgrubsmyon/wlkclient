@@ -46,6 +46,7 @@
 	let gruppenWahl = $state<Record<number, number | null>>({});
 	let lieferantWahl = $state<Record<number, number | null>>({});
 	let busy = $state(false);
+	let nurAenderungen = $state(true);
 	let fehler = $state<string | null>(null);
 	let hinweis = $state<string | null>(null);
 
@@ -56,6 +57,10 @@
 
 	const anzahl = $derived(
 		Object.values(gewaehlt).filter(Boolean).length + Object.values(auslisten).filter(Boolean).length
+	);
+
+	const sichtbar = $derived(
+		(vorschau?.zeilen ?? []).filter((zeile) => !nurAenderungen || zeile.status !== 'unveraendert')
 	);
 
 	function wert(value: unknown) {
@@ -192,6 +197,11 @@
 				– {anzahl} Zeilen ausgewählt
 			</p>
 
+			<label class="filter">
+				<input type="checkbox" bind:checked={nurAenderungen} />
+				nur Änderungen zeigen
+			</label>
+
 			<div class="tabelle">
 				<table>
 					<thead>
@@ -205,7 +215,7 @@
 						</tr>
 					</thead>
 					<tbody>
-						{#each vorschau.zeilen as zeile (zeile.zeile)}
+						{#each sichtbar as zeile (zeile.zeile)}
 							<tr class={zeile.status}>
 								<td>
 									{#if ['geaendert', 'auslisten', 'neu'].includes(zeile.status)}
@@ -308,6 +318,13 @@
 	.zusammenfassung {
 		margin: 0;
 		font-weight: bold;
+	}
+
+	.filter {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		font-size: 0.9rem;
 	}
 
 	.tabelle {
