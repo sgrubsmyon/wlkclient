@@ -25,16 +25,15 @@
 		failed = false;
 	});
 
-	// Fixed-position preview at the cursor, flipped near the viewport edges.
+	// Fixed-position preview next to the cursor, vertically centred so it always fits.
 	function zeigeVorschau(event: MouseEvent) {
 		if (!vorschau) return;
-		const { clientX: x, clientY: y } = event;
+		const x = event.clientX;
 		const xFlip = x > window.innerWidth / 2;
-		const yFlip = y > window.innerHeight / 2;
 		gross = {
 			left: `${x}px`,
-			top: `${y}px`,
-			transform: `translate(${xFlip ? 'calc(-100% - 1rem)' : '1rem'}, ${yFlip ? 'calc(-100% - 1rem)' : '1rem'})`
+			top: '50vh',
+			transform: `translate(${xFlip ? 'calc(-100% - 1rem)' : '1rem'}, -50%)`
 		};
 	}
 </script>
