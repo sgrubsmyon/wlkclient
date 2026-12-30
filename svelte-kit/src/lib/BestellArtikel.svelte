@@ -343,6 +343,11 @@
 		cursor: pointer;
 	}
 
+	.edit:hover {
+		background-color: var(--primary);
+		color: #000;
+	}
+
 	.remove {
 		display: grid;
 		flex-shrink: 0;
