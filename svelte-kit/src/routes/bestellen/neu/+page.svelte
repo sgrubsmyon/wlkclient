@@ -247,7 +247,6 @@
 
 	<div class="oben">
 		<section class="auswahl">
-			<h1>Neue Bestellung</h1>
 			<h3>Artikel hinzufügen</h3>
 
 			<div class="feld">
