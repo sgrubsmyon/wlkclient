@@ -7,6 +7,7 @@
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import TagPlus from '@lucide/svelte/icons/tag-plus';
+	import Tags from '@lucide/svelte/icons/tags';
 	import 'datatables.net-dt/css/dataTables.dataTables.css';
 	import Alert from '#lib/Alert.svelte';
 	import { api } from '#lib/api.js';
@@ -370,11 +371,12 @@
 		</button>
 		<button
 			type="button"
-			class="zurueck"
+			class="bearbeiten"
 			disabled={!ausgewaehlt.length}
 			onclick={aehnlicherArtikel}
 		>
-			Ähnlichen Artikel eingeben
+			<Tags size={18} />
+			Ähnlichen Artikel hinzufügen
 		</button>
 	</div>
 </div>
@@ -421,11 +423,6 @@
 
 	.zurueck:hover {
 		background-color: var(--border);
-	}
-
-	.zurueck:disabled {
-		opacity: 0.5;
-		cursor: default;
 	}
 
 	.tabelle {
