@@ -47,6 +47,7 @@
 				`<img class="artikel-bild" src="/api/artikel/${row.artikel_id}/bild?v=${bildToken}" alt="" onerror="this.style.visibility='hidden'">`
 		},
 		{ data: 'artikel_id', title: 'ID', name: 'artikel_id' },
+		{ data: 'lieferant_name', title: 'Lieferant', name: 'lieferant_name' },
 		{ data: 'artikel_nr', title: 'Artikel-Nr.', name: 'artikel_nr' },
 		{ data: 'artikel_name', title: 'Artikelname', name: 'artikel_name' },
 		{ data: 'kurzname', title: 'Kurzname', name: 'kurzname' },
@@ -82,8 +83,6 @@
 		},
 		{ data: 'aktiv', title: 'Aktiv', name: 'aktiv', render: bool },
 		{ data: 'produktgruppen_name', title: 'Produktgruppe', name: 'produktgruppen_name' },
-		{ data: 'lieferant_name', title: 'Lieferant', name: 'lieferant_name' },
-		{ data: 'lieferant_kurzname', title: 'Lieferant (kurz)', name: 'lieferant_kurzname' },
 		{
 			data: 'pfand_wert',
 			title: 'Pfandwert',
@@ -187,7 +186,7 @@
 	function bearbeiten() {
 		if (!dataTable || !ausgewaehlt.length) return;
 		const info = dataTable.page.info();
-		const order = dataTable.order()[0] ?? [3, 'asc'];
+		const order = dataTable.order()[0] ?? [4, 'asc'];
 		const zurueck = new SvelteURLSearchParams(page.url.search);
 		zurueck.set('seite', String(info.page));
 		zurueck.set('laenge', String(info.length));
@@ -249,7 +248,7 @@
 		dataTable = new DataTable(tableEl, {
 			serverSide: true,
 			processing: true,
-			order: gueltigeSortierung ? [[sortierspalte, sortierung[1] as 'asc' | 'desc']] : [[3, 'asc']],
+			order: gueltigeSortierung ? [[sortierspalte, sortierung[1] as 'asc' | 'desc']] : [[4, 'asc']],
 			search: { search: tabellensuche },
 			displayStart:
 				Number.isInteger(seite) && seite > 0 && [10, 25, 50, 100].includes(laenge)
