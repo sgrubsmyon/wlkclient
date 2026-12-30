@@ -14,6 +14,7 @@
 	import Sun from '@lucide/svelte/icons/sun';
 	import TableOfContents from '@lucide/svelte/icons/table-of-contents';
 	import Tag from '@lucide/svelte/icons/tag';
+	import Upload from '@lucide/svelte/icons/upload';
 	import Users from '@lucide/svelte/icons/users';
 	import ZoomIn from '@lucide/svelte/icons/zoom-in';
 	import ZoomOut from '@lucide/svelte/icons/zoom-out';
@@ -51,6 +52,7 @@
 		{ href: '/verkaeufe', label: 'Verkäufe', icon: TableOfContents, tone: 'yellow' },
 		{ href: '/abrechnungen', label: 'Abrechnungen', icon: Grid3x3, tone: 'purple' },
 		{ href: '/artikel', label: 'Artikel', icon: Tag },
+		{ href: '/artikel/preisimport', label: 'Preisimport', icon: Upload, admin: true },
 		{ href: '/kassenstand', label: 'Kassenstand', icon: ScrollText },
 		{ href: '/bestellen', label: 'Bestellen', icon: Package },
 		{ href: '/benutzer', label: 'Benutzer', icon: Users, admin: true },
