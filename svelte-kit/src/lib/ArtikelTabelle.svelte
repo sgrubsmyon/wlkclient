@@ -10,6 +10,7 @@
 	import 'datatables.net-dt/css/dataTables.dataTables.css';
 	import Alert from '#lib/Alert.svelte';
 	import { api } from '#lib/api.js';
+	import { beliebtheitInfo } from '#lib/bestellung.svelte.js';
 	import { datum, euro } from '#lib/format.js';
 	import type { ArtikelDetail } from '#lib/types.js';
 	import type { Api, Config } from 'datatables.net';
@@ -36,6 +37,11 @@
 	const bool = (value: boolean | null) => (value == null ? '' : value ? 'Ja' : 'Nein');
 	const zahl = (value: number | null) => (value == null ? '' : String(value));
 	const preis = (value: number | null) => (value == null ? '' : euro(value));
+	/** Popularity as the coloured dot of the order lists, with its meaning as tooltip. */
+	const kreis = (value: number | null) => {
+		const info = beliebtheitInfo(value);
+		return `<span class="kuller" style="background-color:${info.color}" title="${info.text}"></span>`;
+	};
 
 	const columns: Config['columns'] = [
 		{
@@ -64,7 +70,7 @@
 		{ data: 'variabler_preis', title: 'Variabler Preis', name: 'variabler_preis', render: bool },
 		{ data: 'sortiment', title: 'Sortiment', name: 'sortiment', render: bool },
 		{ data: 'lieferbar', title: 'Lieferbar', name: 'lieferbar', render: bool },
-		{ data: 'beliebtheit', title: 'Beliebtheit', name: 'beliebtheit', render: zahl },
+		{ data: 'beliebtheit', title: 'Beliebtheit', name: 'beliebtheit', render: kreis },
 		{ data: 'bestand', title: 'Bestand', name: 'bestand', render: zahl },
 		{ data: 'bio', title: 'Bio', name: 'bio', render: bool },
 		{ data: 'vegan', title: 'Vegan', name: 'vegan', render: bool },
@@ -502,6 +508,14 @@
 	:global(.tabelle table.dataTable tbody tr.markiert) {
 		background-color: #1f5fbf !important;
 		color: #fff;
+	}
+
+	:global(.tabelle .kuller) {
+		display: inline-block;
+		width: 0.9rem;
+		height: 0.9rem;
+		border-radius: 50%;
+		vertical-align: middle;
 	}
 
 	:global(.tabelle img.artikel-bild) {
