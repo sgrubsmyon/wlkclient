@@ -25,7 +25,8 @@
 			"--sidebar-button": "#6b625b",
 			"--sidebar-fg": "#cccccc",
 			"--scrollbar-track": "#eeeae7",
-			"--scrollbar-thumb": "#b8b0a9"
+			"--scrollbar-thumb": "#b8b0a9",
+			"--link": "#0b5394"
 		},
 		"dark": {
 			"--primary": "#f4b03f",
@@ -44,7 +45,8 @@
 			"--sidebar-fg": "#cccccc",
 			"--dt-paging-button_color-disabled": "rgba(255, 255, 255, 0.5)",
 			"--scrollbar-track": "#2c2c2c",
-			"--scrollbar-thumb": "#909090"
+			"--scrollbar-thumb": "#909090",
+			"--link": "#7fc4ff"
 		}
 	},
 	"shortcuts": {

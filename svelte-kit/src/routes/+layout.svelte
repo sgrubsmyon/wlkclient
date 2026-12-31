@@ -255,6 +255,12 @@
 		color: var(--text);
 	}
 
+	/* Theme-aware link colour: the browser default is unreadable on the dark background. */
+	:global(a),
+	:global(a:visited) {
+		color: var(--link);
+	}
+
 	.shell {
 		display: flex;
 		align-items: flex-start;
