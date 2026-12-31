@@ -37,6 +37,15 @@
 		ignoriert: 'ignoriert'
 	};
 
+	/** Status filters of the preview table; no active filter shows every row. */
+	const FILTER = [
+		{ status: 'geaendert', label: 'nur Änderungen zeigen' },
+		{ status: 'konflikt', label: 'nur Konflikte zeigen' },
+		{ status: 'neu', label: 'nur Neue zeigen' },
+		{ status: 'auslisten', label: 'nur Auslisten zeigen' },
+		{ status: 'ignoriert', label: 'nur Ignorierte zeigen' }
+	] as const;
+
 	let datei = $state<File | null>(null);
 	let vorschau = $state<Vorschau | null>(null);
 	let gruppen = $state<Produktgruppe[]>([]);
@@ -46,7 +55,7 @@
 	let gruppenWahl = $state<Record<number, number | null>>({});
 	let lieferantWahl = $state<Record<number, number | null>>({});
 	let busy = $state(false);
-	let nurAenderungen = $state(true);
+	let filter = $state<Record<string, boolean>>({ geaendert: true });
 	let fehler = $state<string | null>(null);
 	let hinweis = $state<string | null>(null);
 
@@ -59,9 +68,13 @@
 		Object.values(gewaehlt).filter(Boolean).length + Object.values(auslisten).filter(Boolean).length
 	);
 
-	const sichtbar = $derived(
-		(vorschau?.zeilen ?? []).filter((zeile) => !nurAenderungen || zeile.status !== 'unveraendert')
-	);
+	const sichtbar = $derived.by(() => {
+		const zeilen = vorschau?.zeilen ?? [];
+		const aktiv: string[] = FILTER.filter((eintrag) => filter[eintrag.status]).map(
+			(eintrag) => eintrag.status
+		);
+		return aktiv.length ? zeilen.filter((zeile) => aktiv.includes(zeile.status)) : zeilen;
+	});
 
 	function wert(value: unknown) {
 		if (value === null || value === undefined) return '–';
@@ -197,10 +210,17 @@
 				– {anzahl} Zeilen ausgewählt
 			</p>
 
-			<label class="filter">
-				<input type="checkbox" bind:checked={nurAenderungen} />
-				nur Änderungen zeigen
-			</label>
+			<div class="filter">
+				{#each FILTER as eintrag (eintrag.status)}
+					<label>
+						<input type="checkbox" bind:checked={filter[eintrag.status]} />
+						{eintrag.label}
+						{#if vorschau.zusammenfassung[eintrag.status]}
+							({vorschau.zusammenfassung[eintrag.status]})
+						{/if}
+					</label>
+				{/each}
+			</div>
 
 			<div class="tabelle">
 				<table>
@@ -322,9 +342,15 @@
 
 	.filter {
 		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem 1.2rem;
+		font-size: 0.9rem;
+	}
+
+	.filter label {
+		display: flex;
 		align-items: center;
 		gap: 0.4rem;
-		font-size: 0.9rem;
 	}
 
 	.tabelle {
