@@ -106,8 +106,10 @@
 
 	function addArtikel(artikel: Artikel) {
 		store.add(artikel);
-		selectedRef = null;
-		selektierterInfo = null;
+		// Scanner use has no mouse: the new row stays selected so its info is visible.
+		selectedRef = store.positionen.at(-1)?.ref ?? null;
+		hoverRef = null;
+		selektierterInfo = artikel;
 		infoArtikel = artikel;
 		barcodeFeld?.focus();
 	}
