@@ -84,6 +84,12 @@
 			: String(value);
 	}
 
+	/** Supplier name of the shop DB, falling back to the label of the template. */
+	function lieferantName(zeile: PlanZeile) {
+		const bekannt = lieferanten.find((lieferant) => lieferant.lieferant_id === zeile.lieferant_id);
+		return bekannt?.lieferant_name ?? (zeile.lieferant || '–');
+	}
+
 	function details(zeile: PlanZeile) {
 		const aenderungen = zeile.aenderungen.map(
 			(aenderung) => `${aenderung.feld}: ${wert(aenderung.alt)} → ${wert(aenderung.neu)}`
@@ -229,6 +235,7 @@
 						<tr>
 							<th>Übernehmen</th>
 							<th>Zeile</th>
+							<th>Lieferant</th>
 							<th>Artikel-Nr.</th>
 							<th>Name</th>
 							<th>Status</th>
@@ -244,6 +251,7 @@
 									{/if}
 								</td>
 								<td>{zeile.zeile}</td>
+								<td>{lieferantName(zeile)}</td>
 								<td>{zeile.artikel_nr}</td>
 								<td>{zeile.artikel_name}</td>
 								<td>{STATUS[zeile.status] ?? zeile.status}</td>
