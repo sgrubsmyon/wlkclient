@@ -245,195 +245,200 @@
 		<Toast onclose={() => (info = null)}>{info}</Toast>
 	{/if}
 
-	<div class="oben">
-		<section class="auswahl">
-			<h3>Artikel hinzufügen</h3>
+	<div class="layout">
+		<div class="links">
+			<section class="auswahl">
+				<h3>Artikel hinzufügen</h3>
 
-			<div class="feld">
-				<Barcode size={20} />
-				<span class="label">Barcode</span>
-				<Suchfeld
-					bind:this={barcodeFeld}
-					placeholder="Barcode scannen und Enter"
-					trigger="enter"
-					search={searchBarcode}
-					onselect={addArtikel}
-					onactivate={setDropdownInfo}
-				>
-					{#snippet children(artikel)}
-						<Thumbnail artikelId={artikel.artikel_id} size={thumbnailSize} vorschau />
-						<span>{artikel.barcode ?? artikel.artikel_nr}</span>
-					{/snippet}
-				</Suchfeld>
-				<BarcodeScanner onbarcode={scanBarcode} />
-			</div>
-
-			<div class="feld">
-				<Hash size={20} />
-				<span class="label">Art.-Nr.</span>
-				<Suchfeld
-					bind:this={nummerFeld}
-					placeholder="Artikelnummer"
-					trigger="input"
-					minChars={3}
-					search={searchNummer}
-					onselect={addArtikel}
-					onactivate={setDropdownInfo}
-				>
-					{#snippet children(artikel)}
-						<Thumbnail artikelId={artikel.artikel_id} size={thumbnailSize} vorschau />
-						<em>{artikel.lieferant_kurzname ?? artikel.lieferant_name}</em>
-						<span>{artikel.artikel_nr}</span>
-					{/snippet}
-				</Suchfeld>
-			</div>
-
-			<div class="feld">
-				<Type size={20} />
-				<span class="label">Art.-Name</span>
-				<Suchfeld
-					bind:this={nameFeld}
-					placeholder="Artikelname"
-					trigger="input"
-					minChars={3}
-					search={searchName}
-					onselect={addArtikel}
-					onactivate={setDropdownInfo}
-				>
-					{#snippet children(artikel)}
-						<span class="treffer-inhalt" class:ausverkauft={!artikel.sortiment}>
-							<Thumbnail artikelId={artikel.artikel_id} size={thumbnailSize} vorschau />
-							<span class="artikel-name">{artikel.artikel_name}</span>
-							<em class="kurzname">{artikel.lieferant_kurzname ?? artikel.lieferant_name}</em>
-							<strong class="preis">{euro(artikel.vk_preis)}</strong>
-						</span>
-					{/snippet}
-				</Suchfeld>
-			</div>
-		</section>
-
-		<section class="info">
-			{#if infoArtikel && beliebt}
-				{@const gezeigt = infoArtikel}
-				<div class="beliebt" title={beliebt.text}>
-					<span class="kuller" style:background-color={beliebt.color}></span>
-					<span>{beliebt.name}</span>
-				</div>
-				<div class="kommentar-kopf">
-					<label class="info-label" for="artikel-kommentare">Kommentare</label>
-					<button
-						type="button"
-						class="edit"
-						title="Artikel bearbeiten"
-						onclick={() => bearbeiten(gezeigt.artikel_id, 'kommentare')}
+				<div class="feld">
+					<Barcode size={20} />
+					<span class="label">Barcode</span>
+					<Suchfeld
+						bind:this={barcodeFeld}
+						placeholder="Barcode scannen und Enter"
+						trigger="enter"
+						dropdown="right"
+						search={searchBarcode}
+						onselect={addArtikel}
+						onactivate={setDropdownInfo}
 					>
-						<Pencil size={16} />
-					</button>
+						{#snippet children(artikel)}
+							<Thumbnail artikelId={artikel.artikel_id} size={thumbnailSize} vorschau />
+							<span>{artikel.barcode ?? artikel.artikel_nr}</span>
+						{/snippet}
+					</Suchfeld>
+					<BarcodeScanner onbarcode={scanBarcode} />
 				</div>
-				<textarea
-					id="artikel-kommentare"
-					class="kommentare"
-					readonly
-					value={infoArtikel.kommentare ?? ''}
-					placeholder="Keine Kommentare"></textarea>
-			{:else}
-				<p class="hint">
-					Artikel überfahren oder anklicken, um Beliebtheit und Kommentare zu sehen.
-				</p>
-			{/if}
-		</section>
-	</div>
 
-	<section class="liste">
-		<div class="kopf">
-			<span class="titel"><Package size={20} /> Bestellung</span>
-			<PillGroup options={ansichten} bind:value={ansicht} />
-			<div class="typ">
-				{#if store.bestellNr != null}
-					<span class="bearbeiten">Nr. {store.bestellNr} bearbeiten</span>
+				<div class="feld">
+					<Hash size={20} />
+					<span class="label">Art.-Nr.</span>
+					<Suchfeld
+						bind:this={nummerFeld}
+						placeholder="Artikelnummer"
+						trigger="input"
+						minChars={3}
+						dropdown="right"
+						search={searchNummer}
+						onselect={addArtikel}
+						onactivate={setDropdownInfo}
+					>
+						{#snippet children(artikel)}
+							<Thumbnail artikelId={artikel.artikel_id} size={thumbnailSize} vorschau />
+							<em>{artikel.lieferant_kurzname ?? artikel.lieferant_name}</em>
+							<span>{artikel.artikel_nr}</span>
+						{/snippet}
+					</Suchfeld>
+				</div>
+
+				<div class="feld">
+					<Type size={20} />
+					<span class="label">Art.-Name</span>
+					<Suchfeld
+						bind:this={nameFeld}
+						placeholder="Artikelname"
+						trigger="input"
+						minChars={3}
+						dropdown="right"
+						search={searchName}
+						onselect={addArtikel}
+						onactivate={setDropdownInfo}
+					>
+						{#snippet children(artikel)}
+							<span class="treffer-inhalt" class:ausverkauft={!artikel.sortiment}>
+								<Thumbnail artikelId={artikel.artikel_id} size={thumbnailSize} vorschau />
+								<span class="artikel-name">{artikel.artikel_name}</span>
+								<em class="kurzname">{artikel.lieferant_kurzname ?? artikel.lieferant_name}</em>
+								<strong class="preis">{euro(artikel.vk_preis)}</strong>
+							</span>
+						{/snippet}
+					</Suchfeld>
+				</div>
+			</section>
+
+			<section class="info">
+				{#if infoArtikel && beliebt}
+					{@const gezeigt = infoArtikel}
+					<div class="beliebt" title={beliebt.text}>
+						<span class="kuller" style:background-color={beliebt.color}></span>
+						<span>{beliebt.name}</span>
+					</div>
+					<div class="kommentar-kopf">
+						<label class="info-label" for="artikel-kommentare">Kommentare</label>
+						<button
+							type="button"
+							class="edit"
+							title="Artikel bearbeiten"
+							onclick={() => bearbeiten(gezeigt.artikel_id, 'kommentare')}
+						>
+							<Pencil size={16} />
+						</button>
+					</div>
+					<textarea
+						id="artikel-kommentare"
+						class="kommentare"
+						readonly
+						value={infoArtikel.kommentare ?? ''}
+						placeholder="Keine Kommentare"></textarea>
+				{:else}
+					<p class="hint">
+						Artikel überfahren oder anklicken, um Beliebtheit und Kommentare zu sehen.
+					</p>
 				{/if}
-				<label for="bestell-typ">Typ</label>
-				<select
-					id="bestell-typ"
-					value={store.typ}
-					onchange={(event) => typWechseln(event.currentTarget.value)}
-				>
-					{#each BESTELL_TYPEN as typ (typ)}
-						<option value={typ}>{typName(typ)}</option>
-					{/each}
-				</select>
-				<button type="button" onclick={openTypModal}>Typ ändern</button>
-				<label for="bestell-jahr">Jahr</label>
-				<input
-					id="bestell-jahr"
-					type="number"
-					min="2000"
-					max="2100"
-					step="1"
-					bind:value={store.jahr}
-					onchange={() =>
-						(store.jahr = Math.min(
-							2100,
-							Math.max(2000, Math.round(store.jahr) || new Date().getFullYear())
-						))}
-				/>
-				<label for="bestell-kw">KW</label>
-				<input
-					id="bestell-kw"
-					type="number"
-					min="1"
-					max="53"
-					step="1"
-					bind:value={store.kw}
-					onchange={() => (store.kw = Math.min(53, Math.max(1, Math.round(store.kw) || 1)))}
-				/>
-			</div>
-			<button
-				type="button"
-				class="speichern"
-				disabled={!store.positionen.length || store.busy}
-				onclick={speichern}
-			>
-				<Save size={18} /> Speichern
-			</button>
+			</section>
 		</div>
 
-		{#if ansicht === 'tabelle'}
-			<div class="tabelle">
-				<BestellTabelle
-					positionen={store.positionen}
-					onstueckzahl={(ref, stueckzahl) => store.changeStueckzahl(ref, stueckzahl)}
-					onvpe={(ref, anzahl) => store.changeVpe(ref, anzahl)}
-					onremove={entfernen}
-				/>
+		<section class="liste">
+			<div class="kopf">
+				<span class="titel"><Package size={20} /> Bestellung</span>
+				<PillGroup options={ansichten} bind:value={ansicht} />
+				<div class="typ">
+					{#if store.bestellNr != null}
+						<span class="bearbeiten">Nr. {store.bestellNr} bearbeiten</span>
+					{/if}
+					<label for="bestell-typ">Typ</label>
+					<select
+						id="bestell-typ"
+						value={store.typ}
+						onchange={(event) => typWechseln(event.currentTarget.value)}
+					>
+						{#each BESTELL_TYPEN as typ (typ)}
+							<option value={typ}>{typName(typ)}</option>
+						{/each}
+					</select>
+					<button type="button" onclick={openTypModal}>Typ ändern</button>
+					<label for="bestell-jahr">Jahr</label>
+					<input
+						id="bestell-jahr"
+						type="number"
+						min="2000"
+						max="2100"
+						step="1"
+						bind:value={store.jahr}
+						onchange={() =>
+							(store.jahr = Math.min(
+								2100,
+								Math.max(2000, Math.round(store.jahr) || new Date().getFullYear())
+							))}
+					/>
+					<label for="bestell-kw">KW</label>
+					<input
+						id="bestell-kw"
+						type="number"
+						min="1"
+						max="53"
+						step="1"
+						bind:value={store.kw}
+						onchange={() => (store.kw = Math.min(53, Math.max(1, Math.round(store.kw) || 1)))}
+					/>
+				</div>
+				<button
+					type="button"
+					class="speichern"
+					disabled={!store.positionen.length || store.busy}
+					onclick={speichern}
+				>
+					<Save size={18} /> Speichern
+				</button>
 			</div>
-		{:else}
-			<div class="positionen" bind:this={positionenEl}>
-				{#if !store.positionen.length}
-					<p class="leer">Die Bestellung ist leer.</p>
-				{/if}
-				{#each store.positionen as position, index (position.ref)}
-					<BestellArtikel
-						{position}
-						nummer={index + 1}
-						selected={selectedRef === position.ref}
-						onselect={() => waehleZeile(position.ref)}
-						onhover={hoverZeile}
+
+			{#if ansicht === 'tabelle'}
+				<div class="tabelle">
+					<BestellTabelle
+						positionen={store.positionen}
 						onstueckzahl={(ref, stueckzahl) => store.changeStueckzahl(ref, stueckzahl)}
 						onvpe={(ref, anzahl) => store.changeVpe(ref, anzahl)}
-						onedit={bearbeiten}
 						onremove={entfernen}
 					/>
-				{/each}
-			</div>
-		{/if}
+				</div>
+			{:else}
+				<div class="positionen" bind:this={positionenEl}>
+					{#if !store.positionen.length}
+						<p class="leer">Die Bestellung ist leer.</p>
+					{/if}
+					{#each store.positionen as position, index (position.ref)}
+						<BestellArtikel
+							{position}
+							nummer={index + 1}
+							selected={selectedRef === position.ref}
+							onselect={() => waehleZeile(position.ref)}
+							onhover={hoverZeile}
+							onstueckzahl={(ref, stueckzahl) => store.changeStueckzahl(ref, stueckzahl)}
+							onvpe={(ref, anzahl) => store.changeVpe(ref, anzahl)}
+							onedit={bearbeiten}
+							onremove={entfernen}
+						/>
+					{/each}
+				</div>
+			{/if}
 
-		<div class="status">
-			<strong>Summe: {euro(store.summe)}</strong>
-			<span>Anzahl Positionen: {store.anzahlPositionen}</span>
-			<span>Anzahl Einzelartikel: {store.anzahlEinzelartikel}</span>
-		</div>
-	</section>
+			<div class="status">
+				<strong>Summe: {euro(store.summe)}</strong>
+				<span>Anzahl Positionen: {store.anzahlPositionen}</span>
+				<span>Anzahl Einzelartikel: {store.anzahlEinzelartikel}</span>
+			</div>
+		</section>
+	</div>
 </main>
 
 <Modal open={typModal} title="Typ ändern" onclose={() => (typModal = false)}>
@@ -481,11 +486,20 @@
 		font-size: 1.05rem;
 	}
 
-	.oben {
+	.layout {
 		display: flex;
-		flex-shrink: 0;
+		flex: 1;
 		gap: 1rem;
-		align-items: stretch;
+		min-height: 0;
+	}
+
+	.links {
+		display: flex;
+		flex: 1 1 33%;
+		flex-direction: column;
+		gap: 1rem;
+		min-width: 22rem;
+		min-height: 0;
 	}
 
 	section {
@@ -498,7 +512,7 @@
 
 	.auswahl {
 		display: flex;
-		flex: 1;
+		flex: 0 0 auto;
 		flex-direction: column;
 		gap: 0.6rem;
 		min-width: 0;
@@ -511,16 +525,18 @@
 	}
 
 	.label {
-		width: 4.5rem;
+		width: 5.5rem;
 		font-size: 0.9rem;
+		white-space: nowrap;
 	}
 
 	.info {
 		display: flex;
-		flex: 0 0 40rem;
+		flex: 1 1 auto;
 		flex-direction: column;
 		gap: 0.4rem;
 		min-width: 0;
+		min-height: 0;
 	}
 
 	.beliebt {
@@ -586,8 +602,9 @@
 
 	.liste {
 		display: flex;
-		flex: 1;
+		flex: 1 1 66%;
 		flex-direction: column;
+		min-width: 0;
 		min-height: 0;
 		padding: 0;
 		overflow: hidden;
@@ -612,6 +629,7 @@
 
 	.typ {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.5rem;
 	}
@@ -775,12 +793,17 @@
 			overflow: visible;
 		}
 
-		.oben {
+		.layout {
 			flex-direction: column;
+		}
+
+		.links {
+			min-width: 0;
 		}
 
 		.info {
 			flex: none;
+			min-height: 6rem;
 		}
 
 		.liste,

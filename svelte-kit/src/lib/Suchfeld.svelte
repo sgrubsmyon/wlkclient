@@ -8,6 +8,7 @@
 		trigger = 'input',
 		minChars = 3,
 		wide = false,
+		dropdown = 'below',
 		search,
 		onselect,
 		onactivate,
@@ -17,6 +18,8 @@
 		trigger?: 'input' | 'enter';
 		minChars?: number;
 		wide?: boolean;
+		/** `right` opens the list beside the field, e.g. for a narrow left column. */
+		dropdown?: 'below' | 'right';
 		search: (term: string) => Promise<Artikel[]>;
 		onselect: (artikel: Artikel) => void | Promise<void>;
 		onactivate?: (artikel: Artikel | null) => void;
@@ -30,7 +33,7 @@
 	let input: TextInput | undefined = $state();
 	let container: HTMLDivElement | undefined = $state();
 	let treffer: HTMLUListElement | undefined = $state();
-	let position = $state({ top: 0, left: 0, width: 0 });
+	let position = $state({ top: 0, left: 0, width: 0, maxHeight: 0 });
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
 	export function focus() {
@@ -52,11 +55,23 @@
 	function place() {
 		if (!container) return;
 		const rect = container.getBoundingClientRect();
+		// Too little room beside the field (narrow screen): open below instead.
+		if (dropdown === 'right' && window.innerWidth - rect.right > 400) {
+			const maxWidth = window.innerWidth - rect.right - 12;
+			position = {
+				top: rect.top,
+				left: rect.right + 8,
+				width: Math.min(rect.width * 2, maxWidth),
+				maxHeight: window.innerHeight - rect.top - 8
+			};
+			return;
+		}
 		const maxWidth = window.innerWidth - rect.left - 8;
 		position = {
 			top: rect.bottom + 2,
 			left: rect.left,
-			width: wide ? Math.min(rect.width * 2, maxWidth) : rect.width
+			width: wide ? Math.min(rect.width * 2, maxWidth) : rect.width,
+			maxHeight: 0
 		};
 	}
 
@@ -161,6 +176,7 @@
 			style:top="{position.top}px"
 			style:left="{position.left}px"
 			style:width="{position.width}px"
+			style:max-height={position.maxHeight ? `${position.maxHeight}px` : null}
 		>
 			{#each items as artikel, index (artikel.artikel_id)}
 				<li>
