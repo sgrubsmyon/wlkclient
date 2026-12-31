@@ -20,6 +20,7 @@
 		gruppe: string;
 		aenderungen: Aenderung[];
 		hinweise: string[];
+		webshop_url: string | null;
 	};
 	type Vorschau = {
 		hash: string;
@@ -248,6 +249,14 @@
 								<td>{STATUS[zeile.status] ?? zeile.status}</td>
 								<td>
 									{details(zeile)}
+									{#if zeile.status === 'konflikt' && zeile.webshop_url}
+										<div>
+											<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+											<a href={zeile.webshop_url} target="_blank" rel="noopener noreferrer">
+												Link zum Webshop
+											</a>
+										</div>
+									{/if}
 									{#if zeile.status === 'neu'}
 										<div class="neu-auswahl">
 											<label>
