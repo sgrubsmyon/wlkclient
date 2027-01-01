@@ -27,12 +27,14 @@
 		user,
 		collapsed = false,
 		fontscale = 1,
+		restricted = false,
 		oncollapse,
 		onfontscale
 	}: {
 		user: NonNullable<App.Locals['user']>;
 		collapsed?: boolean;
 		fontscale?: number;
+		restricted?: boolean;
 		oncollapse?: (collapsed: boolean) => void;
 		onfontscale?: (fontscale: number) => void;
 	} = $props();
@@ -60,8 +62,16 @@
 		{ href: '/tse/status', label: 'TSE', icon: CardSim }
 	];
 
+	// A device without terminal data may not use the TSE pages.
+	const tsePages = ['/kassieren', '/abrechnungen', '/tse'];
+
 	const visible = $derived(
-		entries.filter((entry) => entry === 'logout' || !entry.admin || user.role === 'admin')
+		entries.filter(
+			(entry) =>
+				entry === 'logout' ||
+				((!entry.admin || user.role === 'admin') &&
+					(!restricted || !tsePages.some((prefix) => entry.href.startsWith(prefix))))
+		)
 	);
 
 	const initial = $derived(Array.from(user.username)[0]?.toUpperCase() ?? '?');

@@ -12,6 +12,8 @@ declare global {
 			seriennr: string | null;
 			sw_brand: string;
 			sw_version: string;
+			/** No TERMINAL_ID: the device may not use TSE features. */
+			restricted: boolean;
 		}
 		// interface Error {}
 		interface Locals {

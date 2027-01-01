@@ -29,6 +29,23 @@
 	let fontInfo = $state<string | null>(null);
 	let fontInfoTimer: ReturnType<typeof setTimeout> | undefined;
 
+	// A device without terminal data only gets a restricted-access reminder once.
+	let restrictedInfo = $state(false);
+	let restrictedTimer: ReturnType<typeof setTimeout> | undefined;
+	let restrictedShown = false;
+	$effect(() => {
+		if (!data.user) {
+			restrictedShown = false;
+			restrictedInfo = false;
+			return;
+		}
+		if (!restrictedShown && data.terminal?.restricted) {
+			restrictedShown = true;
+			restrictedInfo = true;
+			restrictedTimer = setTimeout(() => (restrictedInfo = false), 10000);
+		}
+	});
+
 	function setFontscale(value: number) {
 		fontscaleOverride =
 			Math.round(Math.min(FONTSCALE_MAX, Math.max(FONTSCALE_MIN, value)) * 10) / 10;
@@ -38,7 +55,10 @@
 		fontInfoTimer = setTimeout(() => (fontInfo = null), 10000);
 	}
 
-	onDestroy(() => clearTimeout(fontInfoTimer));
+	onDestroy(() => {
+		clearTimeout(fontInfoTimer);
+		clearTimeout(restrictedTimer);
+	});
 
 	function setCollapsed(value: boolean) {
 		collapsedOverride = value;
@@ -120,6 +140,7 @@
 				user={data.user}
 				{collapsed}
 				{fontscale}
+				restricted={data.terminal?.restricted ?? false}
 				oncollapse={setCollapsed}
 				onfontscale={setFontscale}
 			/>
@@ -215,6 +236,12 @@
 
 			{@render children()}
 		</div>
+		{#if restrictedInfo}
+			<Toast severity="info" onclose={() => (restrictedInfo = false)}>
+				Nur eingeschränkter Zugriff: Dieses Gerät hat keine Terminaldaten. Kassieren, Storno und
+				Tagesabschluss sind nicht möglich; Bestand, Bestellungen und Artikel funktionieren.
+			</Toast>
+		{/if}
 		{#if fontInfo}
 			<Toast onclose={() => (fontInfo = null)}>{fontInfo}</Toast>
 		{/if}

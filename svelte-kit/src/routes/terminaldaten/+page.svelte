@@ -28,6 +28,13 @@
 			Diese Werte gelten nur für dieses Gerät. Sie werden beim Anmelden über den Server geladen und
 			in Verkäufen der Kasse zugeordnet.
 		</p>
+		<p class="hint">
+			Ein Gerät ohne Terminaldaten wird mit <strong>eingeschränktem Zugriff</strong> freigegeben:
+			Bestand, Bestellungen und Artikel funktionieren, Kassieren, Storno und Tagesabschluss nicht.
+			Sobald eine <code>TERMINAL_ID</code> eingetragen ist, hat das Gerät Vollzugriff. Werden die Terminaldaten
+			wieder entfernt, verliert es den Vollzugriff. Die Freischaltung durch einen Administrator bleibt
+			in jedem Fall erforderlich.
+		</p>
 	</header>
 
 	{#if error}
@@ -40,11 +47,15 @@
 	<section>
 		<h2>Dieses Gerät</h2>
 		{#if data.terminal}
-			<p class="hint">Freigeschaltet als <strong>{data.terminal.name}</strong>.</p>
+			<p class="hint">
+				Freigeschaltet als <strong>{data.terminal.name}</strong>
+				({data.terminal.restricted ? 'eingeschränkter Zugriff' : 'Vollzugriff'}).
+			</p>
 		{:else}
 			<Alert severity="warn">
 				Dieses Gerät ist noch nicht freigeschaltet. Erst nach dem Speichern können sich hier weitere
-				Benutzer anmelden.
+				Benutzer anmelden. Für die Freischaltung genügt die Bezeichnung; ohne Terminaldaten gilt der
+				eingeschränkte Zugriff.
 			</Alert>
 		{/if}
 
@@ -92,6 +103,7 @@
 					<th>TERMINAL_BRAND</th>
 					<th>TERMINAL_MODELL</th>
 					<th>TERMINAL_SERIENNR</th>
+					<th>Zugriff</th>
 					<th>Dieses Gerät</th>
 					<th></th>
 				</tr>
@@ -104,6 +116,7 @@
 						<td>{terminal.brand ?? '–'}</td>
 						<td>{terminal.modell ?? '–'}</td>
 						<td>{terminal.seriennr ?? '–'}</td>
+						<td>{terminal.restricted ? 'eingeschränkt' : 'voll'}</td>
 						<td>{terminal.terminal_id === data.terminal?.terminal_id ? 'ja' : '–'}</td>
 						<td class="actions">
 							{#if terminal.terminal_id !== data.terminal?.terminal_id}
