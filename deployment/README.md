@@ -125,7 +125,7 @@ Then `https://your-server-name/` is the client. `/api/` is the API, proxied
 through the client. The TLS certificate is the one created for `wlkserver`
 (`/etc/ssl/wlkserver/`); install `/etc/ssl/wlkserver/ca.pem` on every POS PC,
 tablet and script host. Download it over plain HTTP, which works before the CA
-is trusted: `curl -o ca.pem http://your-server-name/cert`. Renewal: rerun
+is trusted: `curl -O http://your-server-name/wlkserver-ca.crt`. Renewal: rerun
 `make_tls_cert.sh`, then `sudo systemctl reload nginx`.
 
 The same config publishes `https://your-server-name/aktuelle-quittung` for the
