@@ -2,6 +2,10 @@ import { error } from '@sveltejs/kit';
 import { API_URL } from '#lib/server/api.js';
 import type { RequestEvent } from '@sveltejs/kit';
 
+// The API distinguishes `/artikel/` (list) from `/artikel`; the route parameter
+// drops the trailing slash, so the path is taken from the URL instead.
+export const trailingSlash = 'ignore';
+
 async function proxy(event: RequestEvent) {
 	if (!event.locals.user) error(401, 'Nicht angemeldet');
 
@@ -16,7 +20,7 @@ async function proxy(event: RequestEvent) {
 	const hasBody = event.request.method !== 'GET' && event.request.method !== 'HEAD';
 	let response: Response;
 	try {
-		response = await fetch(`${API_URL}/${event.params.path}${url.search}`, {
+		response = await fetch(`${API_URL}${url.pathname.slice('/api'.length)}${url.search}`, {
 			method: event.request.method,
 			headers,
 			body: hasBody ? await event.request.arrayBuffer() : undefined
