@@ -9,7 +9,7 @@
 	import { willkommen } from '#lib/display.js';
 	import { printReceipt } from '#lib/print.js';
 	import { FONTSCALE_MAX, FONTSCALE_MIN, fontScaleCss, themeCss } from '#lib/theme.js';
-	import favicon from '#lib/assets/favicon.svg';
+	import favicon from '#lib/assets/Weltladen-Bonn_Favicon-300x300.gif';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
