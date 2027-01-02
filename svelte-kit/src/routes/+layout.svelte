@@ -214,7 +214,21 @@
 							{/if}
 						</Alert>
 					{/if}
-				{:else if data.tse.lifeCycleState === 1 || data.tse.lifeCycleState === null}
+				{:else if data.tse.lifeCycleState === 7}
+				<Alert severity="warn">
+					<strong>Die TSE ist im Ruhezustand (Sleep).</strong>
+					Nach einer Pause schläft die Karte ein; Verkäufe sind weiterhin möglich, aber es kann
+					keine Signatur erzeugt werden.
+					{#if data.user.role === 'admin'}
+						<form class="inline" method="POST" action="/tse/time">
+							<input type="hidden" name="redirectTo" value={page.url.pathname + page.url.search} />
+							<button class="alert-action" type="submit">TSE neu verbinden</button>
+						</form>
+					{:else}
+						Bitte wenden Sie sich an eine Administratorin oder einen Administrator.
+					{/if}
+				</Alert>
+			{:else if data.tse.lifeCycleState === 1 || data.tse.lifeCycleState === null}
 					<Alert severity="warn">
 						<strong>Die TSE ist noch nicht initialisiert.</strong>
 						Verkäufe sind weiterhin möglich, aber es kann keine Signatur erzeugt werden; der Fehler wird
