@@ -124,6 +124,12 @@
 					(Life-Cycle-State {state.life_cycle_state}, PIN-State {state.pin_state})
 				{/if}
 			</Alert>
+			{#if state.unique_id}
+				<p>
+					<strong>TSE Unique ID</strong>:
+					<code>{state.unique_id}</code>
+				</p>
+			{/if}
 			{#if state.client_id}
 				<p>
 					<strong>TSE-Client-ID</strong> (<code>DSFINVK_Z_KASSE_ID</code>):
@@ -241,8 +247,10 @@
 					Ihre Notiz.
 				</p>
 				<dl>
+					<dt>TSE Unique ID</dt>
+					<dd>{state?.unique_id ?? 'unbekannt'}</dd>
 					<dt>TSE-Seriennummer</dt>
-					<dd>{state?.serial_number ?? 'unbekannt'}</dd>
+					<dd>{state?.serial_number ?? 'wird bei der Initialisierung vergeben'}</dd>
 					<dt>TSE-Client-ID</dt>
 					<dd>
 						{state?.client_id ?? 'unbekannt'}
